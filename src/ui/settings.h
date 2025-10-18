@@ -30,7 +30,7 @@
 typedef struct UI_SETTINGS_Handle
 {
   GtkBuilder *builder;
-  HdyPreferencesWindow *dialog;
+  AdwPreferencesWindow *dialog;
 
   GtkSwitch *start_on_login_switch;
   GtkSwitch *run_in_background_switch;
@@ -50,7 +50,6 @@ typedef struct UI_SETTINGS_Handle
   GtkButton *delete_invitations_button;
 
   GtkSwitch *auto_accept_files_switch;
-  GtkFileChooserButton *download_folder_button;
   GtkComboBox *delete_files_combo_box;
   GtkButton *show_files_button;
   GtkButton *delete_files_button;

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -86,7 +86,7 @@ typedef struct MESSENGER_Application
   char **argv;
   int argc;
 
-  GtkApplication *application;
+  AdwApplication *application;
   GList *notifications;
   GList *requests;
   guint init;

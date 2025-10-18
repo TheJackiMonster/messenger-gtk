@@ -38,8 +38,8 @@ typedef struct UI_NEW_GROUP_Handle
   GtkWidget *details_box;
   GtkWidget *contacts_box;
 
-  HdyAvatar *group_avatar;
-  GtkFileChooserButton *group_avatar_file;
+  AdwAvatar *group_avatar;
+  GtkButton *group_avatar_button;
 
   GtkEntry *group_entry;
 

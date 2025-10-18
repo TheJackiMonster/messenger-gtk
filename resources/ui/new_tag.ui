@@ -1,9 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated with glade 3.40.0
-
-Copyright (C) 2024‑‑2025 GNUnet e.V.
-
-GNUnet is free software: you can redistribute it and/or modify it
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Cambalache 0.96.1 -->
+<!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
 or (at your option) any later version.
@@ -16,98 +13,22 @@ Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-SPDX-License-Identifier: AGPL3.0-or-later
-Author: Tobias Frisch
-
--->
+SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
-  <requires lib="gtk+" version="3.24"/>
-  <requires lib="libhandy" version="1.2"/>
-  <object class="GtkDialog" id="new_tag_dialog">
-    <property name="title" translatable="yes">New Tag</property>
-    <property name="modal">1</property>
-    <property name="type-hint">dialog</property>
-    <child internal-child="vbox">
-      <object class="GtkBox">
-        <property name="orientation">vertical</property>
-        <property name="spacing">2</property>
-        <child internal-child="action_area">
-          <object class="GtkButtonBox">
-            <property name="layout-style">end</property>
-            <child>
-              <object class="GtkButton" id="cancel_button">
-                <property name="label" translatable="yes">Cancel</property>
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-              </object>
-              <packing>
-                <property name="expand">1</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkButton" id="confirm_button">
-                <property name="label" translatable="yes">Confirm</property>
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-              </object>
-              <packing>
-                <property name="expand">1</property>
-                <property name="position">1</property>
-              </packing>
-            </child>
-          </object>
-          <packing>
-            <property name="fill">0</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkBox">
-            <property name="visible">1</property>
-            <property name="halign">center</property>
-            <property name="valign">center</property>
-            <property name="border-width">8</property>
-            <property name="orientation">vertical</property>
-            <property name="spacing">4</property>
-            <child>
-              <object class="HdyAvatar" id="tag_avatar">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="halign">center</property>
-                <property name="margin-top">8</property>
-                <property name="margin-bottom">8</property>
-                <property name="icon-name">user-bookmarks-symbolic</property>
-                <property name="size">128</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkLabel">
-                <property name="visible">1</property>
-                <property name="label" translatable="yes">Tag:</property>
-                <property name="xalign">0</property>
-              </object>
-              <packing>
-                <property name="position">1</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkEntry" id="tag_entry">
-                <property name="width-request">250</property>
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-              </object>
-              <packing>
-                <property name="position">2</property>
-              </packing>
-            </child>
-          </object>
-          <packing>
-            <property name="expand">1</property>
-            <property name="position">1</property>
-          </packing>
-        </child>
+  <!-- interface-name new_tag.ui -->
+  <!-- interface-copyright Copyright (C) 2024‑‑2025 GNUnet e.V. -->
+  <!-- interface-authors Tobias Frisch -->
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="libadwaita" version="1.6"/>
+  <object class="AdwAlertDialog" id="new_tag_dialog">
+    <property name="body">Do you want to add a new tag?</property>
+    <property name="close-response">cancel</property>
+    <property name="default-response">confirm</property>
+    <property name="extra-child">
+      <object class="GtkEntry" id="tag_entry">
+        <property name="placeholder-text">Tag</property>
       </object>
-    </child>
+    </property>
+    <property name="heading">Add new tag?</property>
   </object>
 </interface>

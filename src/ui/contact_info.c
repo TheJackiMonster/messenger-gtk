@@ -56,7 +56,9 @@ handle_contact_edit_button_click(UNUSED GtkButton *button,
     (GNUNET_YES == GNUNET_CHAT_contact_is_owned(handle->contact))
   );
 
-  const gchar *name = gtk_entry_get_text(handle->contact_name_entry);
+  const gchar *name = gtk_editable_get_text(
+    GTK_EDITABLE(handle->contact_name_entry)
+  );
 
   if ((name) && (0 == g_utf8_strlen(name, 1)))
     name = NULL;
@@ -66,8 +68,8 @@ handle_contact_edit_button_click(UNUSED GtkButton *button,
   if (change_own_name)
   {
     if (GNUNET_YES != GNUNET_CHAT_set_name(handle->app->chat.messenger.handle, name))
-      gtk_entry_set_text(
-	      handle->contact_name_entry,
+      gtk_editable_set_text(
+	      GTK_EDITABLE(handle->contact_name_entry),
 	      GNUNET_CHAT_get_name(handle->app->chat.messenger.handle)
       );
   }
@@ -81,8 +83,7 @@ skip_change_name:
     handle->contact_edit_symbol,
     editable?
     "document-edit-symbolic" :
-    "emblem-ok-symbolic",
-    GTK_ICON_SIZE_BUTTON
+    "emblem-ok-symbolic"
   );
 
   gtk_widget_set_sensitive(
@@ -100,44 +101,6 @@ handle_contact_name_entry_activate(UNUSED GtkEntry *entry,
   UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
 
   handle_contact_edit_button_click(handle->contact_edit_button, handle);
-}
-
-static void
-handle_profile_chooser_update_preview(GtkFileChooser *file_chooser,
-                                      gpointer user_data)
-{
-  g_assert((file_chooser) && (user_data));
-
-  HdyAvatar *avatar = HDY_AVATAR(user_data);
-
-  gboolean have_preview = false;
-  gchar *filename = gtk_file_chooser_get_preview_filename(file_chooser);
-
-  if ((!filename) || (!g_file_test(filename, G_FILE_TEST_IS_REGULAR)))
-    goto skip_preview;
-
-  GFile *file = g_file_new_for_path(filename);
-
-  if (!file)
-    goto skip_icon;
-
-  GIcon *icon = g_file_icon_new(file);
-
-  if (!icon)
-    goto skip_avatar;
-
-  hdy_avatar_set_loadable_icon(avatar, G_LOADABLE_ICON(icon));
-  g_object_unref(icon);
-  have_preview = true;
-
-skip_avatar:
-  g_object_unref(file);
-
-skip_icon:
-  g_free(filename);
-
-skip_preview:
-  gtk_file_chooser_set_preview_widget_active(file_chooser, have_preview);
 }
 
 static void
@@ -177,18 +140,32 @@ _cb_file_upload(void *cls,
 }
 
 static void
-handle_profile_chooser_file_set(GtkFileChooserButton *button,
-                                gpointer user_data)
+handle_profile_dialog_selected(GObject* source,
+                               GAsyncResult* result,
+                               gpointer user_data)
 {
-  g_assert(user_data);
+  g_assert((source) && (result) && (user_data));
 
-  GtkFileChooser *file_chooser = GTK_FILE_CHOOSER(button);
+  GtkFileDialog *file_dialog = GTK_FILE_DIALOG(source);
   UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
 
-  gchar *filename = gtk_file_chooser_get_preview_filename(file_chooser);
+  GFile *file = gtk_file_dialog_open_finish(file_dialog, result, NULL);
+
+  if (!file)
+    return;
+
+  GdkTexture *texture = gdk_texture_new_from_file(file, NULL);
+
+  if (texture)
+  {
+    adw_avatar_set_custom_image(handle->contact_avatar, GDK_PAINTABLE(texture));
+    g_object_unref(G_OBJECT(texture));
+  }
+
+  gchar *filename = g_file_get_path(file);
 
   if (!filename)
-    return;
+    goto cleanup_file;
 
   application_chat_lock(handle->app);
 
@@ -202,6 +179,9 @@ handle_profile_chooser_file_set(GtkFileChooserButton *button,
   application_chat_unlock(handle->app);
 
   g_free(filename);
+
+cleanup_file:
+  g_object_unref(file);
 }
 
 static void
@@ -489,7 +469,7 @@ handle_id_drawing_area_draw(GtkWidget* drawing_area,
     interp_type
   );
 
-  gtk_render_icon(context, cairo, scaled, dx, dy);
+  //gtk_render_icon(context, cairo, scaled, dx, dy);
 
   cairo_fill(cairo);
 
@@ -798,7 +778,7 @@ handle_attribute_entry_changed(GtkEditable *editable,
   GtkEntry *entry = GTK_ENTRY(editable);
   GtkWidget *target = GTK_WIDGET(user_data);
 
-  const gchar *text = gtk_entry_get_text(entry);
+  const gchar *text = gtk_editable_get_text(editable);
 
   gtk_widget_set_sensitive(target, (text) && (strlen(text)));
 }
@@ -816,8 +796,8 @@ handle_add_attribute_button_click(UNUSED GtkButton *button,
   if (!chat)
     return;
 
-  const gchar *name = gtk_entry_get_text(handle->attribute_name_entry);
-  const gchar *value = gtk_entry_get_text(handle->attribute_value_entry);
+  const gchar *name = gtk_editable_get_text(GTK_EDITABLE(handle->attribute_name_entry));
+  const gchar *value = gtk_editable_get_text(GTK_EDITABLE(handle->attribute_value_entry));
 
   if ((name) && (value))
   {
@@ -837,8 +817,8 @@ handle_add_attribute_button_click(UNUSED GtkButton *button,
     );
   }
 
-  gtk_entry_set_text(handle->attribute_name_entry, "");
-  gtk_entry_set_text(handle->attribute_value_entry, "");
+  gtk_editable_set_text(GTK_EDITABLE(handle->attribute_name_entry), "");
+  gtk_editable_set_text(GTK_EDITABLE(handle->attribute_value_entry), "");
 }
 
 static void
@@ -924,7 +904,7 @@ handle_tag_entry_changed(GtkEditable *editable,
   GtkEntry *entry = GTK_ENTRY(editable);
   GtkWidget *target = GTK_WIDGET(user_data);
 
-  const gchar *text = gtk_entry_get_text(entry);
+  const gchar *text = gtk_editable_get_text(GTK_EDITABLE(entry));
 
   gtk_widget_set_sensitive(target, (text) && (strlen(text)));
 }
@@ -942,7 +922,9 @@ handle_add_tag_button_click(UNUSED GtkButton *button,
   if (!chat)
     return;
 
-  const gchar *tag = gtk_entry_get_text(handle->tag_name_entry);
+  const gchar *tag = gtk_editable_get_text(
+    GTK_EDITABLE(handle->tag_name_entry)
+  );
 
   if (tag)
   {
@@ -960,7 +942,7 @@ handle_add_tag_button_click(UNUSED GtkButton *button,
     );
   }
 
-  gtk_entry_set_text(handle->tag_name_entry, "");
+  gtk_editable_set_text(GTK_EDITABLE(handle->tag_name_entry), "");
 }
 
 static void
@@ -1041,7 +1023,7 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
     gtk_builder_get_object(handle->builder, "details_box")
   );
 
-  handle->contact_avatar = HDY_AVATAR(
+  handle->contact_avatar = ADW_AVATAR(
     gtk_builder_get_object(handle->builder, "contact_avatar")
   );
 
@@ -1068,24 +1050,6 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
     handle->contact_edit_button,
     "clicked",
     G_CALLBACK(handle_contact_edit_button_click),
-    handle
-  );
-
-  handle->profile_chooser_button = GTK_FILE_CHOOSER_BUTTON(
-    gtk_builder_get_object(handle->builder, "profile_chooser_button")
-  );
-
-  g_signal_connect(
-    handle->profile_chooser_button,
-    "update-preview",
-    G_CALLBACK(handle_profile_chooser_update_preview),
-    handle->contact_avatar
-  );
-
-  g_signal_connect(
-    handle->profile_chooser_button,
-    "file-set",
-    G_CALLBACK(handle_profile_chooser_file_set),
     handle
   );
 
@@ -1492,11 +1456,6 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
   ui_entry_set_text(handle->id_entry, key);
 
   gtk_widget_set_sensitive(
-    GTK_WIDGET(handle->profile_chooser_button),
-    editable
-  );
-
-  gtk_widget_set_sensitive(
     GTK_WIDGET(handle->reveal_identity_button),
     key? TRUE : FALSE
   );
@@ -1524,11 +1483,6 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
   gtk_widget_set_sensitive(
     GTK_WIDGET(handle->unblock_button),
     !editable
-  );
-
-  gtk_widget_set_visible(
-    GTK_WIDGET(handle->profile_chooser_button),
-    editable
   );
 
   gtk_widget_set_visible(

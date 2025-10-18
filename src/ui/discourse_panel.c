@@ -52,7 +52,7 @@ ui_discourse_panel_new(MESSENGER_Application *app)
     gtk_builder_get_object(handle->builder, "avatar_box")
   );
 
-  handle->panel_avatar = HDY_AVATAR(
+  handle->panel_avatar = ADW_AVATAR(
     gtk_builder_get_object(handle->builder, "panel_avatar")
   );
 

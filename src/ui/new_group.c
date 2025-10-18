@@ -35,7 +35,7 @@ _open_new_group(GtkEntry *entry,
 {
   g_assert((entry) && (listbox) && (app));
 
-  const gchar *name = gtk_entry_get_text(entry);
+  const gchar *name = gtk_editable_get_text(GTK_EDITABLE(entry));
 
   application_chat_lock(app);
 
@@ -78,12 +78,12 @@ handle_group_entry_changed(GtkEditable *editable,
 {
   g_assert((editable) && (user_data));
 
-  HdyAvatar *avatar = HDY_AVATAR(user_data);
+  AdwAvatar *avatar = ADW_AVATAR(user_data);
   GtkEntry *entry = GTK_ENTRY(editable);
 
-  const gchar *text = gtk_entry_get_text(entry);
+  const gchar *text = gtk_editable_get_text(GTK_EDITABLE(entry));
 
-  hdy_avatar_set_text(avatar, text);
+  adw_avatar_set_text(avatar, text);
 }
 
 static void
@@ -93,11 +93,11 @@ _go_page_details(UI_NEW_GROUP_Handle *handle)
 
   gtk_stack_set_visible_child(handle->stack, handle->details_box);
 
-  gtk_widget_hide(GTK_WIDGET(handle->previous_button));
-  gtk_widget_hide(GTK_WIDGET(handle->confirm_button));
+  gtk_widget_set_visible(GTK_WIDGET(handle->previous_button), false);
+  gtk_widget_set_visible(GTK_WIDGET(handle->confirm_button), false);
 
-  gtk_widget_show(GTK_WIDGET(handle->cancel_button));
-  gtk_widget_show(GTK_WIDGET(handle->next_button));
+  gtk_widget_set_visible(GTK_WIDGET(handle->cancel_button), true);
+  gtk_widget_set_visible(GTK_WIDGET(handle->next_button), true);
 }
 
 static void
@@ -107,11 +107,11 @@ _go_page_contacts(UI_NEW_GROUP_Handle *handle)
 
   gtk_stack_set_visible_child(handle->stack, handle->contacts_box);
 
-  gtk_widget_hide(GTK_WIDGET(handle->cancel_button));
-  gtk_widget_hide(GTK_WIDGET(handle->next_button));
+  gtk_widget_set_visible(GTK_WIDGET(handle->cancel_button), false);
+  gtk_widget_set_visible(GTK_WIDGET(handle->next_button), false);
 
-  gtk_widget_show(GTK_WIDGET(handle->previous_button));
-  gtk_widget_show(GTK_WIDGET(handle->confirm_button));
+  gtk_widget_set_visible(GTK_WIDGET(handle->previous_button), true);
+  gtk_widget_set_visible(GTK_WIDGET(handle->confirm_button), true);
 }
 
 static void
@@ -243,12 +243,12 @@ ui_new_group_dialog_init(MESSENGER_Application *app,
     gtk_builder_get_object(handle->builder, "contacts_box")
   );
 
-  handle->group_avatar = HDY_AVATAR(
+  handle->group_avatar = ADW_AVATAR(
     gtk_builder_get_object(handle->builder, "group_avatar")
   );
 
-  handle->group_avatar_file = GTK_FILE_CHOOSER_BUTTON(
-    gtk_builder_get_object(handle->builder, "group_avatar_file")
+  handle->group_avatar_button = GTK_BUTTON(
+    gtk_builder_get_object(handle->builder, "group_avatar_button")
   );
 
   handle->group_entry = GTK_ENTRY(

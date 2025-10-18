@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -519,7 +519,7 @@ _discourse_video_heartbeat(gpointer user_data)
 
 static gboolean
 discourse_subscription_link_widget(MESSENGER_DiscourseSubscriptionInfo *info,
-                                   GtkContainer *container)
+                                   GtkBox *box)
 {
   g_assert(info);
 
@@ -535,9 +535,9 @@ discourse_subscription_link_widget(MESSENGER_DiscourseSubscriptionInfo *info,
   GtkWidget *parent = gtk_widget_get_parent(widget);
   if (parent)
   {
-    GtkContainer *current = GTK_CONTAINER(parent);
+    GtkBox *current = GTK_BOX(parent);
 
-    if (current == container)
+    if (current == box)
     {
       g_object_unref(widget);
       return TRUE;
@@ -545,32 +545,32 @@ discourse_subscription_link_widget(MESSENGER_DiscourseSubscriptionInfo *info,
 
     gst_element_set_state(info->video_stream_pipeline, GST_STATE_NULL);
 
-    gtk_widget_hide(widget);
+    gtk_widget_set_visible(widget, false);
     gtk_widget_unrealize(widget);
 
-    gtk_container_remove(
+    gtk_box_remove(
       current,
       widget
     );
   }
 
-  if (container)
+  if (box)
   {
-    gtk_box_pack_start(
-      GTK_BOX(container),
-      widget,
-      true,
-      true,
-      0
+    gtk_box_append(
+      GTK_BOX(box),
+      widget
     );
+
+    gtk_widget_set_hexpand(widget, TRUE);
+    gtk_widget_set_vexpand(widget, TRUE);
   }
 
   g_object_unref(widget);
   
-  if (container)
+  if (box)
   {
     gtk_widget_realize(widget);
-    gtk_widget_show_all(GTK_WIDGET(container));
+    gtk_widget_set_visible(GTK_WIDGET(box), true);
 
     gst_element_set_state(info->video_stream_pipeline, GST_STATE_PLAYING);
   }
@@ -1095,7 +1095,7 @@ discourse_set_target(struct GNUNET_CHAT_Discourse *discourse,
 gboolean
 discourse_link_widget(const struct GNUNET_CHAT_Discourse *discourse,
                       const struct GNUNET_CHAT_Contact *contact,
-                      GtkContainer *container)
+                      GtkBox *box)
 {
   MESSENGER_DiscourseInfo* info = GNUNET_CHAT_discourse_get_user_pointer(discourse);
 
@@ -1119,7 +1119,7 @@ discourse_link_widget(const struct GNUNET_CHAT_Discourse *discourse,
 
   gboolean linked = FALSE;
   if (sub_info)
-    linked = discourse_subscription_link_widget(sub_info, container);
+    linked = discourse_subscription_link_widget(sub_info, box);
 
   pthread_mutex_unlock(&(info->mutex));
   return linked;

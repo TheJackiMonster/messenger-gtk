@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2024 GNUnet e.V.
+   Copyright (C) 2022--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -25,8 +25,8 @@
 #ifndef UI_H_
 #define UI_H_
 
-#include <gtk-3.0/gtk/gtk.h>
-#include <libhandy-1/handy.h>
+#include <gtk-4.0/gtk/gtk.h>
+#include <libadwaita-1/adwaita.h>
 #include <stdint.h>
 
 /**
@@ -94,50 +94,86 @@ char*
 ui_entry_get_text(GtkEntry *entry);
 
 /**
- * Sets the text of a HdyAvatar applying automatic utf8
+ * Sets the text of a AdwAvatar applying automatic utf8
  * conversion.
  *
  * @param avatar Avatar
  * @param text Non-utf8 text
  */
 void
-ui_avatar_set_text(HdyAvatar *avatar,
+ui_avatar_set_text(AdwAvatar *avatar,
                    const char *text);
 
 /**
- * Sets the icon of a HdyAvatar.
+ * Sets the custom texture of a AdwAvatar.
  *
  * @param avatar Avatar
- * @param icon Loadable icon
+ * @param texture Texture
  */
 void
-ui_avatar_set_icon(HdyAvatar *avatar,
-                   GIcon *icon);
+ui_avatar_set_texture(AdwAvatar *avatar,
+                      GdkTexture *texture);
 
 /**
- * Searches for a specific data set as qdata inside a 
- * container.
+ * Searches for a specific data set as qdata inside
+ * all children from a widget.
  *
- * @param container Container
+ * @param widget Widget
  * @param quark Quark
  * @param data Data
  */
 gboolean
-ui_find_qdata_in_container(GtkContainer *container,
-                           GQuark quark,
-                           const gpointer data);
+ui_find_qdata_in_children_of_widget(GtkWidget *widget,
+                                    GQuark quark,
+                                    const gpointer data);
 
 /**
- * Removes children from container which qdata is missing
- * inside a list of data.
+ * Iterates over all children from a widget to call
+ * a specified clear function when data from a list is set
+ * as qdata inside the child.
  *
- * @param container Container
+ * @param widget Widget
+ * @param clear_func Clear function
  * @param quark Quark
  * @param list List of data
  */
 void
-ui_clear_container_of_missing_qdata(GtkContainer *container,
-                                    GQuark quark,
-                                    const GList *list);
+ui_clear_missing_qdata_in_children_of_widget(GtkWidget *widget,
+                                             GFunc clear_func,
+                                             GQuark quark,
+                                             const GList *list);
+
+/**
+ * Iterates over all children from a widget to call
+ * a specified function filtered by optional qdata
+ * and limited by a max cap.
+ *
+ * @param widget Widget
+ * @param func Function
+ * @param user_data User data
+ * @param quark Quark
+ * @param filter_list List of data
+ * @param max Max cap
+ */
+uint32_t
+ui_foreach_children_of_widget_advanced(GtkWidget *widget,
+                                       GFunc func,
+                                       gpointer user_data,
+                                       GQuark quark,
+                                       const GList *filter_list,
+                                       uint32_t max);
+
+/**
+ * Iterates over all children from a widget to call
+ * a specified function.
+ *
+ * @param widget Widget
+ * @param func Function
+ * @param user_data User data
+ */
+void
+ui_foreach_children_of_widget(GtkWidget *widget,
+                              GFunc func,
+                              gpointer user_data);
 
 #endif /* UI_H_ */

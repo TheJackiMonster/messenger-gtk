@@ -47,7 +47,7 @@ _open_new_contact_dialog(gpointer user_data)
 
   ui_new_contact_dialog_init(app, &(app->ui.new_contact));
 
-  gtk_widget_show(GTK_WIDGET(app->ui.new_contact.dialog));
+  gtk_window_present(GTK_WINDOW(app->ui.new_contact.dialog));
   return FALSE;
 }
 
@@ -138,8 +138,8 @@ handle_contacts_listbox_filter_func(GtkListBoxRow *row,
   if (!gtk_list_box_row_get_selectable(row))
     return TRUE;
 
-  const gchar *filter = gtk_entry_get_text(
-    GTK_ENTRY(app->ui.contacts.contact_search_entry)
+  const gchar *filter = gtk_editable_get_text(
+    GTK_EDITABLE(app->ui.contacts.contact_search_entry)
   );
 
   if (!filter)

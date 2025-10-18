@@ -57,7 +57,7 @@ ui_chat_entry_new(MESSENGER_Application *app,
     gtk_builder_get_object(handle->builder, "entry_box")
   );
 
-  handle->entry_avatar = HDY_AVATAR(
+  handle->entry_avatar = ADW_AVATAR(
     gtk_builder_get_object(handle->builder, "entry_avatar")
   );
 
@@ -147,34 +147,23 @@ ui_chat_entry_update(UI_CHAT_ENTRY_Handle *handle,
     ui_avatar_set_text(handle->entry_avatar, title);
   }
 
-  hdy_avatar_set_icon_name(handle->entry_avatar, icon);
+  adw_avatar_set_icon_name(handle->entry_avatar, icon);
 
   if (!(handle->chat))
     return;
 
   ui_chat_update(handle->chat, app);
 
-  GList *rows = gtk_container_get_children(
-    GTK_CONTAINER(handle->chat->messages_listbox)
+  GtkWidget *last_row = gtk_widget_get_last_child(
+    GTK_WIDGET(handle->chat->messages_listbox)
   );
 
-  if (!rows)
+  if (!last_row)
     return;
 
-  UI_MESSAGE_Handle *last_message = NULL;
-  for (GList *row = rows; row; row = row->next)
-  {
-    UI_MESSAGE_Handle *message = (UI_MESSAGE_Handle*) g_object_get_qdata(
-      G_OBJECT(row->data), app->quarks.ui
-    );
-
-    if (!message)
-      continue;
-
-    last_message = message;
-  }
-
-  g_list_free(rows);
+  UI_MESSAGE_Handle *last_message = (UI_MESSAGE_Handle*) g_object_get_qdata(
+    G_OBJECT(last_row), app->quarks.ui
+  );
 
   if (!last_message)
     return;
@@ -286,20 +275,20 @@ ui_chat_entry_dispose(UI_CHAT_ENTRY_Handle *handle,
 
   ui->chat_entries = g_list_remove(ui->chat_entries, handle);
 
-  gtk_container_remove(
-    GTK_CONTAINER(ui->chats_listbox),
+  gtk_list_box_remove(
+    ui->chats_listbox,
     gtk_widget_get_parent(handle->entry_box)
   );
 
   _chat_entry_update_contact(handle, app, NULL);
 
-  gtk_container_remove(
-    GTK_CONTAINER(ui->chat_title_stack),
+  gtk_stack_remove(
+    ui->chat_title_stack,
     handle->chat->title->chat_title_box
   );
 
-  gtk_container_remove(
-    GTK_CONTAINER(ui->chats_stack),
+  gtk_stack_remove(
+    ui->chats_stack,
     handle->chat->chat_box
   );
 

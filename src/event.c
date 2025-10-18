@@ -252,15 +252,15 @@ _add_new_chat_entry(MESSENGER_Application *app,
 
   enqueue_chat_entry_update(entry);
 
-  gtk_container_add(GTK_CONTAINER(ui->chats_listbox), entry->entry_box);
+  gtk_list_box_append(GTK_LIST_BOX(ui->chats_listbox), entry->entry_box);
 
-  gtk_container_add(
-    GTK_CONTAINER(ui->chats_stack),
+  gtk_stack_add_child(
+    GTK_STACK(ui->chats_stack),
     entry->chat->chat_box
   );
 
-  gtk_container_add(
-    GTK_CONTAINER(ui->chat_title_stack),
+  gtk_stack_add_child(
+    GTK_STACK(ui->chat_title_stack),
     entry->chat->title->chat_title_box
   );
 
@@ -354,13 +354,7 @@ event_update_profile(MESSENGER_Application *app)
   ui_label_set_text(ui->profile_key_label, key);
 
   gtk_stack_set_visible_child(ui->chats_stack, ui->no_chat_box);
-  
-  GList *children = gtk_container_get_children(GTK_CONTAINER(ui->leaflet_chat));
-
-  if (children) {
-    hdy_leaflet_set_visible_child(ui->leaflet_chat, GTK_WIDGET(children->data));
-    g_list_free(children);
-  }
+  adw_navigation_split_view_set_show_content(ui->split_view, false);
 
   GNUNET_CHAT_iterate_contacts(chat->handle, _iterate_profile_contacts, app);
   GNUNET_CHAT_iterate_groups(chat->handle, _iterate_profile_groups, app);
@@ -423,12 +417,11 @@ event_cleanup_profile(MESSENGER_Application *app)
     ui->profile_avatar
   );
 
-  GList *entries = gtk_container_get_children(
-    GTK_CONTAINER(ui->chats_listbox)
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(ui->chats_listbox),
+    (GFunc) _clear_chat_entry,
+    app
   );
-
-  g_list_foreach(entries, (GFunc) _clear_chat_entry, app);
-  g_list_free(entries);
 
   GNUNET_CHAT_iterate_contacts(chat->handle, _cleanup_profile_contacts, NULL);
   GNUNET_CHAT_iterate_files(chat->handle, _cleanup_profile_files, NULL);
@@ -862,25 +855,23 @@ _find_ui_message_handle(MESSENGER_Application *app,
   UI_MESSAGE_Handle *message = GNUNET_CHAT_message_get_user_pointer(msg);
 
   if (!message)
+    return NULL;
+
+  GtkWidget *child = gtk_widget_get_first_child(
+    GTK_WIDGET(handle->chat->messages_listbox)
+  );
+
+  while (child)
   {
-    GList *rows = gtk_container_get_children(
-      GTK_CONTAINER(handle->chat->messages_listbox)
+    message = (UI_MESSAGE_Handle*) g_object_get_qdata(
+      G_OBJECT(child), app->quarks.ui
     );
 
-    for (GList *row = rows; row; row = row->next)
-    {
-      message = (UI_MESSAGE_Handle*) g_object_get_qdata(
-        G_OBJECT(row->data), app->quarks.ui
-      );
+    if ((message) && (message->msg == msg))
+      break;
 
-      if ((message) && (message->msg == msg))
-        break;
-
-      message = NULL;
-    }
-
-    if (rows)
-      g_list_free(rows);
+    message = NULL;
+    child = gtk_widget_get_next_sibling(child);
   }
 
   return message;

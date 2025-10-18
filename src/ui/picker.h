@@ -37,8 +37,8 @@ typedef struct UI_PICKER_Handle
 
   GtkWidget *recent_emoji_page;
 
-  HdyViewSwitcherBar *picker_switcher_bar;
-  HdyViewSwitcherBar *emoji_switcher_bar;
+  AdwViewSwitcherBar *picker_switcher_bar;
+  AdwViewSwitcherBar *emoji_switcher_bar;
 
   GtkFlowBox *recent_flow_box;
   GtkFlowBox *people_flow_box;
@@ -50,7 +50,7 @@ typedef struct UI_PICKER_Handle
   GtkFlowBox *symbols_flow_box;
   GtkFlowBox *flags_flow_box;
 
-  HdySearchBar *emoji_search_bar;
+  GtkSearchBar *emoji_search_bar;
   GtkSearchEntry *emoji_search_entry;
 
   GtkButton *search_button;

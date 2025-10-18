@@ -1,9 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated with glade 3.40.0
-
-Copyright (C) 2022‑‑2025 GNUnet e.V.
-
-GNUnet is free software: you can redistribute it and/or modify it
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Cambalache 0.96.1 -->
+<!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
 or (at your option) any later version.
@@ -16,867 +13,493 @@ Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-SPDX-License-Identifier: AGPL3.0-or-later
-Author: Tobias Frisch
-
--->
+SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
-  <requires lib="gtk+" version="3.24"/>
-  <requires lib="libhandy" version="1.2"/>
-  <object class="GtkListStore" id="attributes_list">
-    <columns>
-      <!-- column-name name -->
-      <column type="gchararray"/>
-      <!-- column-name value -->
-      <column type="gchararray"/>
-    </columns>
-  </object>
-  <object class="GtkFileFilter" id="avatar_filter">
-    <mime-types>
-      <mime-type>image/*</mime-type>
-    </mime-types>
-  </object>
-  <object class="GtkListStore" id="sharing_list">
-    <columns>
-      <!-- column-name name -->
-      <column type="gchararray"/>
-      <!-- column-name value -->
-      <column type="gchararray"/>
-      <!-- column-name shared -->
-      <column type="gboolean"/>
-    </columns>
-  </object>
-  <object class="GtkListStore" id="tags_list">
-    <columns>
-      <!-- column-name name -->
-      <column type="gchararray"/>
-    </columns>
-  </object>
-  <object class="GtkDialog" id="contact_info_dialog">
-    <property name="title" translatable="yes">Contact Information</property>
-    <property name="modal">1</property>
-    <property name="window-position">center-on-parent</property>
-    <property name="type-hint">dialog</property>
-    <child internal-child="vbox">
+  <!-- interface-name contact_info.ui -->
+  <!-- interface-copyright Copyright (C) 2021‑‑2025 GNUnet e.V. -->
+  <!-- interface-authors Tobias Frisch -->
+  <requires lib="gtk" version="4.18"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <object class="AdwDialog" id="contact_info_dialog">
+    <property name="content-height">550</property>
+    <property name="content-width">320</property>
+    <property name="title">Contact Information</property>
+    <child>
       <object class="GtkBox">
         <property name="orientation">vertical</property>
-        <property name="spacing">2</property>
-        <child internal-child="action_area">
-          <object class="GtkButtonBox">
-            <property name="layout-style">end</property>
+        <child>
+          <object class="GtkWindowHandle">
             <child>
-              <object class="GtkButton" id="back_button">
-                <property name="label" translatable="yes">Back</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-              </object>
-              <packing>
-                <property name="expand">1</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkButton" id="close_button">
-                <property name="label" translatable="yes">Close</property>
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-              </object>
-              <packing>
-                <property name="expand">1</property>
-                <property name="position">1</property>
-              </packing>
+              <object class="AdwHeaderBar"/>
             </child>
           </object>
-          <packing>
-            <property name="fill">0</property>
-          </packing>
         </child>
         <child>
           <object class="GtkScrolledWindow">
-            <property name="width-request">284</property>
-            <property name="height-request">424</property>
-            <property name="visible">1</property>
-            <property name="can-focus">1</property>
-            <child>
+            <property name="child">
               <object class="GtkViewport">
-                <property name="visible">1</property>
-                <property name="shadow-type">none</property>
-                <child>
-                  <object class="GtkStack" id="contact_info_stack">
-                    <property name="visible">1</property>
-                    <property name="border-width">8</property>
+                <property name="child">
+                  <object class="GtkStack">
+                    <property name="margin-bottom">8</property>
+                    <property name="margin-end">8</property>
+                    <property name="margin-start">8</property>
+                    <property name="margin-top">8</property>
+                    <property name="vexpand">True</property>
                     <child>
-                      <object class="GtkBox" id="details_box">
-                        <property name="visible">1</property>
-                        <property name="halign">center</property>
-                        <property name="valign">center</property>
-                        <property name="border-width">8</property>
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">4</property>
-                        <child>
-                          <object class="HdyAvatar" id="contact_avatar">
-                            <property name="visible">True</property>
-                            <property name="can-focus">False</property>
+                      <object class="GtkStackPage">
+                        <property name="child">
+                          <object class="GtkBox" id="details_box">
                             <property name="halign">center</property>
-                            <property name="margin-top">8</property>
                             <property name="margin-bottom">8</property>
-                            <property name="icon-name">avatar-default-symbolic</property>
-                            <property name="size">128</property>
-                          </object>
-                          <packing>
-                            <property name="expand">1</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkLabel">
-                            <property name="visible">1</property>
-                            <property name="label" translatable="yes">Name:</property>
-                            <property name="xalign">0</property>
-                          </object>
-                          <packing>
-                            <property name="position">1</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkBox">
-                            <property name="width-request">250</property>
-                            <property name="visible">1</property>
+                            <property name="margin-end">8</property>
+                            <property name="margin-start">8</property>
+                            <property name="margin-top">8</property>
+                            <property name="orientation">vertical</property>
                             <property name="spacing">4</property>
+                            <property name="valign">center</property>
                             <child>
-                              <object class="GtkEntry" id="contact_name">
-                                <property name="visible">1</property>
-                                <property name="sensitive">0</property>
-                                <property name="can-focus">1</property>
+                              <object class="AdwAvatar" id="contact_avatar">
+                                <property name="margin-bottom">8</property>
+                                <property name="margin-top">8</property>
+                                <property name="size">128</property>
                               </object>
-                              <packing>
-                                <property name="expand">1</property>
-                              </packing>
                             </child>
                             <child>
-                              <object class="GtkButton" id="contact_edit_button">
-                                <property name="visible">1</property>
-                                <property name="can-focus">1</property>
-                                <property name="receives-default">1</property>
+                              <object class="GtkLabel">
+                                <property name="label">Name:</property>
+                                <property name="xalign">0.0</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">4</property>
+                                <property name="width-request">250</property>
                                 <child>
-                                  <object class="GtkImage" id="contact_edit_symbol">
-                                    <property name="visible">1</property>
+                                  <object class="GtkEntry" id="contact_name">
+                                    <property name="hexpand">True</property>
+                                    <property name="placeholder-text">Name</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="contact_edit_button">
                                     <property name="icon-name">document-edit-symbolic</property>
                                   </object>
                                 </child>
                               </object>
-                              <packing>
-                                <property name="pack-type">end</property>
-                                <property name="position">1</property>
-                              </packing>
                             </child>
-                          </object>
-                          <packing>
-                            <property name="position">2</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkFileChooserButton" id="profile_chooser_button">
-                            <property name="filter">avatar_filter</property>
-                            <property name="title" translatable="yes">Select profile picture</property>
-                          </object>
-                          <packing>
-                            <property name="position">3</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkButton" id="reveal_identity_button">
-                            <property name="visible">1</property>
-                            <property name="can-focus">1</property>
-                            <property name="receives-default">1</property>
                             <child>
-                              <object class="GtkBox">
-                                <property name="visible">1</property>
-                                <property name="spacing">4</property>
-                                <child>
-                                  <object class="GtkImage">
-                                    <property name="visible">1</property>
-                                    <property name="icon-name">user-info-symbolic</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="visible">1</property>
-                                    <property name="margin-end">16</property>
-                                    <property name="label" translatable="yes">Reveal Identity</property>
-                                  </object>
-                                  <packing>
-                                    <property name="expand">1</property>
-                                    <property name="pack-type">end</property>
-                                    <property name="position">1</property>
-                                  </packing>
-                                </child>
-                              </object>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="position">4</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkButton" id="list_attributes_button">
-                            <property name="visible">1</property>
-                            <property name="can-focus">1</property>
-                            <property name="receives-default">1</property>
-                            <child>
-                              <object class="GtkBox">
-                                <property name="visible">1</property>
-                                <property name="spacing">4</property>
-                                <child>
-                                  <object class="GtkImage">
-                                    <property name="visible">1</property>
-                                    <property name="icon-name">view-list-symbolic</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="visible">1</property>
-                                    <property name="margin-end">16</property>
-                                    <property name="label" translatable="yes">List Attributes</property>
-                                  </object>
-                                  <packing>
-                                    <property name="expand">1</property>
-                                    <property name="position">1</property>
-                                  </packing>
-                                </child>
-                              </object>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="position">5</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkButton" id="share_attributes_button">
-                            <property name="visible">1</property>
-                            <property name="can-focus">1</property>
-                            <property name="receives-default">1</property>
-                            <child>
-                              <object class="GtkBox">
-                                <property name="visible">1</property>
-                                <property name="spacing">4</property>
-                                <child>
-                                  <object class="GtkImage">
-                                    <property name="visible">1</property>
-                                    <property name="icon-name">folder-publicshare-symbolic</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="visible">1</property>
-                                    <property name="margin-end">16</property>
-                                    <property name="label" translatable="yes">Share Attributes</property>
-                                  </object>
-                                  <packing>
-                                    <property name="expand">1</property>
-                                    <property name="position">1</property>
-                                  </packing>
-                                </child>
-                              </object>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="position">6</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkButton" id="list_tags_button">
-                            <property name="visible">1</property>
-                            <property name="can-focus">1</property>
-                            <property name="receives-default">1</property>
-                            <child>
-                              <object class="GtkBox">
-                                <property name="visible">1</property>
-                                <property name="spacing">4</property>
-                                <child>
-                                  <object class="GtkImage">
-                                    <property name="visible">1</property>
-                                    <property name="icon-name">user-bookmarks-symbolic</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="visible">1</property>
-                                    <property name="margin-end">16</property>
-                                    <property name="label" translatable="yes">List Tags</property>
-                                  </object>
-                                  <packing>
-                                    <property name="expand">1</property>
-                                    <property name="position">1</property>
-                                  </packing>
-                                </child>
-                              </object>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="position">7</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkStack" id="block_stack">
-                            <property name="visible">1</property>
-                            <child>
-                              <object class="GtkButton" id="block_button">
-                                <property name="visible">1</property>
-                                <property name="can-focus">1</property>
-                                <property name="receives-default">1</property>
-                                <child>
+                              <object class="GtkButton" id="reveal_identity_button">
+                                <property name="child">
                                   <object class="GtkBox">
-                                    <property name="visible">1</property>
                                     <property name="spacing">4</property>
                                     <child>
                                       <object class="GtkImage">
-                                        <property name="visible">1</property>
-                                        <property name="icon-name">mail-mark-junk-symbolic</property>
+                                        <property name="icon-name">user-info-symbolic</property>
+                                        <property name="pixel-size">16</property>
                                       </object>
                                     </child>
                                     <child>
                                       <object class="GtkLabel">
-                                        <property name="visible">1</property>
-                                        <property name="margin-end">16</property>
-                                        <property name="label" translatable="yes">Block Contact</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="label">Reveal Identity</property>
+                                        <property name="margin-end">20</property>
                                       </object>
-                                      <packing>
-                                        <property name="expand">1</property>
-                                        <property name="pack-type">end</property>
-                                        <property name="position">1</property>
-                                      </packing>
                                     </child>
                                   </object>
-                                </child>
+                                </property>
                               </object>
-                              <packing>
-                                <property name="name">page_block</property>
-                              </packing>
                             </child>
                             <child>
-                              <object class="GtkButton" id="unblock_button">
-                                <property name="visible">1</property>
-                                <property name="can-focus">1</property>
-                                <property name="receives-default">1</property>
-                                <child>
+                              <object class="GtkButton" id="list_attributes_button">
+                                <property name="child">
                                   <object class="GtkBox">
-                                    <property name="visible">1</property>
                                     <property name="spacing">4</property>
                                     <child>
                                       <object class="GtkImage">
-                                        <property name="visible">1</property>
-                                        <property name="icon-name">mail-mark-notjunk-symbolic</property>
+                                        <property name="icon-name">view-list-symbolic</property>
+                                        <property name="pixel-size">16</property>
                                       </object>
                                     </child>
                                     <child>
                                       <object class="GtkLabel">
-                                        <property name="visible">1</property>
-                                        <property name="margin-end">16</property>
-                                        <property name="label" translatable="yes">Unblock Contact</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="label">List Attributes</property>
+                                        <property name="margin-end">20</property>
                                       </object>
-                                      <packing>
-                                        <property name="expand">1</property>
-                                        <property name="pack-type">end</property>
-                                        <property name="position">1</property>
-                                      </packing>
                                     </child>
                                   </object>
-                                </child>
+                                </property>
                               </object>
-                              <packing>
-                                <property name="name">page_unblock</property>
-                                <property name="position">1</property>
-                              </packing>
                             </child>
-                          </object>
-                          <packing>
-                            <property name="position">8</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkButton" id="open_chat_button">
-                            <property name="visible">1</property>
-                            <property name="can-focus">1</property>
-                            <property name="receives-default">1</property>
                             <child>
-                              <object class="GtkStack" id="open_chat_stack">
-                                <property name="visible">1</property>
-                                <child>
+                              <object class="GtkButton" id="share_attributes_button">
+                                <property name="child">
                                   <object class="GtkBox">
-                                    <property name="visible">1</property>
                                     <property name="spacing">4</property>
                                     <child>
                                       <object class="GtkImage">
-                                        <property name="visible">1</property>
-                                        <property name="icon-name">user-available-symbolic</property>
+                                        <property name="icon-name">folder-publicshare-symbolic</property>
+                                        <property name="pixel-size">16</property>
                                       </object>
                                     </child>
                                     <child>
                                       <object class="GtkLabel">
-                                        <property name="visible">1</property>
-                                        <property name="margin-end">16</property>
-                                        <property name="label" translatable="yes">Open Private Chat</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="label">Share Attributes</property>
+                                        <property name="margin-end">20</property>
                                       </object>
-                                      <packing>
-                                        <property name="expand">1</property>
-                                        <property name="pack-type">end</property>
-                                        <property name="position">1</property>
-                                      </packing>
                                     </child>
                                   </object>
-                                  <packing>
-                                    <property name="name">open_private_chat_page</property>
-                                  </packing>
+                                </property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="list_tags_button">
+                                <property name="child">
+                                  <object class="GtkBox">
+                                    <property name="spacing">4</property>
+                                    <child>
+                                      <object class="GtkImage">
+                                        <property name="icon-name">user-bookmarks-symbolic</property>
+                                        <property name="pixel-size">16</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="hexpand">True</property>
+                                        <property name="label">List Tags</property>
+                                        <property name="margin-end">20</property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkStack">
+                                <child>
+                                  <object class="GtkStackPage">
+                                    <property name="child">
+                                      <object class="GtkButton" id="block_button">
+                                        <property name="child">
+                                          <object class="GtkBox">
+                                            <property name="spacing">4</property>
+                                            <child>
+                                              <object class="GtkImage">
+                                                <property name="icon-name">mail-mark-junk-symbolic</property>
+                                                <property name="pixel-size">16</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="hexpand">True</property>
+                                                <property name="label">Block Contact</property>
+                                                <property name="margin-end">20</property>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </property>
+                                      </object>
+                                    </property>
+                                    <property name="name">page_block</property>
+                                  </object>
                                 </child>
                                 <child>
-                                  <object class="GtkBox">
-                                    <property name="visible">1</property>
-                                    <property name="spacing">4</property>
-                                    <child>
-                                      <object class="GtkImage">
-                                        <property name="visible">1</property>
-                                        <property name="icon-name">view-paged-symbolic</property>
+                                  <object class="GtkStackPage">
+                                    <property name="child">
+                                      <object class="GtkButton" id="unblock_button">
+                                        <property name="child">
+                                          <object class="GtkBox">
+                                            <property name="spacing">4</property>
+                                            <child>
+                                              <object class="GtkImage">
+                                                <property name="icon-name">mail-mark-notjunk-symbolic</property>
+                                                <property name="pixel-size">16</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="hexpand">True</property>
+                                                <property name="label">Unblock Contact</property>
+                                                <property name="margin-end">20</property>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </property>
                                       </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkLabel">
-                                        <property name="visible">1</property>
-                                        <property name="margin-end">16</property>
-                                        <property name="label" translatable="yes">Open Notes</property>
-                                      </object>
-                                      <packing>
-                                        <property name="expand">1</property>
-                                        <property name="pack-type">end</property>
-                                        <property name="position">1</property>
-                                      </packing>
-                                    </child>
+                                    </property>
+                                    <property name="name">page_unblock</property>
                                   </object>
-                                  <packing>
-                                    <property name="name">open_notes_page</property>
-                                    <property name="position">1</property>
-                                  </packing>
                                 </child>
                               </object>
                             </child>
+                            <child>
+                              <object class="GtkButton" id="open_chat_button">
+                                <property name="child">
+                                  <object class="GtkStack">
+                                    <child>
+                                      <object class="GtkStackPage">
+                                        <property name="child">
+                                          <object class="GtkBox">
+                                            <property name="spacing">4</property>
+                                            <child>
+                                              <object class="GtkImage">
+                                                <property name="icon-name">user-available-symbolic</property>
+                                                <property name="pixel-size">16</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="hexpand">True</property>
+                                                <property name="label">Open Private Chat</property>
+                                                <property name="margin-end">20</property>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkStackPage">
+                                        <property name="child">
+                                          <object class="GtkBox">
+                                            <property name="spacing">4</property>
+                                            <child>
+                                              <object class="GtkImage">
+                                                <property name="icon-name">view-paged-symbolic</property>
+                                                <property name="pixel-size">16</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="hexpand">True</property>
+                                                <property name="label">Open Notes</property>
+                                                <property name="margin-end">20</property>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </property>
+                              </object>
+                            </child>
                           </object>
-                          <packing>
-                            <property name="position">9</property>
-                          </packing>
-                        </child>
-                      </object>
-                      <packing>
+                        </property>
                         <property name="name">details_page</property>
-                      </packing>
+                      </object>
                     </child>
                     <child>
-                      <object class="GtkBox" id="identity_box">
-                        <property name="visible">1</property>
-                        <property name="halign">center</property>
-                        <property name="valign">center</property>
-                        <property name="border-width">8</property>
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">4</property>
-                        <child>
-                          <object class="GtkLabel" id="name_label">
-                            <property name="visible">1</property>
-                            <attributes>
-                              <attribute name="weight" value="bold"/>
-                            </attributes>
-                          </object>
-                        </child>
-                        <child>
-                          <object class="GtkBox">
-                            <property name="visible">1</property>
-                            <property name="border-width">8</property>
+                      <object class="GtkStackPage">
+                        <property name="child">
+                          <object class="GtkBox" id="identity_box">
+                            <property name="margin-bottom">8</property>
+                            <property name="margin-end">8</property>
+                            <property name="margin-start">8</property>
+                            <property name="margin-top">8</property>
                             <property name="orientation">vertical</property>
+                            <property name="spacing">4</property>
+                            <child>
+                              <object class="GtkLabel" id="name_label">
+                                <property name="ellipsize">end</property>
+                                <property name="label"> Name</property>
+                                <attributes>
+                                  <attribute name="weight" value="bold"/>
+                                </attributes>
+                              </object>
+                            </child>
                             <child>
                               <object class="GtkDrawingArea" id="id_drawing_area">
                                 <property name="height-request">250</property>
-                                <property name="visible">1</property>
+                                <property name="margin-bottom">8</property>
+                                <property name="margin-end">8</property>
+                                <property name="margin-start">8</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">ID:</property>
+                                <property name="xalign">0.0</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkEntry" id="id_entry"/>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="copy_id_button">
+                                <property name="halign">center</property>
+                                <property name="label">Copy ID</property>
+                                <property name="margin-bottom">4</property>
+                                <property name="margin-end">4</property>
+                                <property name="margin-start">4</property>
+                                <property name="margin-top">4</property>
                               </object>
                             </child>
                           </object>
-                          <packing>
-                            <property name="position">1</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkLabel">
-                            <property name="visible">1</property>
-                            <property name="label" translatable="yes">ID:</property>
-                            <property name="xalign">0</property>
-                          </object>
-                          <packing>
-                            <property name="position">2</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkEntry" id="id_entry">
-                            <property name="width-request">250</property>
-                            <property name="visible">1</property>
-                            <property name="can-focus">1</property>
-                            <property name="editable">0</property>
-                          </object>
-                          <packing>
-                            <property name="position">3</property>
-                          </packing>
-                        </child>
-                      </object>
-                      <packing>
+                        </property>
                         <property name="name">identity_page</property>
-                        <property name="position">1</property>
-                      </packing>
+                      </object>
                     </child>
                     <child>
-                      <object class="GtkBox" id="attributes_box">
-                        <property name="visible">1</property>
-                        <property name="border-width">8</property>
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">4</property>
-                        <child>
-                          <object class="GtkLabel">
-                            <property name="visible">1</property>
-                            <property name="label" translatable="yes">Attributes:</property>
-                            <property name="xalign">0</property>
-                          </object>
-                        </child>
-                        <child>
-                          <object class="GtkTreeView" id="attributes_tree">
-                            <property name="visible">1</property>
-                            <property name="can-focus">1</property>
-                            <property name="model">attributes_list</property>
-                            <property name="reorderable">1</property>
-                            <property name="search-column">0</property>
-                            <child internal-child="selection">
-                              <object class="GtkTreeSelection"/>
-                            </child>
-                            <child>
-                              <object class="GtkTreeViewColumn">
-                                <property name="resizable">1</property>
-                                <property name="spacing">4</property>
-                                <property name="min-width">120</property>
-                                <property name="title" translatable="yes">Name:</property>
-                                <property name="clickable">1</property>
-                                <property name="sort-indicator">1</property>
-                                <property name="sort-column-id">0</property>
-                                <child>
-                                  <object class="GtkCellRendererText">
-                                    <property name="ellipsize">end</property>
-                                  </object>
-                                  <attributes>
-                                    <attribute name="text">0</attribute>
-                                  </attributes>
-                                </child>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkTreeViewColumn">
-                                <property name="resizable">1</property>
-                                <property name="spacing">4</property>
-                                <property name="min-width">120</property>
-                                <property name="title" translatable="yes">Value:</property>
-                                <child>
-                                  <object class="GtkCellRendererText" id="value_renderer">
-                                    <property name="editable">1</property>
-                                    <property name="ellipsize">end</property>
-                                  </object>
-                                  <attributes>
-                                    <attribute name="text">1</attribute>
-                                  </attributes>
-                                </child>
-                              </object>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="expand">1</property>
-                            <property name="position">1</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkBox" id="new_attribute_box">
-                            <property name="width-request">250</property>
-                            <property name="visible">1</property>
-                            <property name="halign">center</property>
+                      <object class="GtkStackPage">
+                        <property name="child">
+                          <object class="GtkBox" id="attributes_box">
+                            <property name="margin-bottom">8</property>
+                            <property name="margin-end">8</property>
+                            <property name="margin-start">8</property>
                             <property name="margin-top">8</property>
                             <property name="orientation">vertical</property>
                             <property name="spacing">4</property>
                             <child>
                               <object class="GtkLabel">
-                                <property name="visible">1</property>
-                                <property name="label" translatable="yes">New Attribute:</property>
-                                <property name="xalign">0</property>
+                                <property name="label">Attributes:</property>
+                                <property name="xalign">0.0</property>
                               </object>
                             </child>
                             <child>
-                              <object class="GtkEntry" id="attribute_name_entry">
-                                <property name="visible">1</property>
-                                <property name="can-focus">1</property>
-                                <property name="placeholder-text" translatable="yes">Name</property>
-                                <property name="input-purpose">name</property>
+                              <object class="GtkTreeView" id="attributes_tree">
+                                <property name="reorderable">True</property>
+                                <property name="search-column">0</property>
+                                <property name="vexpand">True</property>
                               </object>
-                              <packing>
-                                <property name="position">1</property>
-                              </packing>
                             </child>
                             <child>
-                              <object class="GtkBox">
-                                <property name="visible">1</property>
+                              <object class="GtkBox" id="new_attribute_box">
+                                <property name="halign">center</property>
+                                <property name="margin-top">8</property>
+                                <property name="orientation">vertical</property>
                                 <property name="spacing">4</property>
+                                <property name="valign">start</property>
+                                <property name="width-request">250</property>
                                 <child>
-                                  <object class="GtkEntry" id="attribute_value_entry">
-                                    <property name="visible">1</property>
-                                    <property name="sensitive">0</property>
-                                    <property name="can-focus">1</property>
-                                    <property name="placeholder-text" translatable="yes">Value</property>
+                                  <object class="GtkLabel">
+                                    <property name="label">New Attribute:</property>
+                                    <property name="xalign">0.0</property>
                                   </object>
-                                  <packing>
-                                    <property name="expand">1</property>
-                                  </packing>
                                 </child>
                                 <child>
-                                  <object class="GtkButton" id="add_attribute_button">
-                                    <property name="visible">1</property>
-                                    <property name="sensitive">0</property>
-                                    <property name="can-focus">1</property>
-                                    <property name="receives-default">1</property>
+                                  <object class="GtkEntry" id="attribute_name_entry">
+                                    <property name="placeholder-text">Name</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="spacing">4</property>
                                     <child>
-                                      <object class="GtkImage">
-                                        <property name="visible">1</property>
+                                      <object class="GtkEntry" id="attribute_value_entry">
+                                        <property name="hexpand">True</property>
+                                        <property name="placeholder-text">Value</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkButton" id="add_attribute_button">
                                         <property name="icon-name">list-add-symbolic</property>
                                       </object>
                                     </child>
                                   </object>
-                                  <packing>
-                                    <property name="position">2</property>
-                                  </packing>
                                 </child>
                               </object>
-                              <packing>
-                                <property name="pack-type">end</property>
-                                <property name="position">2</property>
-                              </packing>
                             </child>
                           </object>
-                          <packing>
-                            <property name="pack-type">end</property>
-                            <property name="position">3</property>
-                          </packing>
-                        </child>
-                      </object>
-                      <packing>
+                        </property>
                         <property name="name">attributes_page</property>
-                        <property name="position">2</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkBox" id="sharing_box">
-                        <property name="visible">1</property>
-                        <property name="border-width">8</property>
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">4</property>
-                        <child>
-                          <object class="GtkLabel">
-                            <property name="visible">1</property>
-                            <property name="label" translatable="yes">Shared Attributes:</property>
-                            <property name="xalign">0</property>
-                          </object>
-                        </child>
-                        <child>
-                          <object class="GtkTreeView" id="sharing_tree">
-                            <property name="visible">1</property>
-                            <property name="can-focus">1</property>
-                            <property name="model">sharing_list</property>
-                            <property name="reorderable">1</property>
-                            <property name="search-column">0</property>
-                            <child internal-child="selection">
-                              <object class="GtkTreeSelection"/>
-                            </child>
-                            <child>
-                              <object class="GtkTreeViewColumn">
-                                <property name="spacing">4</property>
-                                <property name="sizing">autosize</property>
-                                <property name="min-width">120</property>
-                                <property name="title" translatable="yes">Name:</property>
-                                <property name="clickable">1</property>
-                                <property name="sort-indicator">1</property>
-                                <property name="sort-column-id">0</property>
-                                <child>
-                                  <object class="GtkCellRendererText"/>
-                                  <attributes>
-                                    <attribute name="text">0</attribute>
-                                  </attributes>
-                                </child>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkTreeViewColumn">
-                                <property name="resizable">1</property>
-                                <property name="spacing">4</property>
-                                <property name="sizing">fixed</property>
-                                <property name="fixed-width">50</property>
-                                <property name="title" translatable="yes">Share:</property>
-                                <child>
-                                  <object class="GtkCellRendererToggle" id="share_renderer"/>
-                                  <attributes>
-                                    <attribute name="active">2</attribute>
-                                  </attributes>
-                                </child>
-                              </object>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="expand">1</property>
-                            <property name="position">1</property>
-                          </packing>
-                        </child>
                       </object>
-                      <packing>
-                        <property name="name">sharing_page</property>
-                        <property name="position">3</property>
-                      </packing>
                     </child>
                     <child>
-                      <object class="GtkBox" id="tags_box">
-                        <property name="visible">1</property>
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">4</property>
-                        <child>
-                          <object class="GtkLabel">
-                            <property name="visible">1</property>
-                            <property name="label" translatable="yes">Tags:</property>
-                            <property name="xalign">0</property>
-                          </object>
-                        </child>
-                        <child>
-                          <object class="GtkTreeView" id="tags_tree">
-                            <property name="visible">1</property>
-                            <property name="can-focus">1</property>
-                            <property name="model">tags_list</property>
-                            <property name="headers-visible">0</property>
-                            <property name="reorderable">1</property>
-                            <property name="search-column">0</property>
-                            <child internal-child="selection">
-                              <object class="GtkTreeSelection" id="tags_tree_selection"/>
-                            </child>
-                            <child>
-                              <object class="GtkTreeViewColumn">
-                                <property name="resizable">1</property>
-                                <property name="spacing">4</property>
-                                <property name="min-width">120</property>
-                                <property name="title" translatable="yes">Name:</property>
-                                <property name="clickable">1</property>
-                                <property name="sort-indicator">1</property>
-                                <property name="sort-column-id">0</property>
-                                <child>
-                                  <object class="GtkCellRendererText">
-                                    <property name="ellipsize">end</property>
-                                  </object>
-                                  <attributes>
-                                    <attribute name="text">0</attribute>
-                                  </attributes>
-                                </child>
-                              </object>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="expand">1</property>
-                            <property name="position">1</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkBox" id="new_tag_box">
-                            <property name="width-request">250</property>
-                            <property name="visible">1</property>
-                            <property name="halign">center</property>
+                      <object class="GtkStackPage">
+                        <property name="child">
+                          <object class="GtkBox" id="sharing_box">
+                            <property name="margin-bottom">8</property>
+                            <property name="margin-end">8</property>
+                            <property name="margin-start">8</property>
                             <property name="margin-top">8</property>
                             <property name="orientation">vertical</property>
                             <property name="spacing">4</property>
                             <child>
                               <object class="GtkLabel">
-                                <property name="visible">1</property>
-                                <property name="label" translatable="yes">New Tag:</property>
-                                <property name="xalign">0</property>
+                                <property name="label">Shared Attributes:</property>
+                                <property name="xalign">0.0</property>
                               </object>
                             </child>
                             <child>
-                              <object class="GtkBox">
-                                <property name="visible">1</property>
+                              <object class="GtkTreeView" id="sharing_tree">
+                                <property name="vexpand">True</property>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                        <property name="name">sharing_page</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkStackPage">
+                        <property name="child">
+                          <object class="GtkBox" id="tags_box">
+                            <property name="margin-bottom">8</property>
+                            <property name="margin-end">8</property>
+                            <property name="margin-start">8</property>
+                            <property name="margin-top">8</property>
+                            <property name="orientation">vertical</property>
+                            <property name="spacing">4</property>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Tags:</property>
+                                <property name="xalign">0.0</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkTreeView" id="tags_tree">
+                                <property name="vexpand">True</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkBox" id="new_tag_box">
+                                <property name="halign">center</property>
+                                <property name="margin-top">8</property>
+                                <property name="orientation">vertical</property>
                                 <property name="spacing">4</property>
+                                <property name="valign">start</property>
+                                <property name="width-request">250</property>
                                 <child>
-                                  <object class="GtkEntry" id="tag_name_entry">
-                                    <property name="visible">1</property>
-                                    <property name="sensitive">0</property>
-                                    <property name="can-focus">1</property>
-                                    <property name="placeholder-text" translatable="yes">Tag</property>
+                                  <object class="GtkLabel">
+                                    <property name="label">New Tag:</property>
+                                    <property name="xalign">0.0</property>
                                   </object>
-                                  <packing>
-                                    <property name="expand">1</property>
-                                  </packing>
                                 </child>
                                 <child>
-                                  <object class="GtkButton" id="remove_tag_button">
-                                    <property name="visible">1</property>
-                                    <property name="sensitive">0</property>
-                                    <property name="can-focus">1</property>
-                                    <property name="receives-default">1</property>
+                                  <object class="GtkBox">
+                                    <property name="spacing">4</property>
                                     <child>
-                                      <object class="GtkImage">
-                                        <property name="visible">1</property>
+                                      <object class="GtkEntry" id="tag_name_entry">
+                                        <property name="hexpand">True</property>
+                                        <property name="placeholder-text">Value</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkButton" id="add_tag_button">
+                                        <property name="icon-name">list-add-symbolic</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkButton" id="remove_tag_button">
                                         <property name="icon-name">list-remove-symbolic</property>
                                       </object>
                                     </child>
                                   </object>
-                                  <packing>
-                                    <property name="pack-type">end</property>
-                                    <property name="position">1</property>
-                                  </packing>
-                                </child>
-                                <child>
-                                  <object class="GtkButton" id="add_tag_button">
-                                    <property name="visible">1</property>
-                                    <property name="sensitive">0</property>
-                                    <property name="can-focus">1</property>
-                                    <property name="receives-default">1</property>
-                                    <child>
-                                      <object class="GtkImage">
-                                        <property name="visible">1</property>
-                                        <property name="icon-name">list-add-symbolic</property>
-                                      </object>
-                                    </child>
-                                  </object>
-                                  <packing>
-                                    <property name="pack-type">end</property>
-                                    <property name="position">2</property>
-                                  </packing>
                                 </child>
                               </object>
-                              <packing>
-                                <property name="pack-type">end</property>
-                                <property name="position">2</property>
-                              </packing>
                             </child>
                           </object>
-                          <packing>
-                            <property name="pack-type">end</property>
-                            <property name="position">2</property>
-                          </packing>
-                        </child>
+                        </property>
+                        <property name="name">tags_page</property>
                       </object>
-                      <packing>
-                        <property name="name">page0</property>
-                        <property name="title" translatable="yes">page0</property>
-                        <property name="position">4</property>
-                      </packing>
                     </child>
                   </object>
-                </child>
+                </property>
               </object>
-            </child>
+            </property>
           </object>
-          <packing>
-            <property name="expand">1</property>
-            <property name="position">1</property>
-          </packing>
         </child>
       </object>
     </child>

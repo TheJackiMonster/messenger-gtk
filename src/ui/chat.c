@@ -49,14 +49,11 @@ handle_chat_details_folded(GObject* object,
 {
   g_assert((object) && (pspec) && (user_data));
 
-  HdyFlap* flap = HDY_FLAP(object);
+  AdwOverlaySplitView* overlay = ADW_OVERLAY_SPLIT_VIEW(object);
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
   UI_MESSENGER_Handle *messenger = &(handle->app->ui.messenger);
 
-  const gboolean revealed = hdy_flap_get_reveal_flap(flap);
-
-  hdy_leaflet_set_can_swipe_back(messenger->leaflet_title, !revealed);
-  hdy_leaflet_set_can_swipe_back(messenger->leaflet_chat, !revealed);
+  const gboolean revealed = adw_overlay_split_view_get_show_sidebar(overlay);
 
   if (handle->title)
   {
@@ -75,34 +72,20 @@ handle_chat_details_folded(GObject* object,
   g_value_init(&value, G_TYPE_BOOLEAN);
   g_value_set_boolean(&value, !revealed);
 
-  gtk_container_child_set_property(
-    GTK_CONTAINER(messenger->leaflet_title),
-    GTK_WIDGET(messenger->nav_bar),
-    "navigatable",
-    &value
-  );
-
-  gtk_container_child_set_property(
-    GTK_CONTAINER(messenger->leaflet_chat),
-    messenger->nav_box,
-    "navigatable",
-    &value
-  );
-
   g_value_unset(&value);
 }
 
 static gboolean
-_flap_chat_details_reveal_switch(gpointer user_data)
+_chat_details_overlay_reveal_switch(gpointer user_data)
 {
   g_assert(user_data);
 
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
-  HdyFlap* flap = handle->flap_chat_details;
+  AdwOverlaySplitView* overlay = handle->chat_details_overlay;
 
-  gboolean revealed = hdy_flap_get_reveal_flap(flap);
+  gboolean revealed = adw_overlay_split_view_get_show_sidebar(overlay);
 
-  hdy_flap_set_reveal_flap(flap, !revealed);
+  adw_overlay_split_view_set_show_sidebar(overlay, !revealed);
 
   gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), TRUE);
   return FALSE;
@@ -118,7 +101,7 @@ handle_chat_details_via_button_click(UNUSED GtkButton* button,
 
   gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), FALSE);
   util_idle_add(
-    G_SOURCE_FUNC(_flap_chat_details_reveal_switch),
+    G_SOURCE_FUNC(_chat_details_overlay_reveal_switch),
     handle
   );
 }
@@ -150,7 +133,7 @@ handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
       text_view
     );
 
-    gtk_widget_show(GTK_WIDGET(app->ui.invite_contact.dialog));
+    gtk_window_present(GTK_WINDOW(app->ui.invite_contact.dialog));
     return;
   }
 
@@ -161,7 +144,7 @@ handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
   if (!contact)
     return;
 
-  hdy_flap_set_reveal_flap(handle->flap_chat_details, FALSE);
+  adw_overlay_split_view_set_show_sidebar(handle->chat_details_overlay, FALSE);
 
   application_chat_lock(app);
 
@@ -170,7 +153,7 @@ handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
 
   application_chat_unlock(app);
 
-  gtk_widget_show(GTK_WIDGET(app->ui.contact_info.dialog));
+  gtk_window_present(GTK_WINDOW(app->ui.contact_info.dialog));
 }
 
 static void
@@ -214,7 +197,7 @@ handle_reveal_identity_button_click(GtkButton *button,
   if (!contact)
     return;
 
-  hdy_flap_set_reveal_flap(handle->flap_chat_details, FALSE);
+  adw_overlay_split_view_set_show_sidebar(handle->chat_details_overlay, FALSE);
 
   application_chat_lock(app);
 
@@ -223,7 +206,7 @@ handle_reveal_identity_button_click(GtkButton *button,
 
   application_chat_unlock(app);
 
-  gtk_widget_show(GTK_WIDGET(app->ui.contact_info.dialog));
+  gtk_window_present(GTK_WINDOW(app->ui.contact_info.dialog));
 }
 
 static void
@@ -235,12 +218,12 @@ handle_discourse_button_click(GtkButton *button,
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
   MESSENGER_Application *app = handle->app;
 
-  hdy_flap_set_reveal_flap(handle->flap_chat_details, FALSE);
+  adw_overlay_split_view_set_show_sidebar(handle->chat_details_overlay, FALSE);
 
   ui_discourse_window_init(app, &(app->ui.discourse));
   ui_discourse_window_update(&(app->ui.discourse), handle->context);
 
-  gtk_widget_show(GTK_WIDGET(app->ui.discourse.window));
+  gtk_window_present(GTK_WINDOW(app->ui.discourse.window));
 }
 
 static void
@@ -407,8 +390,8 @@ handle_chat_messages_filter(GtkListBoxRow *row,
   if (!chat)
     return TRUE;
 
-  const gchar *filter = gtk_entry_get_text(
-    GTK_ENTRY(chat->chat_search_entry)
+  const gchar *filter = gtk_editable_get_text(
+    GTK_EDITABLE(chat->chat_search_entry)
   );
 
   if (!filter)
@@ -489,6 +472,53 @@ handle_chat_messages_selected_rows_changed(GtkListBox *listbox,
 }
 
 static void
+handle_attach_file_dialog_selected(GObject* source,
+                                   GAsyncResult* result,
+                                   gpointer user_data)
+{
+  g_assert((source) && (result) && (user_data));
+
+  GtkFileDialog *file_dialog = GTK_FILE_DIALOG(source);
+  MESSENGER_Application *app = (MESSENGER_Application*) user_data;
+
+  GtkTextView *text_view = GTK_TEXT_VIEW(
+    g_object_get_qdata(G_OBJECT(file_dialog), app->quarks.widget)
+  );
+
+  GFile *file = gtk_file_dialog_open_finish(file_dialog, result, NULL);
+
+  if (!file)
+    return;
+
+  gchar *filename = g_file_get_path(file);
+
+  if (!filename)
+    goto cleanup_file;
+
+  ui_send_file_dialog_init(app, &(app->ui.send_file));
+  ui_send_file_dialog_update(&(app->ui.send_file), filename);
+
+  g_free(filename);
+
+  g_object_set_qdata(
+    G_OBJECT(app->ui.send_file.send_button),
+    app->quarks.data,
+    app->ui.send_file.filename
+  );
+
+  g_object_set_qdata(
+    G_OBJECT(app->ui.send_file.send_button),
+    app->quarks.widget,
+    text_view
+  );
+
+  gtk_window_present(GTK_WINDOW(app->ui.send_file.dialog));
+
+cleanup_file:
+  g_object_unref(file);
+}
+
+static void
 handle_attach_file_button_click(GtkButton *button,
                                 gpointer user_data)
 {
@@ -503,42 +533,21 @@ handle_attach_file_button_click(GtkButton *button,
   if (!text_view)
     return;
 
-  GtkWidget *dialog = gtk_file_chooser_dialog_new(
-    _("Select file"),
-    GTK_WINDOW(app->ui.messenger.main_window),
-    GTK_FILE_CHOOSER_ACTION_OPEN,
-    _("Cancel"),
-    GTK_RESPONSE_CANCEL,
-    _("Confirm"),
-    GTK_RESPONSE_ACCEPT,
-    NULL
-  );
-
-  if (GTK_RESPONSE_ACCEPT != gtk_dialog_run(GTK_DIALOG(dialog)))
-    goto close_dialog;
-
-  gchar *filename = gtk_file_chooser_get_filename(
-    GTK_FILE_CHOOSER(dialog)
-  );
-
-  if (!filename)
-    return;
-
-  ui_send_file_dialog_init(app, &(app->ui.send_file));
-  ui_send_file_dialog_update(&(app->ui.send_file), filename);
-
-  g_free(filename);
+  GtkFileDialog *file_dialog = gtk_file_dialog_new();
 
   g_object_set_qdata(
-    G_OBJECT(app->ui.send_file.send_button),
+    G_OBJECT(file_dialog),
     app->quarks.widget,
     text_view
   );
 
-  gtk_widget_show(GTK_WIDGET(app->ui.send_file.dialog));
-
-close_dialog:
-  gtk_widget_destroy(dialog);
+  gtk_file_dialog_open(
+    file_dialog,
+    GTK_WINDOW(app->ui.messenger.main_window),
+    NULL,
+    handle_attach_file_dialog_selected,
+    app
+  );
 }
 
 static void
@@ -558,8 +567,7 @@ _update_send_record_symbol(GtkTextBuffer *buffer,
     symbol,
     (0 < strlen(text)) || (picker_revealed)?
     "mail-send-symbolic" :
-    "audio-input-microphone-symbolic",
-    GTK_ICON_SIZE_BUTTON
+    "audio-input-microphone-symbolic"
   );
 
   g_free(text);
@@ -580,7 +588,7 @@ handle_send_text_buffer_changed(GtkTextBuffer *buffer,
   );
 }
 
-static gboolean
+static void
 _send_text_from_view(MESSENGER_Application *app,
                      UI_CHAT_Handle *handle,
                      GtkTextView *text_view,
@@ -599,13 +607,13 @@ _send_text_from_view(MESSENGER_Application *app,
   if (0 == strlen(text))
   {
     g_free(text);
-    return FALSE;
+    return;
   }
 
   if (action_time >= UI_CHAT_SEND_BUTTON_HOLD_INTERVAL)
   {
     gtk_popover_popup(handle->send_popover);
-    return FALSE;
+    return;
   }
 
   if (handle->context)
@@ -617,7 +625,6 @@ _send_text_from_view(MESSENGER_Application *app,
 
   g_free(text);
   gtk_text_buffer_delete(buffer, &start, &end);
-  return TRUE;
 }
 
 static void
@@ -770,18 +777,28 @@ handle_send_now_button_click(GtkButton *button,
   _send_text_from_view(app, handle, text_view, 0);
 }
 
-static gboolean
-handle_send_record_button_pressed(GtkWidget *widget,
-                                  GdkEvent *event,
+static void
+handle_send_record_button_pressed(GtkGestureClick *gesture,
+                                  int n_press,
+                                  double x,
+                                  double y,
                                   gpointer user_data)
 {
-  g_assert((widget) && (event) && (user_data));
+  g_assert((gesture) && (user_data));
 
-  GdkEventButton *ev = (GdkEventButton*) event;
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  if (1 != ev->button)
-    return FALSE;
+  guint button = gtk_gesture_single_get_button(
+    GTK_GESTURE_SINGLE(gesture)
+  );
+
+  if (1 != button)
+    return;
+
+  GtkWidget *widget = g_object_get_qdata(
+    G_OBJECT(gesture),
+    app->quarks.widget
+  );
 
   GtkTextView *text_view = GTK_TEXT_VIEW(
     g_object_get_qdata(G_OBJECT(widget), app->quarks.widget)
@@ -805,20 +822,20 @@ handle_send_record_button_pressed(GtkWidget *widget,
   g_free(text);
 
   if (0 < text_len)
-    return FALSE;
+    return;
 
   if ((handle->recorded) || (!(handle->record_pipeline)) ||
       (handle->recording_filename[0]) ||
       (gtk_revealer_get_child_revealed(handle->picker_revealer)) ||
       (handle->send_text_box != gtk_stack_get_visible_child(handle->send_stack)))
-    return FALSE;
+    return;
 
   strcpy(handle->recording_filename, "/tmp/rec_XXXXXX.ogg");
 
   int fd = mkstemps(handle->recording_filename, 4);
 
   if (-1 == fd)
-    return FALSE;
+    return;
   else
     close(fd);
 
@@ -830,14 +847,12 @@ handle_send_record_button_pressed(GtkWidget *widget,
 
   gtk_image_set_from_icon_name(
     handle->play_pause_symbol,
-    "media-playback-start-symbolic",
-    GTK_ICON_SIZE_BUTTON
+    "media-playback-start-symbolic"
   );
 
   gtk_image_set_from_icon_name(
     handle->send_record_symbol,
-    "media-record-symbolic",
-    GTK_ICON_SIZE_BUTTON
+    "media-record-symbolic"
   );
 
   gtk_label_set_text(handle->recording_label, "00:00:00");
@@ -854,34 +869,42 @@ handle_send_record_button_pressed(GtkWidget *widget,
   );
 
   gst_element_set_state(handle->record_pipeline, GST_STATE_PLAYING);
-
-  return TRUE;
 }
 
-static gboolean
-handle_send_record_button_released(GtkWidget *widget,
-                                   GdkEvent *event,
-                                   gpointer user_data)
+static void
+handle_send_record_button_released(GtkGestureClick *gesture,
+                                  int n_press,
+                                  double x,
+                                  double y,
+                                  gpointer user_data)
 {
-  g_assert((widget) && (event) && (user_data));
+  g_assert((gesture) && (user_data));
 
-  GdkEventButton *ev = (GdkEventButton*) event;
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
+
+  guint button = gtk_gesture_single_get_button(
+    GTK_GESTURE_SINGLE(gesture)
+  );
+
+  GtkWidget *widget = g_object_get_qdata(
+    G_OBJECT(gesture),
+    app->quarks.widget
+  );
 
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) (
     g_object_get_qdata(G_OBJECT(widget), app->quarks.ui)
   );
 
   if ((gtk_stack_get_visible_child(handle->send_stack) == handle->send_text_box) &&
-      (3 == ev->button))
+      (3 == button))
   {
     handle->send_pressed_time = UI_CHAT_SEND_BUTTON_HOLD_INTERVAL;
 
     handle_send_record_button_click(GTK_BUTTON(widget), user_data);
-    return FALSE;
+    return;
   }
-  else if (1 != ev->button)
-    return FALSE;
+  else if (1 != button)
+    return;
 
   GtkTextView *text_view = GTK_TEXT_VIEW(
     g_object_get_qdata(G_OBJECT(widget), app->quarks.widget)
@@ -901,14 +924,14 @@ handle_send_record_button_released(GtkWidget *widget,
   g_free(text);
 
   if (0 < text_len)
-    return FALSE;
+    return;
 
   if ((handle->recorded) || (!(handle->record_pipeline)) ||
       (!(handle->recording_filename[0])) ||
       (gtk_revealer_get_child_revealed(handle->picker_revealer)) ||
       (handle->send_recording_box != gtk_stack_get_visible_child(
 	  handle->send_stack)))
-    return FALSE;
+    return;
 
   gtk_widget_set_sensitive(GTK_WIDGET(handle->recording_play_button), TRUE);
 
@@ -917,32 +940,34 @@ handle_send_record_button_released(GtkWidget *widget,
 
   gtk_image_set_from_icon_name(
     handle->send_record_symbol,
-    "mail-send-symbolic",
-    GTK_ICON_SIZE_BUTTON
+    "mail-send-symbolic"
   );
-
-  return TRUE;
 }
 
-static gboolean
-handle_send_text_key_press (GtkWidget *widget,
-                            GdkEventKey *event,
+static void
+handle_send_text_key_press (GtkEventControllerKey *controller,
+                            guint keyval,
+                            guint keycode,
+                            GdkModifierType state,
                             gpointer user_data)
 {
-  g_assert((widget) && (event) && (user_data));
+  g_assert((controller) && (user_data));
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  if ((event->state & GDK_SHIFT_MASK) ||
-      ((event->keyval != GDK_KEY_Return) &&
-       (event->keyval != GDK_KEY_KP_Enter)))
-    return FALSE;
+  if ((state & GDK_SHIFT_MASK) ||
+      ((keyval != GDK_KEY_Return) && (keyval != GDK_KEY_KP_Enter)))
+    return;
+  
+  GtkWidget *widget = GTK_WIDGET(
+    g_object_get_qdata(G_OBJECT(controller), app->quarks.widget)
+  );
   
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) (
     g_object_get_qdata(G_OBJECT(widget), app->quarks.ui)
   );
 
-  return _send_text_from_view(app, handle, GTK_TEXT_VIEW(widget), 0);
+  _send_text_from_view(app, handle, GTK_TEXT_VIEW(widget), 0);
 }
 
 static void
@@ -967,8 +992,7 @@ _stop_playing_recording(UI_CHAT_Handle *handle,
 
   gtk_image_set_from_icon_name(
     handle->play_pause_symbol,
-    "media-playback-start-symbolic",
-    GTK_ICON_SIZE_BUTTON
+    "media-playback-start-symbolic"
   );
 
   gtk_progress_bar_set_fraction(
@@ -1015,8 +1039,7 @@ handle_recording_play_button_click(UNUSED GtkButton *button,
 
     gtk_image_set_from_icon_name(
 	    handle->play_pause_symbol,
-    	"media-playback-stop-symbolic",
-    	GTK_ICON_SIZE_BUTTON
+    	"media-playback-stop-symbolic"
     );
   }
 }
@@ -1265,18 +1288,18 @@ ui_chat_new(MESSENGER_Application *app,
     gtk_builder_get_object(handle->builder, "chat_box")
   );
 
-  handle->flap_chat_details = HDY_FLAP(
-    gtk_builder_get_object(handle->builder, "flap_chat_details")
+  handle->chat_details_overlay = ADW_OVERLAY_SPLIT_VIEW(
+    gtk_builder_get_object(handle->builder, "chat_details_overlay")
   );
 
   g_signal_connect(
-    handle->flap_chat_details,
+    handle->chat_details_overlay,
     "notify::reveal-flap",
     G_CALLBACK(handle_chat_details_folded),
     handle
   );
 
-  handle->chat_search_bar = HDY_SEARCH_BAR(
+  handle->chat_search_bar = GTK_SEARCH_BAR(
     gtk_builder_get_object(handle->builder, "chat_search_bar")
   );
 
@@ -1311,7 +1334,7 @@ ui_chat_new(MESSENGER_Application *app,
     gtk_builder_get_object(handle->builder, "chat_details_media_box")
   );
 
-  handle->chat_details_avatar = HDY_AVATAR(
+  handle->chat_details_avatar = ADW_AVATAR(
     gtk_builder_get_object(handle->builder, "chat_details_avatar")
   );
 
@@ -1523,23 +1546,49 @@ ui_chat_new(MESSENGER_Application *app,
     app
   );
 
+  GtkGesture *send_record_gesture = gtk_gesture_click_new();
+
+  g_object_set_qdata(
+    G_OBJECT(send_record_gesture),
+    app->quarks.widget,
+    handle->send_record_button
+  );
+
+  gtk_widget_add_controller(
+    GTK_WIDGET(handle->send_record_button),
+    GTK_EVENT_CONTROLLER(send_record_gesture)
+  );
+
   g_signal_connect(
-    handle->send_record_button,
-    "button-press-event",
+    send_record_gesture,
+    "pressed",
     G_CALLBACK(handle_send_record_button_pressed),
     app
   );
 
   g_signal_connect(
-    handle->send_record_button,
-    "button-release-event",
+    send_record_gesture,
+    "released",
     G_CALLBACK(handle_send_record_button_released),
     app
   );
 
+  GtkEventController *controller = gtk_event_controller_key_new();
+
+  g_object_set_qdata(
+    G_OBJECT(controller),
+    app->quarks.widget,
+    handle->send_text_view
+  );
+
+  gtk_widget_add_controller(
+    GTK_WIDGET(handle->send_text_view),
+    controller
+  );
+
   g_signal_connect(
-    handle->send_text_view,
-    "key-press-event",
+    controller,
+    "key-pressed",
     G_CALLBACK(handle_send_text_key_press),
     app
   );
@@ -1638,8 +1687,8 @@ ui_chat_new(MESSENGER_Application *app,
 
   handle->picker = ui_picker_new(app, handle);
 
-  gtk_container_add(
-    GTK_CONTAINER(handle->picker_revealer),
+  gtk_revealer_set_child(
+    handle->picker_revealer,
     handle->picker->picker_box
   );
 
@@ -1655,7 +1704,7 @@ ui_chat_new(MESSENGER_Application *app,
 
 struct IterateChatClosure {
   MESSENGER_Application *app;
-  GtkContainer *container;
+  GtkWidget *widget;
 };
 
 static enum GNUNET_GenericReturnValue
@@ -1667,7 +1716,7 @@ iterate_ui_chat_update_group_contacts(void *cls,
     (struct IterateChatClosure*) cls
   );
 
-  GtkListBox *listbox = GTK_LIST_BOX(closure->container);
+  GtkListBox *listbox = GTK_LIST_BOX(closure->widget);
   UI_ACCOUNT_ENTRY_Handle* entry = ui_account_entry_new(closure->app);
 
   ui_account_entry_set_contact(entry, contact);
@@ -1696,29 +1745,13 @@ _chat_update_contacts(UI_CHAT_Handle *handle,
 {
   g_assert((handle) && (app));
 
-  GList* children = gtk_container_get_children(
-    GTK_CONTAINER(handle->chat_contacts_listbox)
-  );
-
-  GList *item = children;
-  while ((item) && (item->next)) {
-    GtkWidget *widget = GTK_WIDGET(item->data);
-    item = item->next;
-
-    gtk_container_remove(
-      GTK_CONTAINER(handle->chat_contacts_listbox),
-      widget
-    );
-  }
-
-  if (children)
-    g_list_free(children);
+  gtk_list_box_remove_all(handle->chat_contacts_listbox);
 
   if (group)
   {
     struct IterateChatClosure closure;
     closure.app = app;
-    closure.container = GTK_CONTAINER(handle->chat_contacts_listbox);
+    closure.widget = GTK_WIDGET(handle->chat_contacts_listbox);
 
     GNUNET_CHAT_group_iterate_contacts(
 	    group,
@@ -1742,7 +1775,7 @@ iterate_ui_chat_update_context_files(void *cls,
     (struct IterateChatClosure*) cls
   );
 
-  GtkListBox *listbox = GTK_LIST_BOX(closure->container);
+  GtkListBox *listbox = GTK_LIST_BOX(closure->widget);
   UI_FILE_ENTRY_Handle* entry = ui_file_entry_new(closure->app);
   ui_file_entry_update(entry, file);
 
@@ -1770,27 +1803,11 @@ _chat_update_files(UI_CHAT_Handle *handle,
 {
   g_assert((handle) && (app));
 
-  GList* children = gtk_container_get_children(
-    GTK_CONTAINER(handle->chat_files_listbox)
-  );
-
-  GList *item = children;
-  while (item) {
-    GtkWidget *widget = GTK_WIDGET(item->data);
-    item = item->next;
-
-    gtk_container_remove(
-      GTK_CONTAINER(handle->chat_files_listbox),
-      widget
-    );
-  }
-
-  if (children)
-    g_list_free(children);
+  gtk_list_box_remove_all(handle->chat_files_listbox);
 
   struct IterateChatClosure closure;
   closure.app = app;
-  closure.container = GTK_CONTAINER(handle->chat_files_listbox);
+  closure.widget = GTK_WIDGET(handle->chat_files_listbox);
 
   const int count = context? GNUNET_CHAT_context_iterate_files(
     context,
@@ -1813,7 +1830,7 @@ iterate_ui_chat_update_context_media(void *cls,
     (struct IterateChatClosure*) cls
   );
 
-  GtkFlowBox *flowbox = GTK_FLOW_BOX(closure->container);
+  GtkFlowBox *flowbox = GTK_FLOW_BOX(closure->widget);
   UI_MEDIA_PREVIEW_Handle* handle = ui_media_preview_new(closure->app);
   ui_media_preview_update(handle, file);
 
@@ -1839,8 +1856,7 @@ iterate_ui_chat_update_context_media(void *cls,
   );
 
   gtk_widget_set_size_request(GTK_WIDGET(child), 80, 80);
-
-  gtk_widget_show_all(GTK_WIDGET(child));
+  gtk_widget_set_visible(GTK_WIDGET(child), true);
   return GNUNET_YES;
 }
 
@@ -1851,34 +1867,27 @@ _chat_update_media(UI_CHAT_Handle *handle,
 {
   g_assert((handle) && (app));
 
-  GList* children = gtk_container_get_children(
-    GTK_CONTAINER(handle->chat_media_flowbox)
+  GtkWidget *child = gtk_widget_get_first_child(
+    GTK_WIDGET(handle->chat_media_flowbox)
   );
 
-  GList *item = children;
-  while (item) {
-    GtkWidget *widget = GTK_WIDGET(item->data);
-    item = item->next;
-
+  while (child)
+  {
     UI_MEDIA_PREVIEW_Handle *media = g_object_get_qdata(
-      G_OBJECT(widget),
+      G_OBJECT(child),
       app->quarks.ui
     );
 
     ui_media_preview_delete(media);
 
-    gtk_container_remove(
-      GTK_CONTAINER(handle->chat_media_flowbox),
-      widget
-    );
+    child = gtk_widget_get_next_sibling(child);
   }
 
-  if (children)
-    g_list_free(children);
+  gtk_flow_box_remove_all(handle->chat_media_flowbox);
 
   struct IterateChatClosure closure;
   closure.app = app;
-  closure.container = GTK_CONTAINER(handle->chat_media_flowbox);
+  closure.widget = GTK_WIDGET(handle->chat_media_flowbox);
 
   const int count = context? GNUNET_CHAT_context_iterate_files(
     context,
@@ -1899,18 +1908,19 @@ _chat_get_default_subtitle(UI_CHAT_Handle *handle,
 {
   g_assert((handle) && (app));
 
-  GList *rows = gtk_container_get_children(
-    GTK_CONTAINER(handle->messages_listbox)
+  GtkWidget *row = gtk_widget_get_first_child(
+    GTK_WIDGET(handle->messages_listbox)
   );
 
-  if (!rows)
+  if (!row)
     return NULL;
 
   UI_MESSAGE_Handle *last_message = NULL;
-  for (GList *row = rows; row; row = row->next)
+
+  while (row)
   {
     UI_MESSAGE_Handle *message = (UI_MESSAGE_Handle*) g_object_get_qdata(
-      G_OBJECT(row->data), app->quarks.ui
+      G_OBJECT(row), app->quarks.ui
     );
 
     if (!message)
@@ -1918,9 +1928,9 @@ _chat_get_default_subtitle(UI_CHAT_Handle *handle,
 
     ui_message_refresh(message);
     last_message = message;
-  }
 
-  g_list_free(rows);
+    row = gtk_widget_get_next_sibling(row);
+  }
 
   if ((!last_message) || (!(last_message->timestamp_label)))
     return NULL;
@@ -1996,29 +2006,21 @@ ui_chat_delete(UI_CHAT_Handle *handle)
 {
   g_assert(handle);
 
-  GList *message_rows = gtk_container_get_children(GTK_CONTAINER(handle->messages_listbox));
-  GList *row_element = message_rows;
+  GtkWidget *row = gtk_widget_get_first_child(
+    GTK_WIDGET(handle->messages_listbox)
+  );
 
-  while (row_element)
+  while (row)
   {
-    GtkWidget *row = GTK_WIDGET(row_element->data);
-
-    if (!row)
-      goto skip_row;
-
     UI_MESSAGE_Handle *message = (UI_MESSAGE_Handle*) g_object_get_qdata(
       G_OBJECT(row), handle->app->quarks.ui
     );
 
+    row = gtk_widget_get_next_sibling(row);
+
     if (message)
       ui_chat_remove_message(handle, handle->app, message);
-
-  skip_row:
-    row_element = row_element->next;
   }
-
-  if (message_rows)
-    g_list_free(message_rows);
 
   ui_picker_delete(handle->picker);
 
@@ -2061,8 +2063,8 @@ ui_chat_add_message(UI_CHAT_Handle *handle,
 {
   g_assert((handle) && (message) && (message->message_box));
 
-  gtk_container_add(
-    GTK_CONTAINER(handle->messages_listbox),
+  gtk_list_box_append(
+    handle->messages_listbox,
     message->message_box
   );
 
@@ -2085,7 +2087,7 @@ ui_chat_remove_message(UI_CHAT_Handle *handle,
   GtkWidget *parent = gtk_widget_get_parent(row);
 
   if (parent == GTK_WIDGET(handle->messages_listbox))
-    gtk_container_remove(GTK_CONTAINER(handle->messages_listbox), row);
+    gtk_list_box_remove(handle->messages_listbox, row);
 
   ui_message_delete(message, app);
 }

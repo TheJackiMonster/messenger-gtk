@@ -45,7 +45,7 @@ typedef struct UI_NEW_TAG_Handle
   GtkBuilder *builder;
   GtkDialog *dialog;
 
-  HdyAvatar *tag_avatar;
+  AdwAvatar *tag_avatar;
   GtkEntry *tag_entry;
 
   GtkButton *cancel_button;

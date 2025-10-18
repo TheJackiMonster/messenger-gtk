@@ -41,7 +41,7 @@ typedef struct UI_CHAT_ENTRY_Handle
 
   GtkWidget *entry_box;
 
-  HdyAvatar *entry_avatar;
+  AdwAvatar *entry_avatar;
 
   GtkLabel *title_label;
   GtkLabel *timestamp_label;

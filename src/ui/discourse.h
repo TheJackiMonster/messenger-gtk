@@ -47,13 +47,13 @@ typedef struct UI_DISCOURSE_Handle
   GtkWindow *parent;
 
   GtkBuilder *builder;
-  HdyWindow *window;
+  AdwWindow *window;
 
-  HdyHeaderBar *title_bar;
+  AdwHeaderBar *title_bar;
   GtkButton *back_button;
   GtkButton *details_button;
 
-  HdyFlap *details_flap;
+  AdwOverlaySplitView *details_overlay;
 
   GtkStack *discourse_stack;
   GtkWidget *offline_page;

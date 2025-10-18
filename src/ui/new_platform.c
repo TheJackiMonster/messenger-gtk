@@ -33,7 +33,7 @@ _open_new_platform(GtkEntry *entry,
 {
   g_assert((entry) && (app));
 
-  const gchar *topic = gtk_entry_get_text(entry);
+  const gchar *topic = gtk_editable_get_text(GTK_EDITABLE(entry));
 
   GString *topic_string = g_string_new(topic);
 
@@ -58,17 +58,19 @@ handle_platform_entry_changed(GtkEditable *editable,
 {
   g_assert((editable) && (user_data));
 
-  HdyAvatar *avatar = HDY_AVATAR(user_data);
+  AdwAvatar *avatar = ADW_AVATAR(user_data);
   GtkEntry *entry = GTK_ENTRY(editable);
 
-  const gchar *text = gtk_entry_get_text(entry);
+  const gchar *text = gtk_editable_get_text(
+    GTK_EDITABLE(entry)
+  );
 
-  hdy_avatar_set_text(avatar, text);
+  adw_avatar_set_text(avatar, text);
 
   GString *topic_string = g_string_new(text);
 
   g_string_prepend_c(topic_string, '#');
-  hdy_avatar_set_text(avatar, topic_string->str);
+  adw_avatar_set_text(avatar, topic_string->str);
 
   g_string_free(topic_string, TRUE);
 }
@@ -137,12 +139,12 @@ ui_new_platform_dialog_init(MESSENGER_Application *app,
     GTK_WINDOW(app->ui.messenger.main_window)
   );
 
-  handle->platform_avatar = HDY_AVATAR(
+  handle->platform_avatar = ADW_AVATAR(
     gtk_builder_get_object(handle->builder, "platform_avatar")
   );
 
-  handle->platform_avatar_file = GTK_FILE_CHOOSER_BUTTON(
-    gtk_builder_get_object(handle->builder, "platform_avatar_file")
+  handle->platform_avatar_button = GTK_BUTTON(
+    gtk_builder_get_object(handle->builder, "platform_avatar_button")
   );
 
   handle->platform_entry = GTK_ENTRY(

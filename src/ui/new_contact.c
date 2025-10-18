@@ -49,7 +49,9 @@ handle_confirm_button_click(UNUSED GtkButton *button,
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
   const gint id_length = gtk_entry_get_text_length(app->ui.new_contact.id_entry);
-  const gchar *id_text = gtk_entry_get_text(app->ui.new_contact.id_entry);
+  const gchar *id_text = gtk_editable_get_text(
+    GTK_EDITABLE(app->ui.new_contact.id_entry)
+  );
 
   if (id_length <= 0)
     goto close_dialog;
@@ -234,7 +236,7 @@ msg_barcode_cb(UNUSED GstBus *bus,
     return;
 
   if (handle->id_entry)
-    gtk_entry_set_text(handle->id_entry, symbol);
+    gtk_editable_set_text(GTK_EDITABLE(handle->id_entry), symbol);
 }
 
 static void
@@ -474,18 +476,15 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
 
   if (widget)
   {
-    gtk_box_pack_start(
-      GTK_BOX(handle->video_box),
-      widget,
-      true,
-      true,
-      0
-    );
+    gtk_box_append(GTK_BOX(handle->video_box), widget);
+
+    gtk_widget_set_hexpand(widget, true);
+    gtk_widget_set_vexpand(widget, true);
 
     g_object_unref(widget);
     gtk_widget_realize(widget);
 
-    gtk_widget_show_all(handle->video_box);
+    gtk_widget_set_visible(handle->video_box, true);
   }
 
   handle->id_entry = GTK_ENTRY(

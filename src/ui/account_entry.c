@@ -47,7 +47,7 @@ ui_account_entry_new(MESSENGER_Application *app)
     gtk_builder_get_object(handle->builder, "entry_box")
   );
 
-  handle->entry_avatar = HDY_AVATAR(
+  handle->entry_avatar = ADW_AVATAR(
     gtk_builder_get_object(handle->builder, "entry_avatar")
   );
 

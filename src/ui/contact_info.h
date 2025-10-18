@@ -28,7 +28,7 @@
 #include "messenger.h"
 
 #include <cairo/cairo.h>
-#include <gdk/gdkpixbuf.h>
+#include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <qrencode.h>
 
@@ -45,13 +45,12 @@ typedef struct UI_CONTACT_INFO_Handle
   GtkStack *contact_info_stack;
 
   GtkWidget *details_box;
-  HdyAvatar *contact_avatar;
+  AdwAvatar *contact_avatar;
   GtkEntry *contact_name_entry;
 
   GtkButton *contact_edit_button;
   GtkImage *contact_edit_symbol;
 
-  GtkFileChooserButton *profile_chooser_button;
   GtkButton *reveal_identity_button;
   GtkButton *list_attributes_button;
   GtkButton *share_attributes_button;

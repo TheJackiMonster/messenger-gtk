@@ -93,8 +93,8 @@ handle_contacts_listbox_filter_func(GtkListBoxRow *row,
   if (!gtk_list_box_row_get_selectable(row))
     return TRUE;
 
-  const gchar *filter = gtk_entry_get_text(
-    GTK_ENTRY(app->ui.invite_contact.contact_search_entry)
+  const gchar *filter = gtk_editable_get_text(
+    GTK_EDITABLE(app->ui.invite_contact.contact_search_entry)
   );
 
   if (!filter)

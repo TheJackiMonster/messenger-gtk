@@ -41,13 +41,11 @@ typedef struct UI_PLAY_MEDIA_Handle
   GtkWindow *parent;
 
   GtkBuilder *builder;
-  HdyWindow *window;
+  AdwWindow *window;
 
   GtkRevealer *header_revealer;
-  HdyHeaderBar *title_bar;
+  AdwHeaderBar *title_bar;
   GtkButton *back_button;
-
-  HdyFlap *controls_flap;
 
   GtkStack *preview_stack;
   GtkWidget *fail_box;

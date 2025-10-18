@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -31,6 +31,7 @@
 #include "../application.h"
 #include "../file.h"
 #include "../ui.h"
+#include <glib-2.0/glib.h>
 
 static void
 handle_cancel_button_click(UNUSED GtkButton *button,
@@ -78,8 +79,8 @@ handle_send_button_click(GtkButton *button,
   if (!text_view)
     return;
 
-  gchar *filename = gtk_file_chooser_get_filename(
-    GTK_FILE_CHOOSER(app->ui.send_file.file_chooser_button)
+  GString *filename = (GString*) (
+    g_object_get_qdata(G_OBJECT(button), app->quarks.data)
   );
 
   if (!filename)
@@ -99,14 +100,14 @@ handle_send_button_click(GtkButton *button,
   {
     file_load = ui_file_load_entry_new(app);
 
-    gtk_label_set_text(file_load->file_label, filename);
+    gtk_label_set_text(file_load->file_label, filename->str);
     gtk_progress_bar_set_fraction(file_load->load_progress_bar, 0.0);
 
     application_chat_lock(app);
 
     file = GNUNET_CHAT_context_send_file(
       context,
-      filename,
+      filename->str,
       handle_sending_upload_file,
       file_load
     );
@@ -114,8 +115,7 @@ handle_send_button_click(GtkButton *button,
     application_chat_unlock(app);
   }
 
-  g_free(filename);
-
+  g_object_set_qdata(G_OBJECT(button), app->quarks.data, NULL);
   gtk_window_close(GTK_WINDOW(app->ui.send_file.dialog));
 
   if (!file)
@@ -226,7 +226,7 @@ render_image:
     interp_type
   );
 
-  gtk_render_icon(context, cairo, scaled, dx, dy);
+  //gtk_render_icon(context, cairo, scaled, dx, dy);
 
   cairo_fill(cairo);
 
@@ -264,39 +264,13 @@ _clear_file_preview_data(UI_SEND_FILE_Handle *handle)
   }
 }
 
-static void
-handle_file_chooser_button_file_set(GtkFileChooserButton *file_chooser_button,
-                                    gpointer user_data)
-{
-  g_assert((file_chooser_button) && (user_data));
-
-  UI_SEND_FILE_Handle *handle = (UI_SEND_FILE_Handle*) user_data;
-
-  _clear_file_preview_data(handle);
-
-  char *filename = gtk_file_chooser_get_filename(
-      GTK_FILE_CHOOSER(file_chooser_button)
-  );
-
-  if (filename)
-  {
-    handle->animation = gdk_pixbuf_animation_new_from_file(filename, NULL);
-
-    if (!(handle->animation))
-      handle->image = gdk_pixbuf_new_from_file(filename, NULL);
-
-    g_free(filename);
-  }
-
-  if (handle->file_drawing_area)
-    gtk_widget_queue_draw(GTK_WIDGET(handle->file_drawing_area));
-}
-
 void
 ui_send_file_dialog_init(MESSENGER_Application *app,
                          UI_SEND_FILE_Handle *handle)
 {
   g_assert((app) && (handle));
+
+  handle->filename = NULL;
 
   handle->builder = ui_builder_from_resource(
     application_get_resource_path(app, "ui/send_file.ui")
@@ -320,21 +294,14 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
     gtk_builder_get_object(handle->builder, "file_drawing_area")
   );
 
-  handle->file_chooser_button = GTK_FILE_CHOOSER_BUTTON(
-    gtk_builder_get_object(handle->builder, "file_chooser_button")
+  handle->file_button = GTK_BUTTON(
+    gtk_builder_get_object(handle->builder, "file_button")
   );
 
   handle->file_draw_signal = g_signal_connect(
     handle->file_drawing_area,
     "draw",
     G_CALLBACK(handle_file_drawing_area_draw),
-    handle
-  );
-
-  g_signal_connect(
-    handle->file_chooser_button,
-    "file-set",
-    G_CALLBACK(handle_file_chooser_button_file_set),
     handle
   );
 
@@ -380,18 +347,24 @@ ui_send_file_dialog_update(UI_SEND_FILE_Handle *handle,
 {
   g_assert((handle) && (filename));
 
-  if (!(handle->file_chooser_button))
+  if (handle->filename)
+    handle->filename = g_string_assign(handle->filename, filename);
+  else
+    handle->filename = g_string_new(filename);
+
+  if (!(handle->filename))
     return;
 
-  gtk_file_chooser_set_filename(
-    GTK_FILE_CHOOSER(handle->file_chooser_button),
-    filename
+  handle->animation = gdk_pixbuf_animation_new_from_file(
+    handle->filename->str,
+    NULL
   );
 
-  handle_file_chooser_button_file_set(
-    handle->file_chooser_button,
-    handle
-  );
+  if (!(handle->animation))
+    handle->image = gdk_pixbuf_new_from_file(handle->filename->str, NULL);
+
+  if (handle->file_drawing_area)
+    gtk_widget_queue_draw(GTK_WIDGET(handle->file_drawing_area));
 }
 
 void
@@ -407,6 +380,9 @@ ui_send_file_dialog_cleanup(UI_SEND_FILE_Handle *handle)
   );
 
   g_object_unref(handle->builder);
+
+  if (handle->filename)
+    g_string_free(handle->filename, TRUE);
 
   memset(handle, 0, sizeof(*handle));
 }

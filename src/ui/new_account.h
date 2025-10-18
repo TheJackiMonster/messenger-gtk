@@ -34,8 +34,8 @@ typedef struct UI_NEW_ACCOUNT_Handle
   GtkBuilder *builder;
   GtkDialog *dialog;
 
-  HdyAvatar *account_avatar;
-  GtkFileChooserButton *account_avatar_file;
+  AdwAvatar *account_avatar;
+  GtkButton *account_avatar_button;
 
   GtkEntry *account_entry;
 

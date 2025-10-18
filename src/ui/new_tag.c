@@ -57,12 +57,14 @@ handle_tag_entry_changed(GtkEditable *editable,
 {
   g_assert((editable) && (user_data));
 
-  HdyAvatar *avatar = HDY_AVATAR(user_data);
+  AdwAvatar *avatar = ADW_AVATAR(user_data);
   GtkEntry *entry = GTK_ENTRY(editable);
 
-  const gchar *text = gtk_entry_get_text(entry);
+  const gchar *text = gtk_editable_get_text(
+    GTK_EDITABLE(entry)
+  );
 
-  hdy_avatar_set_text(avatar, text);
+  adw_avatar_set_text(avatar, text);
 }
 
 static void
@@ -135,7 +137,7 @@ ui_new_tag_dialog_init(MESSENGER_Application *app,
     GTK_WINDOW(app->ui.messenger.main_window)
   );
 
-  handle->tag_avatar = HDY_AVATAR(
+  handle->tag_avatar = ADW_AVATAR(
     gtk_builder_get_object(handle->builder, "tag_avatar")
   );
 

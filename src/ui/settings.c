@@ -58,19 +58,19 @@ _request_background_callback(MESSENGER_Application *app,
 {
   g_assert((app) && (user_data));
 
-  GtkSwitch *widget = GTK_SWITCH(user_data);
+  GtkSwitch *switch_widget = GTK_SWITCH(user_data);
 
   if (error) {
-    gtk_widget_set_sensitive(GTK_WIDGET(widget), !success);
-    gtk_switch_set_active(widget, success);
+    gtk_widget_set_sensitive(GTK_WIDGET(switch_widget), !success);
+    gtk_switch_set_active(switch_widget, success);
     return;
   }
   
   gboolean *setting = (gboolean*) (
-    g_object_get_qdata(G_OBJECT(widget), app->quarks.data)
+    g_object_get_qdata(G_OBJECT(switch_widget), app->quarks.data)
   );
 
-  handle_general_switch_state(widget, success, setting);
+  handle_general_switch_state(switch_widget, success, setting);
 }
 
 static gboolean
@@ -203,7 +203,7 @@ handle_dialog_destroy(UNUSED GtkWidget *window,
   if (handle->open_files)
   {
     ui_files_dialog_init(app, &(app->ui.files));
-    gtk_widget_show(GTK_WIDGET(app->ui.files.dialog));
+    gtk_window_present(GTK_WINDOW(app->ui.files.dialog));
   }
 
   ui_settings_dialog_cleanup(handle);
@@ -301,7 +301,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/settings.ui")
   );
 
-  handle->dialog = HDY_PREFERENCES_WINDOW(
+  handle->dialog = ADW_PREFERENCES_WINDOW(
     gtk_builder_get_object(handle->builder, "settings_dialog")
   );
 
@@ -530,10 +530,6 @@ ui_settings_dialog_init(MESSENGER_Application *app,
     "state-set",
     G_CALLBACK(handle_general_switch_state),
     &(app->settings.accept_all_files)
-  );
-
-  handle->download_folder_button = GTK_FILE_CHOOSER_BUTTON(
-    gtk_builder_get_object(handle->builder, "download_folder_button")
   );
 
   handle->delete_files_combo_box = GTK_COMBO_BOX(

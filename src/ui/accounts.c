@@ -49,7 +49,7 @@ _open_new_account_dialog(gpointer user_data)
 
   ui_new_account_dialog_init(app, &(app->ui.new_account));
 
-  gtk_widget_show(GTK_WIDGET(app->ui.new_account.dialog));
+  gtk_window_present(GTK_WINDOW(app->ui.new_account.dialog));
   return FALSE;
 }
 
@@ -106,7 +106,7 @@ handle_dialog_destroy(UNUSED GtkWidget *window,
       (MESSENGER_STATE_MAIN_WINDOW == app->ui.state))
     return;
 
-  gtk_widget_destroy(GTK_WIDGET(app->ui.messenger.main_window));
+  gtk_window_destroy(GTK_WINDOW(app->ui.messenger.main_window));
 }
 
 static int
@@ -196,36 +196,30 @@ _ui_accounts_cleanup_listbox(UI_ACCOUNTS_Handle *handle,
 {
   g_assert(handle);
 
-  GList *list = gtk_container_get_children(
-    GTK_CONTAINER(handle->accounts_listbox)
+  GtkWidget *child = gtk_widget_get_first_child(
+    GTK_WIDGET(handle->accounts_listbox)
   );
 
-  GList *item = list;
-  while (item)
+  while (child)
   {
-    GtkListBoxRow *row = GTK_LIST_BOX_ROW(item->data);
+    GtkListBoxRow *row = GTK_LIST_BOX_ROW(child);
 
-    if ((!row) || (!gtk_list_box_row_get_selectable(row)))
-      goto skip_row;
+    if (!gtk_list_box_row_get_selectable(row))
+    {
+      child = gtk_widget_get_next_sibling(child);
+      continue;
+    }
 
     UI_ACCOUNT_ENTRY_Handle *entry = g_object_get_qdata(
       G_OBJECT(row),
       app->quarks.ui
     );
 
-    gtk_container_remove(
-      GTK_CONTAINER(handle->accounts_listbox),
-      GTK_WIDGET(row)
-    );
+    child = gtk_widget_get_next_sibling(child);
 
+    gtk_list_box_remove(handle->accounts_listbox, GTK_WIDGET(row));
     ui_account_entry_delete(entry);
-
-  skip_row:
-    item = item->next;
   }
-
-  if (list)
-    g_list_free(list);
 }
 
 void

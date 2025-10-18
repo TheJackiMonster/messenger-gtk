@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -29,13 +29,13 @@
 
 typedef struct UI_SEND_FILE_Handle
 {
-  GList *contact_entries;
+  GString *filename;
 
   GtkBuilder *builder;
   GtkDialog *dialog;
 
   GtkDrawingArea *file_drawing_area;
-  GtkFileChooserButton *file_chooser_button;
+  GtkButton *file_button;
 
   gulong file_draw_signal;
 

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -29,7 +29,7 @@
 
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
-#include <gtk-3.0/gtk/gtk.h>
+#include <gtk-4.0/gtk/gtk.h>
 #include <pthread.h>
 
 /**
@@ -207,19 +207,19 @@ discourse_set_target(struct GNUNET_CHAT_Discourse *discourse,
 
 /**
  * Links/Unlinks a widget from the video pipeline of a discourse
- * for a given chat contact to a selected container as
+ * for a given chat contact to a selected box as
  * child.
  *
  * @param discourse Chat discourse
  * @param contact Chat contact
- * @param container Container
+ * @param box Box
  * @param linked Linking flag
  * @return #TRUE if successful, #FALSE otherwise
  */
 gboolean
 discourse_link_widget(const struct GNUNET_CHAT_Discourse *discourse,
                       const struct GNUNET_CHAT_Contact *contact,
-                      GtkContainer *container);
+                      GtkBox *box);
 
 /**
  * Returns whether the data stream of a selected chat contact in 

@@ -36,7 +36,7 @@ typedef struct UI_CONTACT_ENTRY_Handle
   GtkBuilder *builder;
 
   GtkWidget *entry_box;
-  HdyAvatar *entry_avatar;
+  AdwAvatar *entry_avatar;
 
   GtkLabel *title_label;
   GtkLabel *subtitle_label;

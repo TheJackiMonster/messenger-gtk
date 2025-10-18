@@ -1,9 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated with glade 3.40.0
-
-Copyright (C) 2024‑‑2025 GNUnet e.V.
-
-GNUnet is free software: you can redistribute it and/or modify it
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Cambalache 0.96.1 -->
+<!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
 or (at your option) any later version.
@@ -16,244 +13,135 @@ Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-SPDX-License-Identifier: AGPL3.0-or-later
-Author: Tobias Frisch
-
--->
+SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
-  <requires lib="gtk+" version="3.24"/>
-  <requires lib="libhandy" version="1.2"/>
+  <!-- interface-name chat_title.ui -->
+  <!-- interface-copyright Copyright (C) 2021‑‑2025 GNUnet e.V. -->
+  <!-- interface-authors Tobias Frisch -->
+  <requires lib="gtk" version="4.18"/>
+  <requires lib="libadwaita" version="1.0"/>
   <object class="GtkBox" id="chat_title_box">
-    <property name="visible">1</property>
+    <property name="css-classes">header-box
+</property>
     <child>
       <object class="GtkStack" id="chat_title_stack">
-        <property name="visible">1</property>
         <property name="transition-type">slide-down</property>
         <child>
-          <object class="GtkBox" id="title_box">
-            <property name="visible">1</property>
-            <property name="valign">center</property>
-            <property name="spacing">8</property>
-            <child>
-              <object class="GtkButton" id="back_button">
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-                <property name="relief">none</property>
+          <object class="GtkStackPage">
+            <property name="child">
+              <object class="GtkBox" id="title_box">
+                <property name="css-classes">header-box
+</property>
+                <property name="spacing">8</property>
+                <property name="valign">center</property>
                 <child>
-                  <object class="GtkImage">
-                    <property name="visible">1</property>
+                  <object class="GtkButton" id="back_button">
                     <property name="icon-name">go-previous-symbolic</property>
                   </object>
                 </child>
-              </object>
-            </child>
-            <child>
-              <object class="HdyAvatar" id="chat_avatar">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="size">32</property>
-              </object>
-              <packing>
-                <property name="position">1</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkBox">
-                <property name="visible">1</property>
-                <property name="valign">center</property>
-                <property name="border-width">4</property>
-                <property name="orientation">vertical</property>
                 <child>
-                  <object class="GtkLabel" id="chat_subtitle">
-                    <property name="visible">1</property>
-                    <property name="ellipsize">end</property>
-                    <property name="single-line-mode">1</property>
-                    <property name="xalign">0</property>
-                    <attributes>
-                      <attribute name="weight" value="light"/>
-                    </attributes>
-                    <style>
-                      <class name="header-subtitle"/>
-                    </style>
+                  <object class="AdwAvatar" id="chat_avatar">
+                    <property name="size">32</property>
                   </object>
-                  <packing>
-                    <property name="pack-type">end</property>
-                  </packing>
                 </child>
                 <child>
-                  <object class="GtkLabel" id="chat_title">
-                    <property name="visible">1</property>
-                    <property name="ellipsize">end</property>
-                    <property name="single-line-mode">1</property>
-                    <property name="xalign">0</property>
-                    <attributes>
-                      <attribute name="weight" value="bold"/>
-                    </attributes>
+                  <object class="GtkBox">
+                    <property name="hexpand">True</property>
+                    <property name="orientation">vertical</property>
+                    <child>
+                      <object class="GtkLabel" id="chat_title">
+                        <property name="ellipsize">end</property>
+                        <property name="xalign">0.0</property>
+                        <attributes>
+                          <attribute name="weight" value="bold"/>
+                        </attributes>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="chat_subtitle">
+                        <property name="css-classes">header-subtitle
+</property>
+                        <property name="ellipsize">end</property>
+                        <property name="xalign">0.0</property>
+                        <attributes>
+                          <attribute name="weight" value="light"/>
+                        </attributes>
+                      </object>
+                    </child>
                   </object>
-                  <packing>
-                    <property name="pack-type">end</property>
-                    <property name="position">1</property>
-                  </packing>
                 </child>
-              </object>
-              <packing>
-                <property name="expand">1</property>
-                <property name="position">2</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkButton" id="chat_details_button">
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-                <property name="relief">none</property>
                 <child>
-                  <object class="GtkImage">
-                    <property name="visible">1</property>
+                  <object class="GtkMenuButton">
+                    <property name="child">
+                      <object class="GtkSpinner">
+                        <property name="spinning">True</property>
+                      </object>
+                    </property>
+                    <property name="popover">
+                      <object class="GtkPopover" id="chat_load_popover">
+                        <property name="child">
+                          <object class="GtkListBox" id="chat_load_listbox">
+                            <property name="selection-mode">none</property>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton">
+                    <property name="icon-name">edit-find-symbolic</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton">
                     <property name="icon-name">view-more-symbolic</property>
                   </object>
                 </child>
               </object>
-              <packing>
-                <property name="pack-type">end</property>
-                <property name="position">3</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkButton" id="chat_search_button">
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-                <property name="relief">none</property>
-                <child>
-                  <object class="GtkImage">
-                    <property name="visible">1</property>
-                    <property name="icon-name">edit-find-symbolic</property>
-                  </object>
-                </child>
-              </object>
-              <packing>
-                <property name="pack-type">end</property>
-                <property name="position">4</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkButton" id="chat_load_button">
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-                <property name="relief">none</property>
-                <child>
-                  <object class="GtkSpinner">
-                    <property name="visible">1</property>
-                    <property name="active">1</property>
-                  </object>
-                </child>
-              </object>
-              <packing>
-                <property name="pack-type">end</property>
-                <property name="position">5</property>
-              </packing>
-            </child>
-            <style>
-              <class name="header-box"/>
-            </style>
-          </object>
-          <packing>
+            </property>
             <property name="name">title_page</property>
-          </packing>
+          </object>
         </child>
         <child>
-          <object class="GtkBox" id="selection_box">
-            <property name="visible">1</property>
-            <property name="spacing">8</property>
-            <child>
-              <object class="GtkButton" id="selection_close_button">
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-                <property name="relief">none</property>
+          <object class="GtkStackPage">
+            <property name="child">
+              <object class="GtkBox" id="selection_box">
+                <property name="css-classes">header-box
+</property>
+                <property name="spacing">8</property>
+                <property name="valign">center</property>
                 <child>
-                  <object class="GtkImage">
-                    <property name="visible">1</property>
+                  <object class="GtkButton" id="selection_close_button">
                     <property name="icon-name">window-close-symbolic</property>
                   </object>
                 </child>
-              </object>
-            </child>
-            <child>
-              <object class="GtkLabel" id="selection_count_label">
-                <property name="visible">1</property>
-                <attributes>
-                  <attribute name="weight" value="semibold"/>
-                </attributes>
-              </object>
-              <packing>
-                <property name="position">1</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkButton" id="selection_delete_button">
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-                <property name="relief">none</property>
                 <child>
-                  <object class="GtkImage">
-                    <property name="visible">1</property>
+                  <object class="GtkLabel" id="selection_count_label">
+                    <property name="ellipsize">end</property>
+                    <property name="hexpand">True</property>
+                    <property name="xalign">0.0</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="selection_tag_button">
+                    <property name="icon-name">bookmark-new-symbolic</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="selection_delete_button">
                     <property name="icon-name">user-trash-symbolic</property>
                   </object>
                 </child>
               </object>
-              <packing>
-                <property name="pack-type">end</property>
-                <property name="position">2</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkButton" id="selection_tag_button">
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-                <property name="relief">none</property>
-                <child>
-                  <object class="GtkImage">
-                    <property name="visible">1</property>
-                    <property name="icon-name">bookmark-new-symbolic</property>
-                  </object>
-                </child>
-              </object>
-              <packing>
-                <property name="pack-type">end</property>
-                <property name="position">3</property>
-              </packing>
-            </child>
-            <style>
-              <class name="header-box"/>
-            </style>
-          </object>
-          <packing>
+            </property>
             <property name="name">selection_page</property>
-            <property name="position">1</property>
-          </packing>
+          </object>
         </child>
       </object>
-      <packing>
-        <property name="expand">1</property>
-      </packing>
     </child>
-    <style>
-      <class name="header-box"/>
-    </style>
-  </object>
-  <object class="GtkPopover" id="chat_load_popover">
-    <property name="relative-to">chat_load_button</property>
-    <property name="position">bottom</property>
     <child>
-      <object class="GtkListBox" id="chat_load_listbox">
-        <property name="visible">1</property>
-        <property name="selection-mode">none</property>
-      </object>
+      <object class="GtkBox"/>
     </child>
   </object>
 </interface>

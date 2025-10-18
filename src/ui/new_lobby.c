@@ -99,7 +99,7 @@ handle_lobby_opened_and_uri_generated(void *cls,
     );
 
   if (app->ui.new_lobby.id_entry)
-    gtk_entry_set_text(app->ui.new_lobby.id_entry, uri_string);
+    gtk_editable_set_text(GTK_EDITABLE(app->ui.new_lobby.id_entry), uri_string);
 
   GNUNET_free(uri_string);
 
@@ -166,12 +166,15 @@ handle_copy_button_click(UNUSED GtkButton *button,
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
   const gint id_length = gtk_entry_get_text_length(app->ui.new_lobby.id_entry);
-  const gchar *id_text = gtk_entry_get_text(app->ui.new_lobby.id_entry);
+  const gchar *id_text = gtk_editable_get_text(
+    GTK_EDITABLE(app->ui.new_lobby.id_entry)
+  );
 
-  GtkClipboard *clipboard = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
+  GdkDisplay *display = gdk_display_get_default();
+  GdkClipboard *clipboard = gdk_display_get_clipboard(display);
 
   if ((clipboard) && (id_length > 0))
-    gtk_clipboard_set_text(clipboard, id_text, id_length);
+    gdk_clipboard_set_text(clipboard, id_text);
 
   gtk_window_close(GTK_WINDOW(app->ui.new_lobby.dialog));
 }
@@ -269,7 +272,7 @@ handle_id_drawing_area_draw(GtkWidget* drawing_area,
     interp_type
   );
 
-  gtk_render_icon(context, cairo, scaled, dx, dy);
+  //gtk_render_icon(context, cairo, scaled, dx, dy);
 
   cairo_fill(cairo);
 

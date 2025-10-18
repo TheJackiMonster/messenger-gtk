@@ -32,8 +32,8 @@ typedef struct UI_NEW_PLATFORM_Handle
   GtkBuilder *builder;
   GtkDialog *dialog;
 
-  HdyAvatar *platform_avatar;
-  GtkFileChooserButton *platform_avatar_file;
+  AdwAvatar *platform_avatar;
+  GtkButton *platform_avatar_button;
 
   GtkEntry *platform_entry;
 

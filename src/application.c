@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -31,13 +31,13 @@
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_configuration_lib.h>
 #include <gstreamer-1.0/gst/gst.h>
-#include <gtk-3.0/gtk/gtk.h>
-#include <libhandy-1/handy.h>
+#include <gtk-4.0/gtk/gtk.h>
+#include <libadwaita-1/adwaita.h>
 #include <libnotify/notify.h>
 #include <pipewire/impl.h>
 
 #ifndef MESSENGER_APPLICATION_NO_PORTAL
-#include <libportal-gtk3/portal-gtk3.h>
+#include <libportal-gtk4/portal-gtk4.h>
 #endif
 
 static void
@@ -45,7 +45,7 @@ _load_ui_stylesheets(MESSENGER_Application *app)
 {
   g_assert(app);
 
-  GdkScreen* screen = gdk_screen_get_default();
+  GdkDisplay* display = gdk_display_get_default();
   GtkCssProvider* provider = gtk_css_provider_new();
 
   gtk_css_provider_load_from_resource(
@@ -53,8 +53,8 @@ _load_ui_stylesheets(MESSENGER_Application *app)
     application_get_resource_path(app, "css/style.css")
   );
 
-  gtk_style_context_add_provider_for_screen(
-    screen,
+  gtk_style_context_add_provider_for_display(
+    display,
     GTK_STYLE_PROVIDER(provider),
     GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
   );
@@ -87,7 +87,7 @@ _application_accounts(gpointer user_data)
   ui_accounts_dialog_init(app, &(app->ui.accounts));
   ui_accounts_dialog_refresh(app, &(app->ui.accounts));
 
-  gtk_widget_show(GTK_WIDGET(app->ui.accounts.dialog));
+  gtk_window_present(GTK_WINDOW(app->ui.accounts.dialog));
   return FALSE;
 }
 
@@ -209,10 +209,8 @@ application_init(MESSENGER_Application *app,
 
   pw_init(&argc, &argv);
   gst_init(&argc, &argv);
-  gtk_init(&argc, &argv);
-  hdy_init();
 
-  app->application = gtk_application_new(
+  app->application = adw_application_new(
     MESSENGER_APPLICATION_ID,
     G_APPLICATION_HANDLES_OPEN |
     G_APPLICATION_NON_UNIQUE
@@ -486,7 +484,7 @@ application_show_window(MESSENGER_Application *app)
   if (MESSENGER_STATE_MAIN_WINDOW != app->ui.state)
     return;
 
-  gtk_widget_show(GTK_WIDGET(app->ui.messenger.main_window));
+  gtk_window_present(GTK_WINDOW(app->ui.messenger.main_window));
 
   request_new_background(
     app,

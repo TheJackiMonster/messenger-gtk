@@ -38,25 +38,22 @@ handle_back_button_click(UNUSED GtkButton *button,
 {
   g_assert(user_data);
 
-  HdyLeaflet *leaflet = HDY_LEAFLET(user_data);
+  AdwNavigationSplitView *split_view = ADW_NAVIGATION_SPLIT_VIEW(user_data);
 
-  GList *children = gtk_container_get_children(GTK_CONTAINER(leaflet));
-
-  if (children) {
-    hdy_leaflet_set_visible_child(leaflet, GTK_WIDGET(children->data));
-    g_list_free(children);
-  }
+  adw_navigation_split_view_set_show_content(split_view, false);
 }
 
 static gboolean
-_flap_chat_details_reveal_switch(gpointer user_data)
+_chat_details_overlay_reveal_switch(gpointer user_data)
 {
   g_assert(user_data);
 
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
-  HdyFlap* flap = handle->flap_chat_details;
+  AdwOverlaySplitView* overlay = handle->chat_details_overlay;
 
-  hdy_flap_set_reveal_flap(flap, !hdy_flap_get_reveal_flap(flap));
+  adw_overlay_split_view_set_show_sidebar(
+    overlay, !adw_overlay_split_view_get_show_sidebar(overlay)
+  );
 
   gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), TRUE);
   return FALSE;
@@ -72,7 +69,7 @@ handle_chat_details_via_button_click(UNUSED GtkButton* button,
 
   gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), FALSE);
   util_idle_add(
-    G_SOURCE_FUNC(_flap_chat_details_reveal_switch),
+    G_SOURCE_FUNC(_chat_details_overlay_reveal_switch),
     handle
   );
 }
@@ -170,7 +167,7 @@ handle_chat_selection_tag_button_click(UNUSED GtkButton *button,
     handle
   );
 
-  gtk_widget_show(GTK_WIDGET(app->ui.new_tag.dialog));
+  gtk_window_present(GTK_WINDOW(app->ui.new_tag.dialog));
 }
 
 void
@@ -240,7 +237,7 @@ handle_chat_selection_delete_button_click(UNUSED GtkButton *button,
       selected
     );
 
-    gtk_widget_show(GTK_WIDGET(app->ui.delete_messages.dialog));
+    gtk_window_present(GTK_WINDOW(app->ui.delete_messages.dialog));
   }
 }
 
@@ -252,9 +249,9 @@ handle_search_button_click(UNUSED GtkButton *button,
 
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
 
-  hdy_search_bar_set_search_mode(
+  gtk_search_bar_set_search_mode(
     handle->chat_search_bar,
-    !hdy_search_bar_get_search_mode(handle->chat_search_bar)
+    !gtk_search_bar_get_search_mode(handle->chat_search_bar)
   );
 }
 
@@ -285,7 +282,7 @@ ui_chat_title_new(MESSENGER_Application *app,
   );
 
   g_object_bind_property(
-    messenger->leaflet_chat,
+    messenger->split_view,
     "folded",
     handle->back_button,
     "visible",
@@ -296,7 +293,7 @@ ui_chat_title_new(MESSENGER_Application *app,
     handle->back_button,
     "clicked",
     G_CALLBACK(handle_back_button_click),
-    messenger->leaflet_chat
+    messenger->split_view
   );
 
   handle->chat_title_stack = GTK_STACK(
@@ -311,7 +308,7 @@ ui_chat_title_new(MESSENGER_Application *app,
     gtk_builder_get_object(handle->builder, "selection_box")
   );
 
-  handle->chat_avatar = HDY_AVATAR(
+  handle->chat_avatar = ADW_AVATAR(
     gtk_builder_get_object(handle->builder, "chat_avatar")
   );
 
@@ -476,8 +473,8 @@ ui_chat_title_update(UI_CHAT_TITLE_Handle *handle,
     ui_avatar_set_text(handle->chat->chat_details_avatar, title);
   }
 
-  hdy_avatar_set_icon_name(handle->chat_avatar, icon);
-  hdy_avatar_set_icon_name(handle->chat->chat_details_avatar, icon);
+  adw_avatar_set_icon_name(handle->chat_avatar, icon);
+  adw_avatar_set_icon_name(handle->chat->chat_details_avatar, icon);
 
   if (sub->len > 0)
     gtk_label_set_text(handle->chat_subtitle, sub->str);
@@ -506,14 +503,14 @@ ui_chat_title_add_file_load(UI_CHAT_TITLE_Handle *handle,
 {
   g_assert((handle) && (file_load));
 
-  gtk_container_add(
-    GTK_CONTAINER(handle->chat_load_listbox),
+  gtk_list_box_append(
+    handle->chat_load_listbox,
     file_load->entry_box
   );
 
   handle->loads = g_list_append(handle->loads, file_load);
 
-  gtk_widget_show(GTK_WIDGET(handle->chat_load_button));
+  gtk_widget_set_visible(GTK_WIDGET(handle->chat_load_button), true);
 
   file_load->chat_title = handle;
 }
@@ -527,8 +524,8 @@ ui_chat_title_remove_file_load(UI_CHAT_TITLE_Handle *handle,
 
   handle->loads = g_list_remove(handle->loads, file_load);
 
-  gtk_container_remove(
-    GTK_CONTAINER(handle->chat_load_listbox),
+  gtk_list_box_remove(
+    handle->chat_load_listbox,
     gtk_widget_get_parent(file_load->entry_box)
   );
 
@@ -538,7 +535,7 @@ ui_chat_title_remove_file_load(UI_CHAT_TITLE_Handle *handle,
   if (gtk_widget_is_visible(GTK_WIDGET(handle->chat_load_popover)))
     gtk_popover_popdown(handle->chat_load_popover);
 
-  gtk_widget_hide(GTK_WIDGET(handle->chat_load_button));
+  gtk_widget_set_visible(GTK_WIDGET(handle->chat_load_button), false);
 
   file_load->chat_title = NULL;
 }

@@ -97,7 +97,7 @@ handle_preview_drawing_area_draw(GtkWidget* drawing_area,
   );
 
   g_object_unref(subimage);
-  gtk_render_icon(context, cairo, scaled, 0, 0);
+  //gtk_render_icon(context, cairo, scaled, 0, 0);
 
   cairo_fill(cairo);
   g_object_unref(scaled);

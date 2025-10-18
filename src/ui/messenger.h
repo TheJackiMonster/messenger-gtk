@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -25,8 +25,8 @@
 #ifndef UI_MESSENGER_H_
 #define UI_MESSENGER_H_
 
-#include <gtk-3.0/gtk/gtk.h>
-#include <libhandy-1/handy.h>
+#include <gtk-4.0/gtk/gtk.h>
+#include <libadwaita-1/adwaita.h>
 #include <libnotify/notify.h>
 
 #include <gnunet/gnunet_chat_lib.h>
@@ -42,20 +42,19 @@ typedef struct UI_MESSENGER_Handle
   guint account_refresh;
 
   GtkBuilder *builder;
-  GtkApplicationWindow *main_window;
+  AdwApplicationWindow *main_window;
 
-  HdyLeaflet *leaflet_title;
-  HdyLeaflet *leaflet_chat;
-  HdyFlap *flap_user_details;
+  AdwNavigationSplitView *split_view;
+  AdwOverlaySplitView *user_details_overlay;
 
   GtkWidget *nav_box;
   GtkWidget *main_box;
 
-  HdyHeaderBar *nav_bar;
-  HdyHeaderBar *main_bar;
+  AdwHeaderBar *nav_bar;
+  AdwHeaderBar *main_bar;
 
   GtkButton *profile_button;
-  HdyAvatar *profile_avatar;
+  AdwAvatar *profile_avatar;
   GtkLabel *profile_label;
   GtkLabel *profile_key_label;
 

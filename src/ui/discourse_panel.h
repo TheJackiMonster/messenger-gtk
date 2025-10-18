@@ -40,7 +40,7 @@ typedef struct UI_DISCOURSE_PANEL_Handle
   GtkStack *panel_stack;
   GtkWidget *avatar_box;
 
-  HdyAvatar *panel_avatar;
+  AdwAvatar *panel_avatar;
   GtkLabel *panel_label;
 
   GtkWidget *video_box;
