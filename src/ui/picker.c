@@ -227,7 +227,7 @@ handle_search_button_click(UNUSED GtkButton *button,
 
   UI_PICKER_Handle *handle = (UI_PICKER_Handle*) user_data;
 
-  const gchar* picked = gtk_stack_get_visible_child_name(handle->picker_stack);
+  const gchar* picked = adw_view_stack_get_visible_child_name(handle->picker_stack);
 
   GtkSearchBar *search_bar = NULL;
 
@@ -267,11 +267,11 @@ ui_picker_new(MESSENGER_Application *app,
     gtk_builder_get_object(handle->builder, "picker_box")
   );
 
-  handle->picker_stack = GTK_STACK(
+  handle->picker_stack = ADW_VIEW_STACK(
     gtk_builder_get_object(handle->builder, "picker_stack")
   );
 
-  handle->emoji_stack = GTK_STACK(
+  handle->emoji_stack = ADW_VIEW_STACK(
     gtk_builder_get_object(handle->builder, "emoji_stack")
   );
 

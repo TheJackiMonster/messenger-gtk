@@ -5,7 +5,7 @@
   <css filename="css/style.css" is_global="1"/>
   <ui filename="ui/about.ui" sha256="04f3c3d8abce870a16d4653a71abf5e7f0aada34614d0c414f937854e5ec2172"/>
   <ui filename="ui/account_entry.ui" sha256="c51e0d51edbc96e7ce5b026e052be1782bb8d4c6c5076a3ac86e5b56e718ebbe"/>
-  <ui filename="ui/accounts.ui" sha256="c9d8400d842a9b173fe70a48a9cac84a8b4508a951b71ba7afca135afafc103c"/>
+  <ui filename="ui/accounts.ui" sha256="f2df2b2dcae7b7d642a329d0cf9c8d4cb598ad6a694deb96605aec3d2e786b31"/>
   <ui filename="ui/chat.ui" sha256="389270d7a89e35639bb632fcfc45de4e25ff4c38837e5497851665d31af3b1c8"/>
   <ui filename="ui/chat_entry.ui" sha256="efebc3a614fef28dae9b709310e8f81cbf2e6cb19dec0eb34d33f9e7e734436f"/>
   <ui filename="ui/chat_title.ui" sha256="a0f7072898e2285a1587514664161a3b8975b68b278f1bc106f99652d988ebac"/>
@@ -29,11 +29,11 @@
   <ui filename="ui/send_file.ui" sha256="1dfd166262b46c316cd42c16006d398ac2457404bc45a64bd9b71e47a0303db7"/>
   <ui filename="ui/picker.ui" sha256="998c727d4bae8c1ab0de17695ec9a1dc4d7644e91d46cdfc45c9a63562ffa9e1"/>
   <ui filename="ui/new_tag.ui" sha256="88b17075fb67d07bcee22aa4421c7cf88e8b1c34a78578fcd4c4d52bc7ecd8b8"/>
-  <ui filename="ui/new_account.ui" sha256="e09a09b44a140b22e3ad4d9faff0d0961083426d96e08b68952304ae1198fd49"/>
+  <ui filename="ui/new_account.ui" sha256="3eea51b904b4ccbcc0c8054224b456bb336dc9831976bb181fd79cd6cabc1443"/>
   <ui filename="ui/new_contact.ui" sha256="0319affe7ef2d375b6e30ad97d61bcb90fd39e5de8e0af68d8cdd669d568f6ed"/>
   <ui filename="ui/new_group.ui" sha256="cdf25952c2a46e73df57ff79d6d7bc3b56e781887b78d32460e2e9bdfb9949e3"/>
   <ui filename="ui/new_platform.ui" sha256="628d368e171ca848f26b43ab9fe82c3446fd566f6f510a11ba26d46ac8d2d47c"/>
   <ui filename="ui/new_lobby.ui" sha256="0cfde5aadb5e654714cb91c7e854e8ec44cc31a40a94769c2a9baa634b6f1b79"/>
-  <ui filename="ui/messenger.ui" sha256="e56ec0a87ef40bd54c803f0eb8c5f33cffa02206d53d2c006b8658344951fb10"/>
+  <ui filename="ui/messenger.ui" sha256="bb906acc8af4228e4ec9829f213c9f1b07217437fc77638960b6afa809c49b99"/>
   <ui filename="ui/play_media.ui" sha256="3cfce38bc7153d61cb0e66fcc7d0ef7c8963880b69d3fec70b8b1cc3112dd43c"/>
 </cambalache-project>

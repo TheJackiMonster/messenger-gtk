@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -32,15 +32,14 @@ typedef struct UI_NEW_ACCOUNT_Handle
   gchar *filename;
 
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
   AdwAvatar *account_avatar;
   GtkButton *account_avatar_button;
 
   GtkEntry *account_entry;
 
-  GtkButton *cancel_button;
-  GtkButton *confirm_button;
+  GtkButton *create_button;
 } UI_NEW_ACCOUNT_Handle;
 
 /**
@@ -74,5 +73,12 @@ ui_new_account_dialog_update(MESSENGER_Application *app,
  */
 void
 ui_new_account_dialog_cleanup(UI_NEW_ACCOUNT_Handle *handle);
+
+void
+ui_new_account_dialog_open(UI_NEW_ACCOUNT_Handle *handle,
+                           GtkWindow *parent);
+
+void
+ui_new_account_dialog_close(UI_NEW_ACCOUNT_Handle *handle);
 
 #endif /* UI_NEW_ACCOUNT_H_ */

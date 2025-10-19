@@ -67,7 +67,7 @@ handle_account_entry_changed(GtkEditable *editable,
   adw_avatar_set_text(handle->account_avatar, text);
 
   gtk_widget_set_sensitive(
-    GTK_WIDGET(handle->confirm_button),
+    GTK_WIDGET(handle->create_button),
     (text) && (strlen(text) > 0)
   );
 }
@@ -130,18 +130,8 @@ handle_account_avatar_button_click(UNUSED GtkButton *button,
 }
 
 static void
-handle_cancel_button_click(UNUSED GtkButton *button,
+handle_create_button_click(UNUSED GtkButton *button,
                            gpointer user_data)
-{
-  g_assert(user_data);
-
-  GtkDialog *dialog = GTK_DIALOG(user_data);
-  gtk_window_close(GTK_WINDOW(dialog));
-}
-
-static void
-handle_confirm_button_click(UNUSED GtkButton *button,
-                            gpointer user_data)
 {
   g_assert(user_data);
 
@@ -151,8 +141,8 @@ handle_confirm_button_click(UNUSED GtkButton *button,
 }
 
 static void
-handle_dialog_destroy(UNUSED GtkWidget *window,
-                      gpointer user_data)
+handle_dialog_close(UNUSED AdwDialog *dialog,
+                    gpointer user_data)
 {
   g_assert(user_data);
 
@@ -163,7 +153,7 @@ handle_dialog_destroy(UNUSED GtkWidget *window,
   if (MESSENGER_STATE_MAIN_WINDOW == app->ui.state)
     return;
 
-  gtk_window_destroy(GTK_WINDOW(app->ui.messenger.main_window));
+  ui_messenger_close(&(app->ui.messenger));
 }
 
 void
@@ -176,21 +166,16 @@ ui_new_account_dialog_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/new_account.ui")
   );
 
-  handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "new_account_dialog")
-  );
-
-  gtk_window_set_transient_for(
-    GTK_WINDOW(handle->dialog),
-    GTK_WINDOW(app->ui.messenger.main_window)
+  handle->dialog = ADW_DIALOG(
+    ui_builder_get_widget(handle->builder, "new_account_dialog")
   );
 
   handle->account_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "account_avatar")
+    ui_builder_get_widget(handle->builder, "account_avatar")
   );
 
   handle->account_avatar_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "account_avatar_button")
+    ui_builder_get_widget(handle->builder, "account_avatar_button")
   );
 
   g_signal_connect(
@@ -201,7 +186,7 @@ ui_new_account_dialog_init(MESSENGER_Application *app,
   );
 
   handle->account_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "account_entry")
+    ui_builder_get_widget(handle->builder, "account_entry")
   );
 
   g_signal_connect(
@@ -218,32 +203,21 @@ ui_new_account_dialog_init(MESSENGER_Application *app,
     app
   );
 
-  handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+  handle->create_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "create_button")
   );
 
   g_signal_connect(
-    handle->cancel_button,
+    handle->create_button,
     "clicked",
-    G_CALLBACK(handle_cancel_button_click),
-    handle->dialog
-  );
-
-  handle->confirm_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "confirm_button")
-  );
-
-  g_signal_connect(
-    handle->confirm_button,
-    "clicked",
-    G_CALLBACK(handle_confirm_button_click),
+    G_CALLBACK(handle_create_button_click),
     app
   );
 
   g_signal_connect(
     handle->dialog,
-    "destroy",
-    G_CALLBACK(handle_dialog_destroy),
+    "closed",
+    G_CALLBACK(handle_dialog_close),
     app
   );
 }
@@ -291,7 +265,7 @@ ui_new_account_dialog_update(MESSENGER_Application *app,
   g_assert((app) && (handle));
 
   gtk_widget_set_sensitive(GTK_WIDGET(app->ui.new_account.dialog), TRUE);
-  gtk_window_close(GTK_WINDOW(app->ui.new_account.dialog));
+  ui_new_account_dialog_close(handle);
 
   if (!(handle->filename))
     return;
@@ -318,4 +292,21 @@ ui_new_account_dialog_cleanup(UI_NEW_ACCOUNT_Handle *handle)
     g_free(handle->filename);
 
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_new_account_dialog_open(UI_NEW_ACCOUNT_Handle *handle,
+                           GtkWindow *parent)
+{
+  g_assert(handle);
+
+  adw_dialog_present(handle->dialog, GTK_WIDGET(parent));
+}
+
+void
+ui_new_account_dialog_close(UI_NEW_ACCOUNT_Handle *handle)
+{
+  g_assert(handle);
+
+  adw_dialog_close(handle->dialog);
 }

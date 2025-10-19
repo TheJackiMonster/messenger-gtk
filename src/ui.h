@@ -39,6 +39,12 @@
 GtkBuilder*
 ui_builder_from_resource(const char *resource_path);
 
+GObject*
+ui_builder_get_object(GtkBuilder *builder, const char *object_id);
+
+GtkWidget*
+ui_builder_get_widget(GtkBuilder *builder, const char *object_id);
+
 /**
  * Sets the text of a GtkLabel applying automatic utf8
  * conversion.

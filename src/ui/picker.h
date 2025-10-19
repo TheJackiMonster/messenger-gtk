@@ -32,8 +32,8 @@ typedef struct UI_PICKER_Handle
   GtkBuilder *builder;
   GtkWidget *picker_box;
 
-  GtkStack *picker_stack;
-  GtkStack *emoji_stack;
+  AdwViewStack *picker_stack;
+  AdwViewStack *emoji_stack;
 
   GtkWidget *recent_emoji_page;
 

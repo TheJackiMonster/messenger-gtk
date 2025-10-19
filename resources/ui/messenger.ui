@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
   <!-- interface-authors Tobias Frisch -->
   <requires lib="gtk" version="4.6"/>
   <requires lib="libadwaita" version="1.4"/>
-  <object class="AdwApplicationWindow">
+  <object class="AdwApplicationWindow" id="main_window">
     <property name="content">
       <object class="AdwNavigationSplitView" id="split_view">
         <property name="content">
@@ -55,12 +55,14 @@ status</property>
                             <property name="valign">center</property>
                           </object>
                         </property>
+                        <property name="name">no_chat_page</property>
                       </object>
                     </child>
                   </object>
                 </child>
               </object>
             </property>
+            <property name="title">Chat</property>
           </object>
         </property>
         <property name="max-sidebar-width">360.0</property>
@@ -89,17 +91,19 @@ status</property>
                                 </attributes>
                               </object>
                             </property>
+                            <property name="name">title_page</property>
                           </object>
                         </child>
                         <child>
                           <object class="GtkStackPage">
                             <property name="child">
-                              <object class="GtkSearchEntry">
+                              <object class="GtkSearchEntry" id="chats_search_entry">
                                 <property name="css-classes">
 </property>
                                 <property name="valign">center</property>
                               </object>
                             </property>
+                            <property name="name">search_page</property>
                           </object>
                         </child>
                       </object>
@@ -112,7 +116,7 @@ status</property>
                     <child type="end">
                       <object class="GtkButton" id="chats_search_button">
                         <property name="child">
-                          <object class="GtkStack">
+                          <object class="GtkStack" id="search_icon_stack">
                             <child>
                               <object class="GtkStackPage">
                                 <property name="child">
@@ -142,6 +146,7 @@ status</property>
                 </child>
                 <child>
                   <object class="AdwOverlaySplitView" id="user_details_overlay">
+                    <property name="collapsed">True</property>
                     <property name="content">
                       <object class="GtkScrolledWindow">
                         <property name="child">
@@ -156,7 +161,6 @@ status</property>
                     <property name="max-sidebar-width">240.0</property>
                     <property name="min-sidebar-width">240.0</property>
                     <property name="pin-sidebar">True</property>
-                    <property name="show-sidebar">False</property>
                     <property name="sidebar">
                       <object class="GtkBox">
                         <property name="orientation">vertical</property>
@@ -193,6 +197,7 @@ status</property>
                                 </child>
                                 <child>
                                   <object class="GtkLabel" id="profile_key_label">
+                                    <property name="css-classes">profile-key</property>
                                     <property name="ellipsize">end</property>
                                     <property name="xalign">0.0</property>
                                   </object>
@@ -230,7 +235,6 @@ status</property>
                                                 <property name="icon-name">go-up-symbolic</property>
                                               </object>
                                             </property>
-                                            <property name="icon-name">go-up-symbolic</property>
                                             <property name="name">up_page</property>
                                           </object>
                                         </child>
@@ -267,7 +271,7 @@ status</property>
                                           <object class="GtkListBox" id="accounts_listbox">
                                             <property name="height-request">250</property>
                                             <child>
-                                              <object class="GtkBox">
+                                              <object class="GtkBox" id="add_account_listbox_row">
                                                 <property name="css-classes">account-entry
 </property>
                                                 <property name="spacing">8</property>
@@ -514,6 +518,7 @@ status</property>
                 </child>
               </object>
             </property>
+            <property name="title">Chats</property>
           </object>
         </property>
       </object>

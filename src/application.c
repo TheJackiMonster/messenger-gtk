@@ -86,8 +86,7 @@ _application_accounts(gpointer user_data)
 
   ui_accounts_dialog_init(app, &(app->ui.accounts));
   ui_accounts_dialog_refresh(app, &(app->ui.accounts));
-
-  gtk_window_present(GTK_WINDOW(app->ui.accounts.dialog));
+  ui_accounts_dialog_open(&(app->ui.accounts));
   return FALSE;
 }
 
@@ -209,6 +208,9 @@ application_init(MESSENGER_Application *app,
 
   pw_init(&argc, &argv);
   gst_init(&argc, &argv);
+
+  gtk_init();
+  adw_init();
 
   app->application = adw_application_new(
     MESSENGER_APPLICATION_ID,

@@ -353,7 +353,7 @@ event_update_profile(MESSENGER_Application *app)
 
   ui_label_set_text(ui->profile_key_label, key);
 
-  gtk_stack_set_visible_child(ui->chats_stack, ui->no_chat_box);
+  gtk_stack_set_visible_child_name(ui->chats_stack, "no_chat_page");
   adw_navigation_split_view_set_show_content(ui->split_view, false);
 
   GNUNET_CHAT_iterate_contacts(chat->handle, _iterate_profile_contacts, app);

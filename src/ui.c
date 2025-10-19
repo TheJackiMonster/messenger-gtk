@@ -31,20 +31,56 @@
 GtkBuilder*
 ui_builder_from_resource(const char *resource_path)
 {
+  g_assert(resource_path);
+
   GtkBuilder *builder = gtk_builder_new();
+  GError *error = NULL;
 
   if (!builder)
     return NULL;
 
   gtk_builder_set_translation_domain(builder, MESSENGER_APPLICATION_DOMAIN);
 
-  if (!gtk_builder_add_from_resource(builder, resource_path, NULL))
+  if (!gtk_builder_add_from_resource(builder, resource_path, &error))
   {
     g_object_unref(builder);
+
+    g_assert_no_error(error);
     return NULL;
   }
 
   return builder;
+}
+
+GObject*
+ui_builder_get_object(GtkBuilder *builder, const char *object_id)
+{
+  g_assert((builder) && (object_id));
+
+  GObject *object = gtk_builder_get_object(builder, object_id);
+
+  if (!object)
+    g_assert_warning(G_LOG_DOMAIN, __FILE__, __LINE__, G_STRFUNC, object_id);
+
+  g_assert(object);
+
+  return object;
+}
+
+GtkWidget*
+ui_builder_get_widget(GtkBuilder *builder, const char *object_id)
+{
+  g_assert((builder) && (object_id));
+
+  GObject *object = ui_builder_get_object(builder, object_id);
+  gboolean is_widget = GTK_IS_WIDGET(object);
+
+  if (!is_widget)
+    g_assert_warning(G_LOG_DOMAIN, __FILE__, __LINE__, G_STRFUNC, object_id);
+
+  g_assert(is_widget);
+
+  return GTK_WIDGET(object);
 }
 
 void

@@ -47,12 +47,6 @@ typedef struct UI_MESSENGER_Handle
   AdwNavigationSplitView *split_view;
   AdwOverlaySplitView *user_details_overlay;
 
-  GtkWidget *nav_box;
-  GtkWidget *main_box;
-
-  AdwHeaderBar *nav_bar;
-  AdwHeaderBar *main_bar;
-
   GtkButton *profile_button;
   AdwAvatar *profile_avatar;
   GtkLabel *profile_label;
@@ -61,7 +55,7 @@ typedef struct UI_MESSENGER_Handle
   GtkButton *hide_user_details_button;
   GtkButton *lobby_button;
   GtkButton *account_details_button;
-  GtkImage *account_details_symbol;
+  GtkStack *account_details_stack;
 
   GtkRevealer *account_details_revealer;
   GtkListBox *accounts_listbox;
@@ -75,8 +69,6 @@ typedef struct UI_MESSENGER_Handle
   GtkButton *about_button;
 
   GtkStack *chats_title_stack;
-  GtkWidget *title_box;
-  GtkWidget *search_box;
 
   GtkButton *user_details_button;
   GtkButton *chats_search_button;
@@ -87,7 +79,6 @@ typedef struct UI_MESSENGER_Handle
   GtkListBox *chats_listbox;
 
   GtkStack *chats_stack;
-  GtkWidget *no_chat_box;
 
   GtkStack *chat_title_stack;
 } UI_MESSENGER_Handle;
@@ -135,5 +126,11 @@ ui_messenger_is_context_active(UI_MESSENGER_Handle *handle,
  */
 void
 ui_messenger_cleanup(UI_MESSENGER_Handle *handle);
+
+void
+ui_messenger_open(UI_MESSENGER_Handle *handle);
+
+void
+ui_messenger_close(UI_MESSENGER_Handle *handle);
 
 #endif /* UI_MESSENGER_H_ */
