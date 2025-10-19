@@ -182,7 +182,7 @@ ui_invite_contact_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "invite_contact_dialog")
+    ui_builder_get_widget(handle->builder, "invite_contact_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -191,11 +191,11 @@ ui_invite_contact_dialog_init(MESSENGER_Application *app,
   );
 
   handle->contact_search_entry = GTK_SEARCH_ENTRY(
-    gtk_builder_get_object(handle->builder, "contact_search_entry")
+    ui_builder_get_widget(handle->builder, "contact_search_entry")
   );
 
   handle->contacts_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "contacts_listbox")
+    ui_builder_get_widget(handle->builder, "contacts_listbox")
   );
 
   gtk_list_box_set_filter_func(
@@ -220,7 +220,7 @@ ui_invite_contact_dialog_init(MESSENGER_Application *app,
   );
 
   handle->close_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "close_button")
+    ui_builder_get_widget(handle->builder, "close_button")
   );
 
   g_signal_connect(

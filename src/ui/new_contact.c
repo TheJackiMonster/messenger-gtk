@@ -419,7 +419,7 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "new_contact_dialog")
+    ui_builder_get_widget(handle->builder, "new_contact_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -428,15 +428,15 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
   );
 
   handle->camera_combo_box_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder, "camera_combo_box_revealer")
+    ui_builder_get_widget(handle->builder, "camera_combo_box_revealer")
   );
 
   handle->camera_combo_box = GTK_COMBO_BOX(
-    gtk_builder_get_object(handle->builder, "camera_combo_box")
+    ui_builder_get_widget(handle->builder, "camera_combo_box")
   );
 
   handle->camera_list_store = GTK_LIST_STORE(
-    gtk_builder_get_object(handle->builder, "camera_list_store")
+    ui_builder_get_widget(handle->builder, "camera_list_store")
   );
 
   g_signal_connect(
@@ -447,23 +447,23 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
   );
 
   handle->preview_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "preview_stack")
+    ui_builder_get_widget(handle->builder, "preview_stack")
   );
 
   handle->loading_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "loading_box")
+    ui_builder_get_widget(handle->builder, "loading_box")
   );
 
   handle->fail_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "fail_box")
+    ui_builder_get_widget(handle->builder, "fail_box")
   );
 
   handle->no_camera_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "no_camera_box")
+    ui_builder_get_widget(handle->builder, "no_camera_box")
   );
 
   handle->video_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "video_box")
+    ui_builder_get_widget(handle->builder, "video_box")
   );
 
   gtk_stack_set_visible_child(handle->preview_stack, handle->loading_box);
@@ -488,11 +488,11 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
   }
 
   handle->id_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "id_entry")
+    ui_builder_get_widget(handle->builder, "id_entry")
   );
 
   handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+    ui_builder_get_widget(handle->builder, "cancel_button")
   );
 
   g_signal_connect(
@@ -503,7 +503,7 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
   );
 
   handle->confirm_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "confirm_button")
+    ui_builder_get_widget(handle->builder, "confirm_button")
   );
 
   g_signal_connect(

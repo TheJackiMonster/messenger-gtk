@@ -54,27 +54,27 @@ ui_chat_entry_new(MESSENGER_Application *app,
   );
 
   handle->entry_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "entry_box")
+    ui_builder_get_widget(handle->builder, "entry_box")
   );
 
   handle->entry_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "entry_avatar")
+    ui_builder_get_widget(handle->builder, "entry_avatar")
   );
 
   handle->title_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "title_label")
+    ui_builder_get_widget(handle->builder, "title_label")
   );
 
   handle->timestamp_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "timestamp_label")
+    ui_builder_get_widget(handle->builder, "timestamp_label")
   );
 
   handle->text_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "text_label")
+    ui_builder_get_widget(handle->builder, "text_label")
   );
 
   handle->read_receipt_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder, "read_receipt_image")
+    ui_builder_get_widget(handle->builder, "read_receipt_image")
   );
 
   GNUNET_CHAT_context_set_user_pointer(

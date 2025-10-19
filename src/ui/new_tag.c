@@ -129,7 +129,7 @@ ui_new_tag_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "new_tag_dialog")
+    ui_builder_get_widget(handle->builder, "new_tag_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -138,11 +138,11 @@ ui_new_tag_dialog_init(MESSENGER_Application *app,
   );
 
   handle->tag_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "tag_avatar")
+    ui_builder_get_widget(handle->builder, "tag_avatar")
   );
 
   handle->tag_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "tag_entry")
+    ui_builder_get_widget(handle->builder, "tag_entry")
   );
 
   g_signal_connect(
@@ -160,7 +160,7 @@ ui_new_tag_dialog_init(MESSENGER_Application *app,
   );
 
   handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+    ui_builder_get_widget(handle->builder, "cancel_button")
   );
 
   g_signal_connect(
@@ -171,7 +171,7 @@ ui_new_tag_dialog_init(MESSENGER_Application *app,
   );
 
   handle->confirm_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "confirm_button")
+    ui_builder_get_widget(handle->builder, "confirm_button")
   );
 
   g_signal_connect(

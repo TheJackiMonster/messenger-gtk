@@ -41,27 +41,27 @@ ui_discourse_panel_new(MESSENGER_Application *app)
   );
 
   handle->panel_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "panel_box")
+    ui_builder_get_widget(handle->builder, "panel_box")
   );
 
   handle->panel_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "panel_stack")
+    ui_builder_get_widget(handle->builder, "panel_stack")
   );
 
   handle->avatar_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "avatar_box")
+    ui_builder_get_widget(handle->builder, "avatar_box")
   );
 
   handle->panel_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "panel_avatar")
+    ui_builder_get_widget(handle->builder, "panel_avatar")
   );
 
   handle->panel_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "panel_label")
+    ui_builder_get_widget(handle->builder, "panel_label")
   );
 
   handle->video_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "video_box")
+    ui_builder_get_widget(handle->builder, "video_box")
   );
 
   return handle;

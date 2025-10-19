@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -51,7 +51,6 @@ handle_chat_details_folded(GObject* object,
 
   AdwOverlaySplitView* overlay = ADW_OVERLAY_SPLIT_VIEW(object);
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
-  UI_MESSENGER_Handle *messenger = &(handle->app->ui.messenger);
 
   const gboolean revealed = adw_overlay_split_view_get_show_sidebar(overlay);
 
@@ -157,9 +156,8 @@ handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
 }
 
 static void
-handle_chat_messages_listbox_size_allocate(UNUSED GtkWidget *widget,
-                                           UNUSED GdkRectangle *allocation,
-                                           gpointer user_data)
+handle_chat_messages_listbox_realize(UNUSED GtkWidget *widget,
+                                     gpointer user_data)
 {
   g_assert(user_data);
 
@@ -551,11 +549,11 @@ handle_attach_file_button_click(GtkButton *button,
 }
 
 static void
-_update_send_record_symbol(GtkTextBuffer *buffer,
-                           GtkImage *symbol,
+_update_send_record_button(GtkTextBuffer *buffer,
+                           GtkMenuButton *button,
                            gboolean picker_revealed)
 {
-  g_assert((buffer) && (symbol));
+  g_assert((buffer) && (button));
 
   GtkTextIter start, end;
   gtk_text_buffer_get_start_iter(buffer, &start);
@@ -563,8 +561,8 @@ _update_send_record_symbol(GtkTextBuffer *buffer,
 
   gchar *text = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);
 
-  gtk_image_set_from_icon_name(
-    symbol,
+  gtk_menu_button_set_icon_name(
+    button,
     (0 < strlen(text)) || (picker_revealed)?
     "mail-send-symbolic" :
     "audio-input-microphone-symbolic"
@@ -581,9 +579,9 @@ handle_send_text_buffer_changed(GtkTextBuffer *buffer,
 
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
 
-  _update_send_record_symbol(
+  _update_send_record_button(
     buffer,
-    handle->send_record_symbol,
+    handle->send_record_button,
     gtk_revealer_get_child_revealed(handle->picker_revealer)
   );
 }
@@ -638,9 +636,9 @@ _drop_any_recording(UI_CHAT_Handle *handle)
     handle->playing = FALSE;
   }
 
-  _update_send_record_symbol(
+  _update_send_record_button(
     gtk_text_view_get_buffer(handle->send_text_view),
-    handle->send_record_symbol,
+    handle->send_record_button,
     FALSE
   );
 
@@ -675,7 +673,7 @@ handle_sending_recording_upload_file(UNUSED void *cls,
 }
 
 static void
-handle_send_record_button_click(GtkButton *button,
+handle_send_record_button_click(GtkMenuButton *button,
                                 gpointer user_data)
 {
   g_assert((button) && (user_data));
@@ -845,17 +843,17 @@ handle_send_record_button_pressed(GtkGestureClick *gesture,
     handle->playing = FALSE;
   }
 
-  gtk_image_set_from_icon_name(
-    handle->play_pause_symbol,
+  gtk_button_set_icon_name(
+    handle->recording_play_button,
     "media-playback-start-symbolic"
   );
 
-  gtk_image_set_from_icon_name(
-    handle->send_record_symbol,
+  gtk_menu_button_set_icon_name(
+    handle->send_record_button,
     "media-record-symbolic"
   );
 
-  gtk_label_set_text(handle->recording_label, "00:00:00");
+  gtk_progress_bar_set_text(handle->recording_progress_bar, "00:00:00");
   gtk_progress_bar_set_fraction(handle->recording_progress_bar, 0.0);
 
   gtk_widget_set_sensitive(GTK_WIDGET(handle->recording_play_button), FALSE);
@@ -900,7 +898,7 @@ handle_send_record_button_released(GtkGestureClick *gesture,
   {
     handle->send_pressed_time = UI_CHAT_SEND_BUTTON_HOLD_INTERVAL;
 
-    handle_send_record_button_click(GTK_BUTTON(widget), user_data);
+    handle_send_record_button_click(GTK_MENU_BUTTON(widget), user_data);
     return;
   }
   else if (1 != button)
@@ -938,13 +936,13 @@ handle_send_record_button_released(GtkGestureClick *gesture,
   gst_element_set_state(handle->record_pipeline, GST_STATE_NULL);
   handle->recorded = TRUE;
 
-  gtk_image_set_from_icon_name(
-    handle->send_record_symbol,
+  gtk_menu_button_set_icon_name(
+    handle->send_record_button,
     "mail-send-symbolic"
   );
 }
 
-static void
+static gboolean
 handle_send_text_key_press (GtkEventControllerKey *controller,
                             guint keyval,
                             guint keycode,
@@ -957,7 +955,7 @@ handle_send_text_key_press (GtkEventControllerKey *controller,
 
   if ((state & GDK_SHIFT_MASK) ||
       ((keyval != GDK_KEY_Return) && (keyval != GDK_KEY_KP_Enter)))
-    return;
+    return FALSE;
   
   GtkWidget *widget = GTK_WIDGET(
     g_object_get_qdata(G_OBJECT(controller), app->quarks.widget)
@@ -968,6 +966,7 @@ handle_send_text_key_press (GtkEventControllerKey *controller,
   );
 
   _send_text_from_view(app, handle, GTK_TEXT_VIEW(widget), 0);
+  return TRUE;
 }
 
 static void
@@ -990,8 +989,8 @@ _stop_playing_recording(UI_CHAT_Handle *handle,
   gst_element_set_state(handle->play_pipeline, GST_STATE_NULL);
   handle->playing = FALSE;
 
-  gtk_image_set_from_icon_name(
-    handle->play_pause_symbol,
+  gtk_button_set_icon_name(
+    handle->recording_play_button,
     "media-playback-start-symbolic"
   );
 
@@ -1037,9 +1036,9 @@ handle_recording_play_button_click(UNUSED GtkButton *button,
     gst_element_set_state(handle->play_pipeline, GST_STATE_PLAYING);
     handle->playing = TRUE;
 
-    gtk_image_set_from_icon_name(
-	    handle->play_pause_symbol,
-    	"media-playback-stop-symbolic"
+    gtk_button_set_icon_name(
+      handle->recording_play_button,
+      "media-playback-stop-symbolic"
     );
   }
 }
@@ -1067,9 +1066,9 @@ handle_picker_button_click(UNUSED GtkButton *button,
 
   gtk_revealer_set_reveal_child(handle->picker_revealer, reveal);
 
-  _update_send_record_symbol(
+  _update_send_record_button(
     gtk_text_view_get_buffer(handle->send_text_view),
-    handle->send_record_symbol,
+    handle->send_record_button,
     reveal
   );
 }
@@ -1091,7 +1090,7 @@ _record_timer_func(gpointer user_data)
     (handle->record_time % 60)
   );
 
-  gtk_label_set_text(handle->recording_label, time_string->str);
+  gtk_progress_bar_set_text(handle->recording_progress_bar, time_string->str);
   g_string_free(time_string, TRUE);
 
   if (!(handle->recorded))
@@ -1285,11 +1284,11 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->chat_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "chat_box")
+    ui_builder_get_widget(handle->builder, "chat_box")
   );
 
   handle->chat_details_overlay = ADW_OVERLAY_SPLIT_VIEW(
-    gtk_builder_get_object(handle->builder, "chat_details_overlay")
+    ui_builder_get_widget(handle->builder, "chat_details_overlay")
   );
 
   g_signal_connect(
@@ -1300,19 +1299,19 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->chat_search_bar = GTK_SEARCH_BAR(
-    gtk_builder_get_object(handle->builder, "chat_search_bar")
+    ui_builder_get_widget(handle->builder, "chat_search_bar")
   );
 
   handle->chat_search_entry = GTK_SEARCH_ENTRY(
-    gtk_builder_get_object(handle->builder, "chat_search_entry")
+    ui_builder_get_widget(handle->builder, "chat_search_entry")
   );
 
   handle->chat_details_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "chat_details_label")
+    ui_builder_get_widget(handle->builder, "chat_details_label")
   );
 
   handle->hide_chat_details_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "hide_chat_details_button")
+    ui_builder_get_widget(handle->builder, "hide_chat_details_button")
   );
 
   g_signal_connect(
@@ -1323,23 +1322,23 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->chat_details_contacts_box = GTK_BOX(
-    gtk_builder_get_object(handle->builder, "chat_details_contacts_box")
+    ui_builder_get_widget(handle->builder, "chat_details_contacts_box")
   );
 
   handle->chat_details_files_box = GTK_BOX(
-    gtk_builder_get_object(handle->builder, "chat_details_files_box")
+    ui_builder_get_widget(handle->builder, "chat_details_files_box")
   );
 
   handle->chat_details_media_box = GTK_BOX(
-    gtk_builder_get_object(handle->builder, "chat_details_media_box")
+    ui_builder_get_widget(handle->builder, "chat_details_media_box")
   );
 
   handle->chat_details_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "chat_details_avatar")
+    ui_builder_get_widget(handle->builder, "chat_details_avatar")
   );
 
   handle->reveal_identity_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "reveal_identity_button")
+    ui_builder_get_widget(handle->builder, "reveal_identity_button")
   );
 
   g_signal_connect(
@@ -1350,7 +1349,7 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->discourse_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "discourse_button")
+    ui_builder_get_widget(handle->builder, "discourse_button")
   );
 
   g_signal_connect(
@@ -1361,11 +1360,11 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->block_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "block_stack")
+    ui_builder_get_widget(handle->builder, "block_stack")
   );
 
   handle->block_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "block_button")
+    ui_builder_get_widget(handle->builder, "block_button")
   );
 
   g_signal_connect(
@@ -1376,7 +1375,7 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->unblock_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "unblock_button")
+    ui_builder_get_widget(handle->builder, "unblock_button")
   );
 
   g_signal_connect(
@@ -1387,7 +1386,7 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->leave_chat_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "leave_chat_button")
+    ui_builder_get_widget(handle->builder, "leave_chat_button")
   );
 
   g_signal_connect(
@@ -1398,15 +1397,15 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->chat_notifications_switch = GTK_SWITCH(
-    gtk_builder_get_object(handle->builder, "chat_notifications_switch")
+    ui_builder_get_widget(handle->builder, "chat_notifications_switch")
   );
 
   handle->chat_scrolled_window = GTK_SCROLLED_WINDOW(
-    gtk_builder_get_object(handle->builder, "chat_scrolled_window")
+    ui_builder_get_widget(handle->builder, "chat_scrolled_window")
   );
 
   handle->chat_contacts_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "chat_contacts_listbox")
+    ui_builder_get_widget(handle->builder, "chat_contacts_listbox")
   );
 
   g_signal_connect(
@@ -1417,15 +1416,15 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->chat_files_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "chat_files_listbox")
+    ui_builder_get_widget(handle->builder, "chat_files_listbox")
   );
 
   handle->chat_media_flowbox = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "chat_media_flowbox")
+    ui_builder_get_widget(handle->builder, "chat_media_flowbox")
   );
 
   handle->messages_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "messages_listbox")
+    ui_builder_get_widget(handle->builder, "messages_listbox")
   );
 
   gtk_list_box_set_sort_func(
@@ -1458,25 +1457,25 @@ ui_chat_new(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->messages_listbox,
-    "size-allocate",
-    G_CALLBACK(handle_chat_messages_listbox_size_allocate),
+    "realize",
+    G_CALLBACK(handle_chat_messages_listbox_realize),
     handle
   );
 
   handle->send_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "send_stack")
+    ui_builder_get_widget(handle->builder, "send_stack")
   );
 
   handle->send_text_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "send_text_box")
+    ui_builder_get_widget(handle->builder, "send_text_box")
   );
 
   handle->send_recording_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "send_recording_box")
+    ui_builder_get_widget(handle->builder, "send_recording_box")
   );
 
   handle->attach_file_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "attach_file_button")
+    ui_builder_get_widget(handle->builder, "attach_file_button")
   );
 
   g_signal_connect(
@@ -1487,31 +1486,27 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->send_text_view = GTK_TEXT_VIEW(
-    gtk_builder_get_object(handle->builder, "send_text_view")
+    ui_builder_get_widget(handle->builder, "send_text_view")
   );
 
   handle->emoji_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "emoji_button")
+    ui_builder_get_widget(handle->builder, "emoji_button")
   );
 
-  handle->send_record_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "send_record_button")
-  );
-
-  handle->send_record_symbol = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder, "send_record_symbol")
+  handle->send_record_button = GTK_MENU_BUTTON(
+    ui_builder_get_widget(handle->builder, "send_record_button")
   );
 
   handle->send_popover = GTK_POPOVER(
-    gtk_builder_get_object(handle->builder, "send_popover")
+    ui_builder_get_widget(handle->builder, "send_popover")
   );
 
   handle->send_now_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "send_now_button")
+    ui_builder_get_widget(handle->builder, "send_now_button")
   );
 
   handle->send_later_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "send_later_button")
+    ui_builder_get_widget(handle->builder, "send_later_button")
   );
 
   GtkTextBuffer *send_text_buffer = gtk_text_view_get_buffer(
@@ -1527,7 +1522,7 @@ ui_chat_new(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->send_record_button,
-    "clicked",
+    "activate",
     G_CALLBACK(handle_send_record_button_click),
     app
   );
@@ -1648,7 +1643,7 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->recording_close_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "recording_close_button")
+    ui_builder_get_widget(handle->builder, "recording_close_button")
   );
 
   g_signal_connect(
@@ -1659,7 +1654,7 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   handle->recording_play_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "recording_play_button")
+    ui_builder_get_widget(handle->builder, "recording_play_button")
   );
 
   g_signal_connect(
@@ -1669,20 +1664,12 @@ ui_chat_new(MESSENGER_Application *app,
     handle
   );
 
-  handle->play_pause_symbol = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder, "play_pause_symbol")
-  );
-
-  handle->recording_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "recording_label")
-  );
-
   handle->recording_progress_bar = GTK_PROGRESS_BAR(
-    gtk_builder_get_object(handle->builder, "recording_progress_bar")
+    ui_builder_get_widget(handle->builder, "recording_progress_bar")
   );
 
   handle->picker_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder, "picker_revealer")
+    ui_builder_get_widget(handle->builder, "picker_revealer")
   );
 
   handle->picker = ui_picker_new(app, handle);
@@ -1691,6 +1678,8 @@ ui_chat_new(MESSENGER_Application *app,
     handle->picker_revealer,
     handle->picker->picker_box
   );
+
+  gtk_widget_set_vexpand(GTK_WIDGET(handle->picker_revealer), false);
 
   g_signal_connect(
     handle->emoji_button,

@@ -156,19 +156,18 @@ handle_file_redraw_animation(gpointer user_data)
   return FALSE;
 }
 
-static gboolean
-handle_file_drawing_area_draw(GtkWidget* drawing_area,
+static void
+handle_file_drawing_area_draw(GtkDrawingArea* drawing_area,
                               cairo_t* cairo,
+                              int width,
+                              int height,
                               gpointer user_data)
 {
   g_assert((drawing_area) && (cairo) && (user_data));
 
   UI_SEND_FILE_Handle *handle = (UI_SEND_FILE_Handle*) user_data;
 
-  GtkStyleContext* context = gtk_widget_get_style_context(drawing_area);
-
-  const guint width = gtk_widget_get_allocated_width(drawing_area);
-  const guint height = gtk_widget_get_allocated_height(drawing_area);
+  GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(drawing_area));
 
   gtk_render_background(context, cairo, 0, 0, width, height);
 
@@ -198,7 +197,7 @@ handle_file_drawing_area_draw(GtkWidget* drawing_area,
 
 render_image:
   if (!image)
-    return FALSE;
+    return;
 
   int dwidth = gdk_pixbuf_get_width(image);
   int dheight = gdk_pixbuf_get_height(image);
@@ -229,9 +228,7 @@ render_image:
   //gtk_render_icon(context, cairo, scaled, dx, dy);
 
   cairo_fill(cairo);
-
   g_object_unref(scaled);
-  return FALSE;
 }
 
 static void
@@ -277,7 +274,7 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "send_file_dialog")
+    ui_builder_get_widget(handle->builder, "send_file_dialog")
   );
 
   gtk_window_set_title(
@@ -291,22 +288,22 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
   );
 
   handle->file_drawing_area = GTK_DRAWING_AREA(
-    gtk_builder_get_object(handle->builder, "file_drawing_area")
+    ui_builder_get_widget(handle->builder, "file_drawing_area")
   );
 
   handle->file_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "file_button")
+    ui_builder_get_widget(handle->builder, "file_button")
   );
 
-  handle->file_draw_signal = g_signal_connect(
+  gtk_drawing_area_set_draw_func(
     handle->file_drawing_area,
-    "draw",
-    G_CALLBACK(handle_file_drawing_area_draw),
-    handle
+    handle_file_drawing_area_draw,
+    handle,
+    NULL
   );
 
   handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+    ui_builder_get_widget(handle->builder, "cancel_button")
   );
 
   g_signal_connect(
@@ -317,7 +314,7 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
   );
 
   handle->send_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "send_button")
+    ui_builder_get_widget(handle->builder, "send_button")
   );
 
   g_signal_connect(

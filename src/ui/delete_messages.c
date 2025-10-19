@@ -94,7 +94,7 @@ ui_delete_messages_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "delete_messages_dialog")
+    ui_builder_get_widget(handle->builder, "delete_messages_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -103,19 +103,19 @@ ui_delete_messages_dialog_init(MESSENGER_Application *app,
   );
 
   handle->delay_store = GTK_LIST_STORE(
-    gtk_builder_get_object(handle->builder, "delay_store")
+    ui_builder_get_widget(handle->builder, "delay_store")
   );
 
   handle->delay_combobox = GTK_COMBO_BOX(
-    gtk_builder_get_object(handle->builder, "delay_combobox")
+    ui_builder_get_widget(handle->builder, "delay_combobox")
   );
 
   handle->hide_checkbox = GTK_CHECK_BUTTON(
-    gtk_builder_get_object(handle->builder, "hide_checkbox")
+    ui_builder_get_widget(handle->builder, "hide_checkbox")
   );
 
   handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+    ui_builder_get_widget(handle->builder, "cancel_button")
   );
 
   g_signal_connect(
@@ -126,7 +126,7 @@ ui_delete_messages_dialog_init(MESSENGER_Application *app,
   );
 
   handle->confirm_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "confirm_button")
+    ui_builder_get_widget(handle->builder, "confirm_button")
   );
 
   g_signal_connect(

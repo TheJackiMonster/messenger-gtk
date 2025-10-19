@@ -131,7 +131,7 @@ ui_new_platform_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "new_platform_dialog")
+    ui_builder_get_widget(handle->builder, "new_platform_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -140,15 +140,15 @@ ui_new_platform_dialog_init(MESSENGER_Application *app,
   );
 
   handle->platform_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "platform_avatar")
+    ui_builder_get_widget(handle->builder, "platform_avatar")
   );
 
   handle->platform_avatar_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "platform_avatar_button")
+    ui_builder_get_widget(handle->builder, "platform_avatar_button")
   );
 
   handle->platform_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "platform_entry")
+    ui_builder_get_widget(handle->builder, "platform_entry")
   );
 
   g_signal_connect(
@@ -166,7 +166,7 @@ ui_new_platform_dialog_init(MESSENGER_Application *app,
   );
 
   handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+    ui_builder_get_widget(handle->builder, "cancel_button")
   );
 
   g_signal_connect(
@@ -177,7 +177,7 @@ ui_new_platform_dialog_init(MESSENGER_Application *app,
   );
 
   handle->confirm_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "confirm_button")
+    ui_builder_get_widget(handle->builder, "confirm_button")
   );
 
   g_signal_connect(

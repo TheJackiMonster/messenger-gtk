@@ -108,8 +108,7 @@ typedef struct UI_CHAT_Handle
   GtkButton *attach_file_button;
   GtkTextView *send_text_view;
   GtkButton *emoji_button;
-  GtkButton *send_record_button;
-  GtkImage *send_record_symbol;
+  GtkMenuButton *send_record_button;
 
   GtkPopover *send_popover;
   GtkButton *send_later_button;
@@ -117,8 +116,6 @@ typedef struct UI_CHAT_Handle
 
   GtkButton *recording_close_button;
   GtkButton *recording_play_button;
-  GtkImage *play_pause_symbol;
-  GtkLabel *recording_label;
   GtkProgressBar *recording_progress_bar;
 
   GtkRevealer *picker_revealer;

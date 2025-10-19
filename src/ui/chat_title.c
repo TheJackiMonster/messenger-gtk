@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -274,19 +274,11 @@ ui_chat_title_new(MESSENGER_Application *app,
   );
 
   handle->chat_title_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "chat_title_box")
+    ui_builder_get_widget(handle->builder, "chat_title_box")
   );
 
   handle->back_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "back_button")
-  );
-
-  g_object_bind_property(
-    messenger->split_view,
-    "folded",
-    handle->back_button,
-    "visible",
-    G_BINDING_SYNC_CREATE
+    ui_builder_get_widget(handle->builder, "back_button")
   );
 
   g_signal_connect(
@@ -297,50 +289,50 @@ ui_chat_title_new(MESSENGER_Application *app,
   );
 
   handle->chat_title_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "chat_title_stack")
+    ui_builder_get_widget(handle->builder, "chat_title_stack")
   );
 
   handle->title_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "title_box")
+    ui_builder_get_widget(handle->builder, "title_box")
   );
 
   handle->selection_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "selection_box")
+    ui_builder_get_widget(handle->builder, "selection_box")
   );
 
   handle->chat_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "chat_avatar")
+    ui_builder_get_widget(handle->builder, "chat_avatar")
   );
 
   handle->chat_title = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "chat_title")
+    ui_builder_get_widget(handle->builder, "chat_title")
   );
 
   handle->chat_subtitle = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "chat_subtitle")
+    ui_builder_get_widget(handle->builder, "chat_subtitle")
   );
 
-  handle->chat_load_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "chat_load_button")
+  handle->chat_load_button = GTK_MENU_BUTTON(
+    ui_builder_get_widget(handle->builder, "chat_load_button")
   );
 
   handle->chat_load_popover = GTK_POPOVER(
-    gtk_builder_get_object(handle->builder, "chat_load_popover")
+    ui_builder_get_widget(handle->builder, "chat_load_popover")
   );
 
   handle->chat_load_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "chat_load_listbox")
+    ui_builder_get_widget(handle->builder, "chat_load_listbox")
   );
 
   g_signal_connect(
     handle->chat_load_button,
-    "clicked",
+    "activate",
     G_CALLBACK(handle_popover_via_button_click),
     handle->chat_load_popover
   );
 
   handle->chat_search_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "chat_search_button")
+    ui_builder_get_widget(handle->builder, "chat_search_button")
   );
 
   g_signal_connect(
@@ -351,7 +343,7 @@ ui_chat_title_new(MESSENGER_Application *app,
   );
 
   handle->chat_details_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "chat_details_button")
+    ui_builder_get_widget(handle->builder, "chat_details_button")
   );
 
   g_signal_connect(
@@ -362,19 +354,19 @@ ui_chat_title_new(MESSENGER_Application *app,
   );
 
   handle->selection_close_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "selection_close_button")
+    ui_builder_get_widget(handle->builder, "selection_close_button")
   );
 
   handle->selection_count_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "selection_count_label")
+    ui_builder_get_widget(handle->builder, "selection_count_label")
   );
 
   handle->selection_tag_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "selection_tag_button")
+    ui_builder_get_widget(handle->builder, "selection_tag_button")
   );
 
   handle->selection_delete_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "selection_delete_button")
+    ui_builder_get_widget(handle->builder, "selection_delete_button")
   );
 
   g_signal_connect(

@@ -601,7 +601,7 @@ ui_play_media_window_init(MESSENGER_Application *app,
   );
 
   handle->window = ADW_WINDOW(
-    gtk_builder_get_object(handle->builder, "play_media_window")
+    ui_builder_get_widget(handle->builder, "play_media_window")
   );
 
   gtk_window_set_transient_for(
@@ -610,15 +610,15 @@ ui_play_media_window_init(MESSENGER_Application *app,
   );
 
   handle->header_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder, "header_revealer")
+    ui_builder_get_widget(handle->builder, "header_revealer")
   );
 
   handle->title_bar = ADW_HEADER_BAR(
-    gtk_builder_get_object(handle->builder, "title_bar")
+    ui_builder_get_widget(handle->builder, "title_bar")
   );
 
   handle->back_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "back_button")
+    ui_builder_get_widget(handle->builder, "back_button")
   );
 
   g_signal_connect(
@@ -629,15 +629,15 @@ ui_play_media_window_init(MESSENGER_Application *app,
   );
 
   handle->preview_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "preview_stack")
+    ui_builder_get_widget(handle->builder, "preview_stack")
   );
 
   handle->fail_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "fail_box")
+    ui_builder_get_widget(handle->builder, "fail_box")
   );
 
   handle->video_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "video_box")
+    ui_builder_get_widget(handle->builder, "video_box")
   );
 
   GtkWidget *widget;
@@ -660,11 +660,11 @@ ui_play_media_window_init(MESSENGER_Application *app,
   }
 
   handle->play_pause_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "play_pause_button")
+    ui_builder_get_widget(handle->builder, "play_pause_button")
   );
 
   handle->play_symbol_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "play_symbol_stack")
+    ui_builder_get_widget(handle->builder, "play_symbol_stack")
   );
 
   g_signal_connect(
@@ -675,7 +675,7 @@ ui_play_media_window_init(MESSENGER_Application *app,
   );
 
   handle->volume_button = GTK_VOLUME_BUTTON(
-    gtk_builder_get_object(handle->builder, "volume_button")
+    ui_builder_get_widget(handle->builder, "volume_button")
   );
 
   g_signal_connect(
@@ -686,29 +686,29 @@ ui_play_media_window_init(MESSENGER_Application *app,
   );
 
   handle->timeline_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "timeline_label")
+    ui_builder_get_widget(handle->builder, "timeline_label")
   );
 
   handle->timeline_progress_bar = GTK_PROGRESS_BAR(
-    gtk_builder_get_object(handle->builder, "timeline_progress_bar")
+    ui_builder_get_widget(handle->builder, "timeline_progress_bar")
   );
 
   handle->timeline_scale = GTK_SCALE(
-    gtk_builder_get_object(handle->builder, "timeline_scale")
+    ui_builder_get_widget(handle->builder, "timeline_scale")
   );
 
   _set_signal_connection_of_timeline(handle, handle->sink? TRUE : FALSE);
 
   handle->settings_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "settings_button")
+    ui_builder_get_widget(handle->builder, "settings_button")
   );
 
   handle->fullscreen_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "fullscreen_button")
+    ui_builder_get_widget(handle->builder, "fullscreen_button")
   );
 
   handle->fullscreen_symbol_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "fullscreen_symbol_stack")
+    ui_builder_get_widget(handle->builder, "fullscreen_symbol_stack")
   );
 
   g_signal_connect(

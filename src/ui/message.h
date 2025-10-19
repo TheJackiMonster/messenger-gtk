@@ -82,7 +82,6 @@ typedef struct UI_MESSAGE_Handle
   GtkLabel *filename_label;
   GtkProgressBar *file_progress_bar;
   GtkButton *file_button;
-  GtkImage *file_status_image;
 
   GtkDrawingArea *preview_drawing_area;
 

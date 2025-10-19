@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -35,7 +35,7 @@ typedef struct UI_PICKER_Handle
   AdwViewStack *picker_stack;
   AdwViewStack *emoji_stack;
 
-  GtkWidget *recent_emoji_page;
+  AdwViewStackPage *recent_emoji_page;
 
   AdwViewSwitcherBar *picker_switcher_bar;
   AdwViewSwitcherBar *emoji_switcher_bar;

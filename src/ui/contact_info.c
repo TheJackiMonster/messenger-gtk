@@ -385,27 +385,26 @@ handle_dialog_destroy(UNUSED GtkWidget *window,
   ui_contact_info_dialog_cleanup((UI_CONTACT_INFO_Handle*) user_data);
 }
 
-static gboolean
-handle_id_drawing_area_draw(GtkWidget* drawing_area,
+static void
+handle_id_drawing_area_draw(GtkDrawingArea* drawing_area,
                             cairo_t* cairo,
+                            int width,
+                            int height,
                             gpointer user_data)
 {
   g_assert((drawing_area) && (cairo) && (user_data));
 
   UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
 
-  GtkStyleContext* context = gtk_widget_get_style_context(drawing_area);
+  GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(drawing_area));
 
   if (!context)
-    return FALSE;
-
-  const guint width = gtk_widget_get_allocated_width(drawing_area);
-  const guint height = gtk_widget_get_allocated_height(drawing_area);
+    return;
 
   gtk_render_background(context, cairo, 0, 0, width, height);
 
   if ((!(handle->qr)) || (handle->qr->width <= 0))
-    return FALSE;
+    return;
 
   const guint m = 3;
   const guint w = handle->qr->width;
@@ -441,7 +440,7 @@ handle_id_drawing_area_draw(GtkWidget* drawing_area,
   );
 
   if (!image)
-    return FALSE;
+    return;
 
   int dwidth = gdk_pixbuf_get_width(image);
   int dheight = gdk_pixbuf_get_height(image);
@@ -477,8 +476,6 @@ handle_id_drawing_area_draw(GtkWidget* drawing_area,
   g_object_unref(image);
 
   g_free(pixels);
-
-  return FALSE;
 }
 
 static enum GNUNET_GenericReturnValue
@@ -1007,7 +1004,7 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "contact_info_dialog")
+    ui_builder_get_widget(handle->builder, "contact_info_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -1016,27 +1013,27 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->contact_info_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "contact_info_stack")
+    ui_builder_get_widget(handle->builder, "contact_info_stack")
   );
 
   handle->details_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "details_box")
+    ui_builder_get_widget(handle->builder, "details_box")
   );
 
   handle->contact_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "contact_avatar")
+    ui_builder_get_widget(handle->builder, "contact_avatar")
   );
 
   handle->contact_name_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "contact_name")
+    ui_builder_get_widget(handle->builder, "contact_name")
   );
 
   handle->contact_edit_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "contact_edit_button")
+    ui_builder_get_widget(handle->builder, "contact_edit_button")
   );
 
   handle->contact_edit_symbol = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder, "contact_edit_symbol")
+    ui_builder_get_widget(handle->builder, "contact_edit_symbol")
   );
 
   g_signal_connect(
@@ -1054,7 +1051,7 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->reveal_identity_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "reveal_identity_button")
+    ui_builder_get_widget(handle->builder, "reveal_identity_button")
   );
 
   g_signal_connect(
@@ -1065,11 +1062,11 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->list_attributes_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "list_attributes_button")
+    ui_builder_get_widget(handle->builder, "list_attributes_button")
   );
 
   handle->share_attributes_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "share_attributes_button")
+    ui_builder_get_widget(handle->builder, "share_attributes_button")
   );
 
   g_signal_connect(
@@ -1087,7 +1084,7 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->list_tags_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "list_tags_button")
+    ui_builder_get_widget(handle->builder, "list_tags_button")
   );
 
   g_signal_connect(
@@ -1098,11 +1095,11 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->block_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "block_stack")
+    ui_builder_get_widget(handle->builder, "block_stack")
   );
 
   handle->block_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "block_button")
+    ui_builder_get_widget(handle->builder, "block_button")
   );
 
   g_signal_connect(
@@ -1113,7 +1110,7 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->unblock_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "unblock_button")
+    ui_builder_get_widget(handle->builder, "unblock_button")
   );
 
   g_signal_connect(
@@ -1124,7 +1121,7 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->open_chat_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "open_chat_button")
+    ui_builder_get_widget(handle->builder, "open_chat_button")
   );
 
   g_signal_connect(
@@ -1135,42 +1132,42 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->identity_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "identity_box")
+    ui_builder_get_widget(handle->builder, "identity_box")
   );
 
   handle->name_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "name_label")
+    ui_builder_get_widget(handle->builder, "name_label")
   );
 
   handle->id_drawing_area = GTK_DRAWING_AREA(
-    gtk_builder_get_object(handle->builder, "id_drawing_area")
+    ui_builder_get_widget(handle->builder, "id_drawing_area")
   );
 
-  handle->id_draw_signal = g_signal_connect(
+  gtk_drawing_area_set_draw_func(
     handle->id_drawing_area,
-    "draw",
-    G_CALLBACK(handle_id_drawing_area_draw),
-    handle
+    handle_id_drawing_area_draw,
+    handle,
+    NULL
   );
 
   handle->id_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "id_entry")
+    ui_builder_get_widget(handle->builder, "id_entry")
   );
 
   handle->attributes_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "attributes_box")
+    ui_builder_get_widget(handle->builder, "attributes_box")
   );
 
   handle->attributes_tree = GTK_TREE_VIEW(
-    gtk_builder_get_object(handle->builder, "attributes_tree")
+    ui_builder_get_widget(handle->builder, "attributes_tree")
   );
 
   handle->attributes_list = GTK_LIST_STORE(
-    gtk_builder_get_object(handle->builder, "attributes_list")
+    ui_builder_get_widget(handle->builder, "attributes_list")
   );
 
   handle->value_renderer = GTK_CELL_RENDERER_TEXT(
-    gtk_builder_get_object(handle->builder, "value_renderer")
+    ui_builder_get_widget(handle->builder, "value_renderer")
   );
 
   g_signal_connect(
@@ -1181,19 +1178,19 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->new_attribute_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "new_attribute_box")
+    ui_builder_get_widget(handle->builder, "new_attribute_box")
   );
 
   handle->attribute_name_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "attribute_name_entry")
+    ui_builder_get_widget(handle->builder, "attribute_name_entry")
   );
 
   handle->attribute_value_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "attribute_value_entry")
+    ui_builder_get_widget(handle->builder, "attribute_value_entry")
   );
 
   handle->add_attribute_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "add_attribute_button")
+    ui_builder_get_widget(handle->builder, "add_attribute_button")
   );
 
   g_signal_connect(
@@ -1225,19 +1222,19 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->sharing_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "sharing_box")
+    ui_builder_get_widget(handle->builder, "sharing_box")
   );
 
   handle->sharing_tree = GTK_TREE_VIEW(
-    gtk_builder_get_object(handle->builder, "sharing_tree")
+    ui_builder_get_widget(handle->builder, "sharing_tree")
   );
 
   handle->sharing_list = GTK_LIST_STORE(
-    gtk_builder_get_object(handle->builder, "sharing_list")
+    ui_builder_get_widget(handle->builder, "sharing_list")
   );
 
   handle->share_renderer = GTK_CELL_RENDERER_TOGGLE(
-    gtk_builder_get_object(handle->builder, "share_renderer")
+    ui_builder_get_widget(handle->builder, "share_renderer")
   );
 
   g_signal_connect(
@@ -1248,35 +1245,35 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->tags_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "tags_box")
+    ui_builder_get_widget(handle->builder, "tags_box")
   );
 
   handle->tags_tree = GTK_TREE_VIEW(
-    gtk_builder_get_object(handle->builder, "tags_tree")
+    ui_builder_get_widget(handle->builder, "tags_tree")
   );
 
   handle->tags_tree_selection = GTK_TREE_SELECTION(
-    gtk_builder_get_object(handle->builder, "tags_tree_selection")
+    ui_builder_get_widget(handle->builder, "tags_tree_selection")
   );
 
   handle->tags_list = GTK_LIST_STORE(
-    gtk_builder_get_object(handle->builder, "tags_list")
+    ui_builder_get_widget(handle->builder, "tags_list")
   );
 
   handle->new_tag_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "new_tag_box")
+    ui_builder_get_widget(handle->builder, "new_tag_box")
   );
 
   handle->tag_name_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "tag_name_entry")
+    ui_builder_get_widget(handle->builder, "tag_name_entry")
   );
 
   handle->add_tag_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "add_tag_button")
+    ui_builder_get_widget(handle->builder, "add_tag_button")
   );
 
   handle->remove_tag_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "remove_tag_button")
+    ui_builder_get_widget(handle->builder, "remove_tag_button")
   );
 
   g_signal_connect(
@@ -1315,11 +1312,11 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->open_chat_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "open_chat_stack")
+    ui_builder_get_widget(handle->builder, "open_chat_stack")
   );
 
   handle->back_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "back_button")
+    ui_builder_get_widget(handle->builder, "back_button")
   );
 
   g_signal_connect(
@@ -1330,7 +1327,7 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
   );
 
   handle->close_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "close_button")
+    ui_builder_get_widget(handle->builder, "close_button")
   );
 
   g_signal_connect(

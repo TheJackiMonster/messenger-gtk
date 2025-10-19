@@ -302,7 +302,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = ADW_PREFERENCES_WINDOW(
-    gtk_builder_get_object(handle->builder, "settings_dialog")
+    ui_builder_get_widget(handle->builder, "settings_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -311,7 +311,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->start_on_login_switch = GTK_SWITCH(
-    gtk_builder_get_object(handle->builder, "start_on_login_switch")
+    ui_builder_get_widget(handle->builder, "start_on_login_switch")
   );
 
   gtk_switch_set_active(
@@ -338,7 +338,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->run_in_background_switch = GTK_SWITCH(
-    gtk_builder_get_object(handle->builder, "run_in_background_switch")
+    ui_builder_get_widget(handle->builder, "run_in_background_switch")
   );
 
   gtk_switch_set_active(
@@ -365,11 +365,11 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->enable_notifications_switch = GTK_SWITCH(
-    gtk_builder_get_object(handle->builder, "enable_notifications_switch")
+    ui_builder_get_widget(handle->builder, "enable_notifications_switch")
   );
 
   handle->notification_sounds_switch = GTK_SWITCH(
-    gtk_builder_get_object(handle->builder, "notification_sounds_switch")
+    ui_builder_get_widget(handle->builder, "notification_sounds_switch")
   );
 
   gtk_switch_set_active(
@@ -397,15 +397,15 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->blocked_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "blocked_label")
+    ui_builder_get_widget(handle->builder, "blocked_label")
   );
 
   handle->blocked_scrolled_window = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "blocked_scrolled_window")
+    ui_builder_get_widget(handle->builder, "blocked_scrolled_window")
   );
 
   handle->blocked_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "blocked_listbox")
+    ui_builder_get_widget(handle->builder, "blocked_listbox")
   );
 
   guint blocked_count = 0;
@@ -449,7 +449,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   gtk_list_box_invalidate_filter(handle->blocked_listbox);
 
   handle->read_receipts_switch = GTK_SWITCH(
-    gtk_builder_get_object(handle->builder, "read_receipts_switch")
+    ui_builder_get_widget(handle->builder, "read_receipts_switch")
   );
 
   gtk_switch_set_active(
@@ -465,7 +465,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->auto_delete_combo_box = GTK_COMBO_BOX(
-    gtk_builder_get_object(handle->builder, "auto_delete_combo_box")
+    ui_builder_get_widget(handle->builder, "auto_delete_combo_box")
   );
 
   _set_combobox_to_active_by_delay(
@@ -481,7 +481,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->auto_accept_invitations_switch = GTK_SWITCH(
-    gtk_builder_get_object(handle->builder, "auto_accept_invitations_switch")
+    ui_builder_get_widget(handle->builder, "auto_accept_invitations_switch")
   );
 
   gtk_switch_set_active(
@@ -497,7 +497,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->delete_invitations_combo_box = GTK_COMBO_BOX(
-    gtk_builder_get_object(handle->builder, "delete_invitations_combo_box")
+    ui_builder_get_widget(handle->builder, "delete_invitations_combo_box")
   );
 
   _set_combobox_to_active_by_delay(
@@ -513,11 +513,11 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->delete_invitations_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "delete_invitations_button")
+    ui_builder_get_widget(handle->builder, "delete_invitations_button")
   );
 
   handle->auto_accept_files_switch = GTK_SWITCH(
-    gtk_builder_get_object(handle->builder, "auto_accept_files_switch")
+    ui_builder_get_widget(handle->builder, "auto_accept_files_switch")
   );
 
   gtk_switch_set_active(
@@ -533,7 +533,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->delete_files_combo_box = GTK_COMBO_BOX(
-    gtk_builder_get_object(handle->builder, "delete_files_combo_box")
+    ui_builder_get_widget(handle->builder, "delete_files_combo_box")
   );
 
   _set_combobox_to_active_by_delay(
@@ -549,7 +549,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->show_files_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "show_files_button")
+    ui_builder_get_widget(handle->builder, "show_files_button")
   );
 
   g_signal_connect(
@@ -560,11 +560,11 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->delete_files_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "delete_files_button")
+    ui_builder_get_widget(handle->builder, "delete_files_button")
   );
 
   handle->leave_chats_combo_box = GTK_COMBO_BOX(
-    gtk_builder_get_object(handle->builder, "leave_chats_combo_box")
+    ui_builder_get_widget(handle->builder, "leave_chats_combo_box")
   );
 
   _set_combobox_to_active_by_delay(
@@ -580,7 +580,7 @@ ui_settings_dialog_init(MESSENGER_Application *app,
   );
 
   handle->leave_chats_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "leave_chats_button")
+    ui_builder_get_widget(handle->builder, "leave_chats_button")
   );
 
   g_signal_connect(

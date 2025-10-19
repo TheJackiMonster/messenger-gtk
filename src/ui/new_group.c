@@ -223,7 +223,7 @@ ui_new_group_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "new_group_dialog")
+    ui_builder_get_widget(handle->builder, "new_group_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -232,27 +232,27 @@ ui_new_group_dialog_init(MESSENGER_Application *app,
   );
 
   handle->stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "new_group_stack")
+    ui_builder_get_widget(handle->builder, "new_group_stack")
   );
 
   handle->details_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "details_box")
+    ui_builder_get_widget(handle->builder, "details_box")
   );
 
   handle->contacts_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "contacts_box")
+    ui_builder_get_widget(handle->builder, "contacts_box")
   );
 
   handle->group_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "group_avatar")
+    ui_builder_get_widget(handle->builder, "group_avatar")
   );
 
   handle->group_avatar_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "group_avatar_button")
+    ui_builder_get_widget(handle->builder, "group_avatar_button")
   );
 
   handle->group_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "group_entry")
+    ui_builder_get_widget(handle->builder, "group_entry")
   );
 
   g_signal_connect(
@@ -270,15 +270,15 @@ ui_new_group_dialog_init(MESSENGER_Application *app,
   );
 
   handle->contact_search_entry = GTK_SEARCH_ENTRY(
-    gtk_builder_get_object(handle->builder, "contact_search_entry")
+    ui_builder_get_widget(handle->builder, "contact_search_entry")
   );
 
   handle->contacts_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "contacts_listbox")
+    ui_builder_get_widget(handle->builder, "contacts_listbox")
   );
 
   handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+    ui_builder_get_widget(handle->builder, "cancel_button")
   );
 
   g_signal_connect(
@@ -289,7 +289,7 @@ ui_new_group_dialog_init(MESSENGER_Application *app,
   );
 
   handle->previous_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "previous_button")
+    ui_builder_get_widget(handle->builder, "previous_button")
   );
 
   g_signal_connect(
@@ -300,7 +300,7 @@ ui_new_group_dialog_init(MESSENGER_Application *app,
   );
 
   handle->next_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "next_button")
+    ui_builder_get_widget(handle->builder, "next_button")
   );
 
   g_signal_connect(
@@ -311,7 +311,7 @@ ui_new_group_dialog_init(MESSENGER_Application *app,
   );
 
   handle->confirm_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "confirm_button")
+    ui_builder_get_widget(handle->builder, "confirm_button")
   );
 
   g_signal_connect(

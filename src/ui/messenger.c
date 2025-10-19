@@ -315,7 +315,7 @@ handle_about_button_click(UNUSED GtkButton* button,
   );
 
   ui_about_dialog_init(app, &(app->ui.about));
-  gtk_window_present(GTK_WINDOW(app->ui.about.dialog));
+  ui_about_dialog_open(&(app->ui.about), GTK_WINDOW(app->ui.messenger.main_window));
 }
 
 static void

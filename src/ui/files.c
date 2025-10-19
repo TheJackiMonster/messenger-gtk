@@ -199,7 +199,7 @@ ui_files_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "files_dialog")
+    ui_builder_get_widget(handle->builder, "files_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -208,23 +208,23 @@ ui_files_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "dialog_stack")
+    ui_builder_get_widget(handle->builder, "dialog_stack")
   );
 
   handle->list_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "list_box")
+    ui_builder_get_widget(handle->builder, "list_box")
   );
 
   handle->info_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "info_box")
+    ui_builder_get_widget(handle->builder, "info_box")
   );
 
   handle->file_search_entry = GTK_SEARCH_ENTRY(
-    gtk_builder_get_object(handle->builder, "file_search_entry")
+    ui_builder_get_widget(handle->builder, "file_search_entry")
   );
 
   handle->files_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "files_listbox")
+    ui_builder_get_widget(handle->builder, "files_listbox")
   );
 
   gtk_list_box_set_filter_func(
@@ -249,35 +249,35 @@ ui_files_dialog_init(MESSENGER_Application *app,
   );
 
   handle->name_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "name_label")
+    ui_builder_get_widget(handle->builder, "name_label")
   );
 
   handle->storage_progress_bar = GTK_PROGRESS_BAR(
-    gtk_builder_get_object(handle->builder, "storage_progress_bar")
+    ui_builder_get_widget(handle->builder, "storage_progress_bar")
   );
 
   handle->delete_file_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "delete_file_button")
+    ui_builder_get_widget(handle->builder, "delete_file_button")
   );
 
   handle->play_pause_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "play_pause_button")
+    ui_builder_get_widget(handle->builder, "play_pause_button")
   );
 
   handle->play_icon_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "play_icon_stack")
+    ui_builder_get_widget(handle->builder, "play_icon_stack")
   );
 
   handle->play_icon_image = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "play_icon_image")
+    ui_builder_get_widget(handle->builder, "play_icon_image")
   );
 
   handle->pause_icon_image = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "pause_icon_image")
+    ui_builder_get_widget(handle->builder, "pause_icon_image")
   );
 
   handle->back_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "back_button")
+    ui_builder_get_widget(handle->builder, "back_button")
   );
 
   g_signal_connect(
@@ -288,7 +288,7 @@ ui_files_dialog_init(MESSENGER_Application *app,
   );
 
   handle->close_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "close_button")
+    ui_builder_get_widget(handle->builder, "close_button")
   );
 
   g_signal_connect(

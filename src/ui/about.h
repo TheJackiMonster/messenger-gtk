@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2024 GNUnet e.V.
+   Copyright (C) 2022--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -30,9 +30,7 @@
 typedef struct UI_ABOUT_Handle
 {
   GtkBuilder *builder;
-  GtkAboutDialog *dialog;
-
-  GtkButton *close_button;
+  AdwAboutDialog *dialog;
 } UI_ABOUT_Handle;
 
 /**
@@ -54,5 +52,12 @@ ui_about_dialog_init(MESSENGER_Application *app,
  */
 void
 ui_about_dialog_cleanup(UI_ABOUT_Handle *handle);
+
+void
+ui_about_dialog_open(UI_ABOUT_Handle *handle,
+                     GtkWindow *parent);
+
+void
+ui_about_dialog_close(UI_ABOUT_Handle *handle);
 
 #endif /* UI_ABOUT_H_ */

@@ -41,19 +41,19 @@ ui_file_entry_new(MESSENGER_Application *app)
   );
 
   handle->entry_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "entry_box")
+    ui_builder_get_widget(handle->builder, "entry_box")
   );
 
   handle->file_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder, "file_image")
+    ui_builder_get_widget(handle->builder, "file_image")
   );
 
   handle->name_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "name_label")
+    ui_builder_get_widget(handle->builder, "name_label")
   );
 
   handle->size_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "size_label")
+    ui_builder_get_widget(handle->builder, "size_label")
   );
 
   return handle;

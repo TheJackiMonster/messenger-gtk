@@ -57,23 +57,23 @@ ui_file_load_entry_new(MESSENGER_Application *app)
   );
 
   handle->entry_box = GTK_WIDGET(
-      gtk_builder_get_object(handle->builder, "entry_box")
+      ui_builder_get_widget(handle->builder, "entry_box")
   );
 
   handle->file_image = GTK_IMAGE(
-      gtk_builder_get_object(handle->builder, "file_image")
+      ui_builder_get_widget(handle->builder, "file_image")
   );
 
   handle->file_label = GTK_LABEL(
-      gtk_builder_get_object(handle->builder, "file_label")
+      ui_builder_get_widget(handle->builder, "file_label")
   );
 
   handle->load_progress_bar = GTK_PROGRESS_BAR(
-      gtk_builder_get_object(handle->builder, "load_progress_bar")
+      ui_builder_get_widget(handle->builder, "load_progress_bar")
   );
 
   handle->cancel_button = GTK_BUTTON(
-      gtk_builder_get_object(handle->builder, "cancel_button")
+      ui_builder_get_widget(handle->builder, "cancel_button")
   );
 
   g_signal_connect(

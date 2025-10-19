@@ -371,7 +371,7 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->window = ADW_WINDOW(
-    gtk_builder_get_object(handle->builder, "discourse_window")
+    ui_builder_get_widget(handle->builder, "discourse_window")
   );
 
   gtk_window_set_transient_for(
@@ -380,11 +380,11 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->title_bar = ADW_HEADER_BAR(
-    gtk_builder_get_object(handle->builder, "title_bar")
+    ui_builder_get_widget(handle->builder, "title_bar")
   );
 
   handle->back_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "back_button")
+    ui_builder_get_widget(handle->builder, "back_button")
   );
 
   g_signal_connect(
@@ -395,11 +395,11 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->details_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "details_button")
+    ui_builder_get_widget(handle->builder, "details_button")
   );
 
   handle->details_overlay = ADW_OVERLAY_SPLIT_VIEW(
-    gtk_builder_get_object(handle->builder, "details_overlay")
+    ui_builder_get_widget(handle->builder, "details_overlay")
   );
 
   g_signal_connect(
@@ -417,23 +417,23 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->discourse_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "discourse_stack")
+    ui_builder_get_widget(handle->builder, "discourse_stack")
   );
 
   handle->offline_page = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "offline_page")
+    ui_builder_get_widget(handle->builder, "offline_page")
   );
 
   handle->members_page = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "members_page")
+    ui_builder_get_widget(handle->builder, "members_page")
   );
 
   handle->members_flowbox = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "members_flowbox")
+    ui_builder_get_widget(handle->builder, "members_flowbox")
   );
 
   handle->microphone_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "microphone_button")
+    ui_builder_get_widget(handle->builder, "microphone_button")
   );
 
   g_signal_connect(
@@ -444,15 +444,15 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->camera_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "camera_button")
+    ui_builder_get_widget(handle->builder, "camera_button")
   );
 
   handle->screen_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "screen_button")
+    ui_builder_get_widget(handle->builder, "screen_button")
   );
 
   handle->speakers_button = GTK_VOLUME_BUTTON(
-    gtk_builder_get_object(handle->builder, "speakers_button")
+    ui_builder_get_widget(handle->builder, "speakers_button")
   );
 
   g_signal_connect(
@@ -477,23 +477,23 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->microphone_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "microphone_stack")
+    ui_builder_get_widget(handle->builder, "microphone_stack")
   );
 
   handle->microphone_on_icon = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "microphone_on_icon")
+    ui_builder_get_widget(handle->builder, "microphone_on_icon")
   );
 
   handle->microphone_off_icon = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "microphone_off_icon")
+    ui_builder_get_widget(handle->builder, "microphone_off_icon")
   );
 
   handle->call_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "call_stack")
+    ui_builder_get_widget(handle->builder, "call_stack")
   );
 
   handle->call_start_button = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "call_start_button")
+    ui_builder_get_widget(handle->builder, "call_start_button")
   );
 
   g_signal_connect(
@@ -504,7 +504,7 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->call_stop_button = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "call_stop_button")
+    ui_builder_get_widget(handle->builder, "call_stop_button")
   );
 
   g_signal_connect(
@@ -515,7 +515,7 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->close_details_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "close_details_button")
+    ui_builder_get_widget(handle->builder, "close_details_button")
   );
 
   g_signal_connect(
@@ -526,7 +526,7 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->contacts_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "contacts_listbox")
+    ui_builder_get_widget(handle->builder, "contacts_listbox")
   );
 
   g_signal_connect(

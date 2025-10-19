@@ -41,7 +41,7 @@ ui_tag_new(MESSENGER_Application *app)
   );
 
   handle->tag_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "tag_label")
+    ui_builder_get_widget(handle->builder, "tag_label")
   );
 
   g_object_set_qdata(

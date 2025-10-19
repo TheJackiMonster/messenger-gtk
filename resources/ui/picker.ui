@@ -62,7 +62,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                   <object class="AdwViewStack" id="emoji_stack">
                     <property name="vexpand">True</property>
                     <child>
-                      <object class="AdwViewStackPage">
+                      <object class="AdwViewStackPage" id="recent_emoji_page">
                         <property name="child">
                           <object class="GtkScrolledWindow">
                             <property name="child">
@@ -81,6 +81,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                         </property>
                         <property name="icon-name">emoji-recent-symbolic</property>
                         <property name="name">recent_page</property>
+                        <property name="visible">False</property>
                       </object>
                     </child>
                     <child>
@@ -292,11 +293,6 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
             <property name="title">Stickers</property>
           </object>
         </child>
-      </object>
-    </child>
-    <child>
-      <object class="GtkCenterBox">
-        <property name="css-classes">picker-switcher-box</property>
       </object>
     </child>
     <child>

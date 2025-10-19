@@ -188,27 +188,26 @@ handle_dialog_destroy(UNUSED GtkWidget *window,
   ui_new_lobby_dialog_cleanup((UI_NEW_LOBBY_Handle*) user_data);
 }
 
-static gboolean
-handle_id_drawing_area_draw(GtkWidget* drawing_area,
+static void
+handle_id_drawing_area_draw(GtkDrawingArea* drawing_area,
                             cairo_t* cairo,
+                            int width,
+                            int height,
                             gpointer user_data)
 {
   g_assert((drawing_area) && (cairo) && (user_data));
 
   UI_NEW_LOBBY_Handle *handle = (UI_NEW_LOBBY_Handle*) user_data;
 
-  GtkStyleContext* context = gtk_widget_get_style_context(drawing_area);
+  GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(drawing_area));
 
   if (!context)
-    return FALSE;
-
-  const guint width = gtk_widget_get_allocated_width(drawing_area);
-  const guint height = gtk_widget_get_allocated_height(drawing_area);
+    return;
 
   gtk_render_background(context, cairo, 0, 0, width, height);
 
   if ((!(handle->qr)) || (handle->qr->width <= 0))
-    return FALSE;
+    return;
 
   const guint m = 3;
   const guint w = handle->qr->width;
@@ -244,7 +243,7 @@ handle_id_drawing_area_draw(GtkWidget* drawing_area,
   );
 
   if (!image)
-    return FALSE;
+    return;
 
   int dwidth = gdk_pixbuf_get_width(image);
   int dheight = gdk_pixbuf_get_height(image);
@@ -280,8 +279,6 @@ handle_id_drawing_area_draw(GtkWidget* drawing_area,
   g_object_unref(image);
 
   g_free(pixels);
-
-  return FALSE;
 }
 
 void
@@ -295,7 +292,7 @@ ui_new_lobby_dialog_init(MESSENGER_Application *app,
   );
 
   handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "new_lobby_dialog")
+    ui_builder_get_widget(handle->builder, "new_lobby_dialog")
   );
 
   gtk_window_set_transient_for(
@@ -304,7 +301,7 @@ ui_new_lobby_dialog_init(MESSENGER_Application *app,
   );
 
   handle->warning_info_bar = GTK_INFO_BAR(
-    gtk_builder_get_object(handle->builder, "warning_info_bar")
+    ui_builder_get_widget(handle->builder, "warning_info_bar")
   );
 
   g_signal_connect(
@@ -322,50 +319,50 @@ ui_new_lobby_dialog_init(MESSENGER_Application *app,
   );
 
   handle->stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "new_lobby_stack")
+    ui_builder_get_widget(handle->builder, "new_lobby_stack")
   );
 
   handle->generate_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "generate_box")
+    ui_builder_get_widget(handle->builder, "generate_box")
   );
 
   handle->copy_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "copy_box")
+    ui_builder_get_widget(handle->builder, "copy_box")
   );
 
   handle->expiration_combo_box = GTK_COMBO_BOX(
-    gtk_builder_get_object(handle->builder, "expiration_combo_box")
+    ui_builder_get_widget(handle->builder, "expiration_combo_box")
   );
 
   handle->preview_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "preview_stack")
+    ui_builder_get_widget(handle->builder, "preview_stack")
   );
 
   handle->fail_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "fail_box")
+    ui_builder_get_widget(handle->builder, "fail_box")
   );
 
   handle->loading_spinner = GTK_SPINNER(
-    gtk_builder_get_object(handle->builder, "loading_spinner")
+    ui_builder_get_widget(handle->builder, "loading_spinner")
   );
 
   handle->id_drawing_area = GTK_DRAWING_AREA(
-    gtk_builder_get_object(handle->builder, "id_drawing_area")
+    ui_builder_get_widget(handle->builder, "id_drawing_area")
   );
 
-  handle->id_draw_signal = g_signal_connect(
+  gtk_drawing_area_set_draw_func(
     handle->id_drawing_area,
-    "draw",
-    G_CALLBACK(handle_id_drawing_area_draw),
-    handle
+    handle_id_drawing_area_draw,
+    handle,
+    NULL
   );
 
   handle->id_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "id_entry")
+    ui_builder_get_widget(handle->builder, "id_entry")
   );
 
   handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+    ui_builder_get_widget(handle->builder, "cancel_button")
   );
 
   g_signal_connect(
@@ -376,7 +373,7 @@ ui_new_lobby_dialog_init(MESSENGER_Application *app,
   );
 
   handle->generate_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "generate_button")
+    ui_builder_get_widget(handle->builder, "generate_button")
   );
 
   g_signal_connect(
@@ -387,7 +384,7 @@ ui_new_lobby_dialog_init(MESSENGER_Application *app,
   );
 
   handle->copy_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "copy_button")
+    ui_builder_get_widget(handle->builder, "copy_button")
   );
 
   g_signal_connect(

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -92,8 +92,8 @@ handle_file_button_click(GtkButton *button,
     GNUNET_CHAT_file_stop_download(file);
     application_chat_unlock(app);
 
-    gtk_image_set_from_icon_name(
-      handle->file_status_image,
+    gtk_button_set_icon_name(
+      handle->file_button,
       "folder-download-symbolic"
     );
   }
@@ -107,8 +107,8 @@ handle_file_button_click(GtkButton *button,
     );
     application_chat_unlock(app);
 
-    gtk_image_set_from_icon_name(
-    	handle->file_status_image,
+    gtk_button_set_icon_name(
+    	handle->file_button,
     	"process-stop-symbolic"
     );
   }
@@ -215,19 +215,18 @@ handle_media_button_click(GtkButton *button,
   g_string_free(uri, TRUE);
 }
 
-static gboolean
-handle_preview_drawing_area_draw(GtkWidget* drawing_area,
+static void
+handle_preview_drawing_area_draw(GtkDrawingArea* drawing_area,
                                  cairo_t* cairo,
+                                 int width,
+                                 int height,
                                  gpointer user_data)
 {
   g_assert((drawing_area) && (cairo) && (user_data));
 
   UI_MESSAGE_Handle *handle = (UI_MESSAGE_Handle*) user_data;
 
-  GtkStyleContext* context = gtk_widget_get_style_context(drawing_area);
-
-  const guint width = gtk_widget_get_allocated_width(drawing_area);
-  const guint height = gtk_widget_get_allocated_height(drawing_area);
+  GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(drawing_area));
 
   gtk_render_background(context, cairo, 0, 0, width, height);
 
@@ -237,12 +236,12 @@ handle_preview_drawing_area_draw(GtkWidget* drawing_area,
   );
 
   if (!file)
-    return FALSE;
+    return;
 
   GdkPixbuf *image = file_get_current_preview_image(file);
 
   if (!image)
-    return FALSE;
+    return;
 
   int dwidth = gdk_pixbuf_get_width(image);
   int dheight = gdk_pixbuf_get_height(image);
@@ -283,7 +282,6 @@ handle_preview_drawing_area_draw(GtkWidget* drawing_area,
   cairo_fill(cairo);
 
   g_object_unref(scaled);
-  return FALSE;
 }
 
 UI_MESSAGE_Handle*
@@ -323,37 +321,37 @@ ui_message_new(MESSENGER_Application *app,
   );
 
   handle->message_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder[0], "message_box")
+    ui_builder_get_widget(handle->builder[0], "message_box")
   );
 
   handle->sender_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder[0], "sender_avatar")
+    ui_builder_get_widget(handle->builder[0], "sender_avatar")
   );
 
   handle->sender_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[0], "sender_label")
+    ui_builder_get_widget(handle->builder[0], "sender_label")
   );
 
   handle->private_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder[0], "private_image")
+    ui_builder_get_widget(handle->builder[0], "private_image")
   );
 
   if (UI_MESSAGE_STATUS == handle->type)
   {
     handle->deny_revealer = GTK_REVEALER(
-	    gtk_builder_get_object(handle->builder[0], "deny_revealer")
+	    ui_builder_get_widget(handle->builder[0], "deny_revealer")
     );
 
     handle->accept_revealer = GTK_REVEALER(
-    	gtk_builder_get_object(handle->builder[0], "accept_revealer")
+    	ui_builder_get_widget(handle->builder[0], "accept_revealer")
     );
 
     handle->deny_button = GTK_BUTTON(
-	    gtk_builder_get_object(handle->builder[0], "deny_button")
+	    ui_builder_get_widget(handle->builder[0], "deny_button")
     );
 
     handle->accept_button = GTK_BUTTON(
-	    gtk_builder_get_object(handle->builder[0], "accept_button")
+	    ui_builder_get_widget(handle->builder[0], "accept_button")
     );
 
     g_object_set_qdata(G_OBJECT(handle->accept_button), app->quarks.ui, handle);
@@ -383,11 +381,11 @@ ui_message_new(MESSENGER_Application *app,
   }
 
   GtkBox *content_box = GTK_BOX(
-    gtk_builder_get_object(handle->builder[0], "content_box")
+    ui_builder_get_widget(handle->builder[0], "content_box")
   );
 
   handle->tag_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder[0], "tag_flow_box")
+    ui_builder_get_widget(handle->builder[0], "tag_flow_box")
   );
 
   handle->builder[1] = ui_builder_from_resource(
@@ -395,35 +393,35 @@ ui_message_new(MESSENGER_Application *app,
   );
 
   handle->timestamp_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[1], "timestamp_label")
+    ui_builder_get_widget(handle->builder[1], "timestamp_label")
   );
 
   handle->read_receipt_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder[1], "read_receipt_image")
+    ui_builder_get_widget(handle->builder[1], "read_receipt_image")
   );
 
   handle->content_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder[1], "content_stack")
+    ui_builder_get_widget(handle->builder[1], "content_stack")
   );
 
   handle->text_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[1], "text_label")
+    ui_builder_get_widget(handle->builder[1], "text_label")
   );
 
   handle->file_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder[1], "file_revealer")
+    ui_builder_get_widget(handle->builder[1], "file_revealer")
   );
 
   handle->filename_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[1], "filename_label")
+    ui_builder_get_widget(handle->builder[1], "filename_label")
   );
 
   handle->file_progress_bar = GTK_PROGRESS_BAR(
-    gtk_builder_get_object(handle->builder[1], "file_progress_bar")
+    ui_builder_get_widget(handle->builder[1], "file_progress_bar")
   );
 
   handle->file_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder[1], "file_button")
+    ui_builder_get_widget(handle->builder[1], "file_button")
   );
 
   g_signal_connect(
@@ -433,41 +431,37 @@ ui_message_new(MESSENGER_Application *app,
     app
   );
 
-  handle->file_status_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder[1], "file_status_image")
-  );
-
   g_object_set_qdata(G_OBJECT(handle->file_button), app->quarks.ui, handle);
 
   handle->preview_drawing_area = GTK_DRAWING_AREA(
-    gtk_builder_get_object(handle->builder[1], "preview_drawing_area")
+    ui_builder_get_widget(handle->builder[1], "preview_drawing_area")
   );
 
-  g_signal_connect(
+  gtk_drawing_area_set_draw_func(
     handle->preview_drawing_area,
-    "draw",
-    G_CALLBACK(handle_preview_drawing_area_draw),
-    handle
+    handle_preview_drawing_area_draw,
+    handle,
+    NULL
   );
 
   handle->media_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder[1], "media_revealer")
+    ui_builder_get_widget(handle->builder[1], "media_revealer")
   );
 
   handle->media_type_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder[1], "media_type_image")
+    ui_builder_get_widget(handle->builder[1], "media_type_image")
   );
 
   handle->media_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[1], "media_label")
+    ui_builder_get_widget(handle->builder[1], "media_label")
   );
 
   handle->media_progress_bar = GTK_PROGRESS_BAR(
-    gtk_builder_get_object(handle->builder[1], "media_progress_bar")
+    ui_builder_get_widget(handle->builder[1], "media_progress_bar")
   );
 
   handle->media_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder[1], "media_button")
+    ui_builder_get_widget(handle->builder[1], "media_button")
   );
 
   handle->app = app;
@@ -491,7 +485,7 @@ ui_message_new(MESSENGER_Application *app,
   }
 
   gtk_box_append(content_box, GTK_WIDGET(
-    gtk_builder_get_object(handle->builder[1], "message_content_box")
+    ui_builder_get_widget(handle->builder[1], "message_content_box")
   ));
 
   return handle;
@@ -640,8 +634,8 @@ _update_file_message(UI_MESSAGE_Handle *handle,
 
   if ((size <= 0) || (size > local_size))
   {
-    gtk_image_set_from_icon_name(
-      handle->file_status_image,
+    gtk_button_set_icon_name(
+      handle->file_button,
       "folder-download-symbolic"
     );
 
@@ -711,8 +705,8 @@ media_content:
 file_progress:
   gtk_progress_bar_set_fraction(handle->file_progress_bar, 1.0);
 
-  gtk_image_set_from_icon_name(
-    handle->file_status_image,
+  gtk_button_set_icon_name(
+    handle->file_button,
     "document-open-symbolic"
   );
 

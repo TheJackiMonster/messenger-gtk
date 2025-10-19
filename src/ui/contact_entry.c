@@ -42,19 +42,19 @@ ui_contact_entry_new(MESSENGER_Application *app)
   );
 
   handle->entry_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "entry_box")
+    ui_builder_get_widget(handle->builder, "entry_box")
   );
 
   handle->entry_avatar = ADW_AVATAR(
-    gtk_builder_get_object(handle->builder, "entry_avatar")
+    ui_builder_get_widget(handle->builder, "entry_avatar")
   );
 
   handle->title_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "title_label")
+    ui_builder_get_widget(handle->builder, "title_label")
   );
 
   handle->subtitle_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "subtitle_label")
+    ui_builder_get_widget(handle->builder, "subtitle_label")
   );
 
   return handle;

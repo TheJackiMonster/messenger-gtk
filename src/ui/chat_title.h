@@ -54,7 +54,7 @@ typedef struct UI_CHAT_TITLE_Handle
   GtkLabel *chat_title;
   GtkLabel *chat_subtitle;
 
-  GtkButton *chat_load_button;
+  GtkMenuButton *chat_load_button;
   GtkPopover *chat_load_popover;
   GtkListBox *chat_load_listbox;
 

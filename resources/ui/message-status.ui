@@ -23,8 +23,35 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
   <object class="GtkBox" id="message_box">
     <property name="halign">center</property>
     <child>
-      <object class="GtkFrame">
-        <property name="child">
+      <object class="GtkBox">
+        <property name="css-classes">message-box</property>
+        <property name="orientation">vertical</property>
+        <child>
+          <object class="GtkBox">
+            <property name="spacing">4</property>
+            <child>
+              <object class="AdwAvatar" id="sender_avatar">
+                <property name="css-classes">message-avatar</property>
+                <property name="size">24</property>
+                <property name="valign">end</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="sender_label">
+                <property name="xalign">0.0</property>
+                <attributes>
+                  <attribute name="weight" value="semibold"/>
+                </attributes>
+              </object>
+            </child>
+            <child>
+              <object class="GtkImage" id="private_image">
+                <property name="icon-name">network-wireless-encrypted-symbolic</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
           <object class="GtkBox">
             <property name="orientation">vertical</property>
             <child>
@@ -75,34 +102,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
               </object>
             </child>
           </object>
-        </property>
-        <property name="css-classes">message-box
-status</property>
-        <property name="label-widget">
-          <object class="GtkBox">
-            <property name="spacing">4</property>
-            <child>
-              <object class="AdwAvatar" id="sender_avatar">
-                <property name="css-classes">message-avatar</property>
-                <property name="size">24</property>
-                <property name="valign">end</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkLabel" id="sender_label">
-                <property name="xalign">0.0</property>
-                <attributes>
-                  <attribute name="weight" value="semibold"/>
-                </attributes>
-              </object>
-            </child>
-            <child>
-              <object class="GtkImage" id="private_image">
-                <property name="icon-name">network-wireless-encrypted-symbolic</property>
-              </object>
-            </child>
-          </object>
-        </property>
+        </child>
       </object>
     </child>
   </object>

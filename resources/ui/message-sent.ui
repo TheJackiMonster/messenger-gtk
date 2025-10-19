@@ -21,27 +21,13 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
   <requires lib="gtk" version="4.18"/>
   <requires lib="libadwaita" version="1.0"/>
   <object class="GtkBox" id="message_box">
+    <property name="halign">end</property>
     <child>
-      <object class="GtkFrame">
-        <property name="child">
-          <object class="GtkBox">
-            <child>
-              <object class="GtkBox" id="content_box">
-                <property name="orientation">vertical</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkFlowBox" id="tag_flow_box">
-                <property name="column-spacing">2</property>
-                <property name="max-children-per-line">5</property>
-                <property name="min-children-per-line">1</property>
-              </object>
-            </child>
-          </object>
-        </property>
+      <object class="GtkBox">
         <property name="css-classes">message-box
 sent</property>
-        <property name="label-widget">
+        <property name="orientation">vertical</property>
+        <child>
           <object class="GtkBox">
             <property name="spacing">4</property>
             <child>
@@ -58,7 +44,18 @@ sent</property>
               </object>
             </child>
           </object>
-        </property>
+        </child>
+        <child>
+          <object class="GtkBox" id="content_box">
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="GtkFlowBox" id="tag_flow_box">
+                <property name="column-spacing">2</property>
+                <property name="max-children-per-line">5</property>
+              </object>
+            </child>
+          </object>
+        </child>
       </object>
     </child>
     <child>

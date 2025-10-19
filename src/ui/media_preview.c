@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -28,29 +28,28 @@
 #include "../file.h"
 #include "../ui.h"
 
-static gboolean
-handle_preview_drawing_area_draw(GtkWidget* drawing_area,
+static void
+handle_preview_drawing_area_draw(GtkDrawingArea* drawing_area,
                                  cairo_t* cairo,
+                                 int width,
+                                 int height,
                                  gpointer user_data)
 {
   g_assert((drawing_area) && (cairo) && (user_data));
 
   UI_MEDIA_PREVIEW_Handle *handle = (UI_MEDIA_PREVIEW_Handle*) user_data;
 
-  GtkStyleContext* context = gtk_widget_get_style_context(drawing_area);
-
-  const guint width = gtk_widget_get_allocated_width(drawing_area);
-  const guint height = gtk_widget_get_allocated_height(drawing_area);
+  GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(drawing_area));
 
   gtk_render_background(context, cairo, 0, 0, width, height);
 
   if (!(handle->file))
-    return FALSE;
+    return;
 
   GdkPixbuf *image = file_get_current_preview_image(handle->file);
 
   if (!image)
-    return FALSE;
+    return;
 
   int swidth = gdk_pixbuf_get_width(image);
   int sheight = gdk_pixbuf_get_height(image);
@@ -101,8 +100,6 @@ handle_preview_drawing_area_draw(GtkWidget* drawing_area,
 
   cairo_fill(cairo);
   g_object_unref(scaled);
-
-  return FALSE;
 }
 
 UI_MEDIA_PREVIEW_Handle*
@@ -119,21 +116,21 @@ ui_media_preview_new(MESSENGER_Application *app)
   );
 
   handle->media_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "media_box")
+    ui_builder_get_widget(handle->builder, "media_box")
   );
 
   handle->preview_drawing_area = GTK_DRAWING_AREA(
-    gtk_builder_get_object(handle->builder, "preview_drawing_area")
+    ui_builder_get_widget(handle->builder, "preview_drawing_area")
+  );
+
+  gtk_drawing_area_set_draw_func(
+    handle->preview_drawing_area,
+    handle_preview_drawing_area_draw,
+    handle,
+    NULL
   );
 
   handle->app = app;
-
-  g_signal_connect(
-    handle->preview_drawing_area,
-    "draw",
-    G_CALLBACK(handle_preview_drawing_area_draw),
-    handle
-  );
 
   return handle;
 }
