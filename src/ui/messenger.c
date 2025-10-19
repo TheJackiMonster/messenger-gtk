@@ -235,7 +235,10 @@ handle_new_contact_button_click(UNUSED GtkButton* button,
   );
 
   ui_new_contact_dialog_init(app, &(app->ui.new_contact));
-  gtk_window_present(GTK_WINDOW(app->ui.new_contact.dialog));
+  ui_new_contact_dialog_open(
+    &(app->ui.new_contact),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -283,7 +286,10 @@ handle_contacts_button_click(UNUSED GtkButton* button,
   );
 
   ui_contacts_dialog_init(app, &(app->ui.contacts));
-  gtk_window_present(GTK_WINDOW(app->ui.contacts.dialog));
+  ui_contacts_dialog_open(
+    &(app->ui.contacts),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -315,7 +321,10 @@ handle_about_button_click(UNUSED GtkButton* button,
   );
 
   ui_about_dialog_init(app, &(app->ui.about));
-  ui_about_dialog_open(&(app->ui.about), GTK_WINDOW(app->ui.messenger.main_window));
+  ui_about_dialog_open(
+    &(app->ui.about),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void

@@ -29,9 +29,9 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
         <property name="orientation">vertical</property>
         <child>
           <object class="GtkWindowHandle">
-            <child>
+            <property name="child">
               <object class="AdwHeaderBar"/>
-            </child>
+            </property>
           </object>
         </child>
         <child>
@@ -49,26 +49,31 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                 <property name="child">
                   <object class="GtkListBox" id="contacts_listbox">
                     <child>
-                      <object class="GtkBox" id="entry_box">
-                        <property name="css-classes">contact-entry</property>
-                        <property name="spacing">8</property>
-                        <child>
-                          <object class="GtkImage">
-                            <property name="icon-name">contact-new-symbolic</property>
-                            <property name="icon-size">large</property>
-                            <property name="margin-bottom">8</property>
-                            <property name="margin-end">8</property>
-                            <property name="margin-start">8</property>
-                            <property name="margin-top">8</property>
-                            <property name="pixel-size">32</property>
+                      <object class="GtkListBoxRow">
+                        <property name="child">
+                          <object class="GtkBox" id="entry_box">
+                            <property name="css-classes">contact-entry</property>
+                            <property name="spacing">8</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">contact-new-symbolic</property>
+                                <property name="icon-size">large</property>
+                                <property name="margin-bottom">8</property>
+                                <property name="margin-end">8</property>
+                                <property name="margin-start">8</property>
+                                <property name="margin-top">8</property>
+                                <property name="pixel-size">32</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="ellipsize">end</property>
+                                <property name="label">Add Contact</property>
+                              </object>
+                            </child>
                           </object>
-                        </child>
-                        <child>
-                          <object class="GtkLabel">
-                            <property name="ellipsize">end</property>
-                            <property name="label">Add Contact</property>
-                          </object>
-                        </child>
+                        </property>
+                        <property name="selectable">False</property>
                       </object>
                     </child>
                   </object>

@@ -24,7 +24,8 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
     <property name="halign">center</property>
     <child>
       <object class="GtkBox">
-        <property name="css-classes">message-box</property>
+        <property name="css-classes">message-box
+status</property>
         <property name="orientation">vertical</property>
         <child>
           <object class="GtkBox">
@@ -66,9 +67,9 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                     </property>
                     <property name="css-classes">message-content</property>
                     <property name="end-widget">
-                      <object class="GtkRevealer">
+                      <object class="GtkRevealer" id="accept_revealer">
                         <property name="child">
-                          <object class="GtkButton">
+                          <object class="GtkButton" id="accept_button">
                             <property name="has-frame">False</property>
                             <property name="icon-name">object-select-symbolic</property>
                           </object>
@@ -79,9 +80,9 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                       </object>
                     </property>
                     <property name="start-widget">
-                      <object class="GtkRevealer">
+                      <object class="GtkRevealer" id="deny_revealer">
                         <property name="child">
-                          <object class="GtkButton">
+                          <object class="GtkButton" id="deny_button">
                             <property name="has-frame">False</property>
                             <property name="icon-name">window-close-symbolic</property>
                           </object>

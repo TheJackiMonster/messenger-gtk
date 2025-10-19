@@ -26,7 +26,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
     <property name="content-height">500</property>
     <property name="content-width">320</property>
     <property name="copyright">This application is part of GNUnet.
-Copyright (C) 2021--2024 GNUnet e.V.</property>
+Copyright (C) 2021--2025 GNUnet e.V.</property>
     <property name="designers">Tobias Frisch</property>
     <property name="developer-name">GNUnet e.V.</property>
     <property name="developers">Tobias Frisch</property>
