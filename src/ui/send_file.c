@@ -34,16 +34,6 @@
 #include <glib-2.0/glib.h>
 
 static void
-handle_cancel_button_click(UNUSED GtkButton *button,
-                           gpointer user_data)
-{
-  g_assert(user_data);
-
-  GtkDialog *dialog = GTK_DIALOG(user_data);
-  gtk_window_close(GTK_WINDOW(dialog));
-}
-
-static void
 handle_sending_upload_file(UNUSED void *cls,
                            struct GNUNET_CHAT_File *file,
                            uint64_t completed,
@@ -116,7 +106,7 @@ handle_send_button_click(GtkButton *button,
   }
 
   g_object_set_qdata(G_OBJECT(button), app->quarks.data, NULL);
-  gtk_window_close(GTK_WINDOW(app->ui.send_file.dialog));
+  ui_send_file_dialog_close(&(app->ui.send_file));
 
   if (!file)
   {
@@ -132,8 +122,8 @@ handle_send_button_click(GtkButton *button,
 }
 
 static void
-handle_dialog_destroy(UNUSED GtkWidget *window,
-                      gpointer user_data)
+handle_dialog_close(UNUSED AdwDialog *dialog,
+                    gpointer user_data)
 {
   g_assert(user_data);
 
@@ -225,9 +215,13 @@ render_image:
     interp_type
   );
 
-  //gtk_render_icon(context, cairo, scaled, dx, dy);
+  GdkTexture *texture = gdk_texture_new_for_pixbuf(scaled);
+
+  gtk_render_icon(context, cairo, texture, dx, dy);
 
   cairo_fill(cairo);
+
+  g_object_unref(texture);
   g_object_unref(scaled);
 }
 
@@ -273,18 +267,8 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/send_file.ui")
   );
 
-  handle->dialog = GTK_DIALOG(
+  handle->dialog = ADW_DIALOG(
     ui_builder_get_widget(handle->builder, "send_file_dialog")
-  );
-
-  gtk_window_set_title(
-    GTK_WINDOW(handle->dialog),
-    _("Send File")
-  );
-
-  gtk_window_set_transient_for(
-    GTK_WINDOW(handle->dialog),
-    GTK_WINDOW(app->ui.messenger.main_window)
   );
 
   handle->file_drawing_area = GTK_DRAWING_AREA(
@@ -302,17 +286,6 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
     NULL
   );
 
-  handle->cancel_button = GTK_BUTTON(
-    ui_builder_get_widget(handle->builder, "cancel_button")
-  );
-
-  g_signal_connect(
-    handle->cancel_button,
-    "clicked",
-    G_CALLBACK(handle_cancel_button_click),
-    handle->dialog
-  );
-
   handle->send_button = GTK_BUTTON(
     ui_builder_get_widget(handle->builder, "send_button")
   );
@@ -326,8 +299,8 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->dialog,
-    "destroy",
-    G_CALLBACK(handle_dialog_destroy),
+    "closed",
+    G_CALLBACK(handle_dialog_close),
     handle
   );
 
@@ -371,15 +344,30 @@ ui_send_file_dialog_cleanup(UI_SEND_FILE_Handle *handle)
 
   _clear_file_preview_data(handle);
 
-  g_signal_handler_disconnect(
-      handle->file_drawing_area,
-      handle->file_draw_signal
-  );
-
   g_object_unref(handle->builder);
 
   if (handle->filename)
     g_string_free(handle->filename, TRUE);
 
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_send_file_dialog_open(UI_SEND_FILE_Handle *handle,
+                         GtkWindow *parent)
+{
+  g_assert(handle);
+
+  adw_dialog_present(
+    handle->dialog,
+    GTK_WIDGET(parent)
+  );
+}
+
+void
+ui_send_file_dialog_close(UI_SEND_FILE_Handle *handle)
+{
+  g_assert(handle);
+
+  adw_dialog_close(handle->dialog);
 }

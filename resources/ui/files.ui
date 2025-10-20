@@ -20,19 +20,26 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
   <!-- interface-authors Tobias Frisch -->
   <requires lib="gtk" version="4.18"/>
   <requires lib="libadwaita" version="1.5"/>
-  <object class="AdwDialog">
+  <object class="AdwDialog" id="files_dialog">
     <property name="child">
       <object class="GtkBox">
         <property name="orientation">vertical</property>
         <child>
           <object class="GtkWindowHandle">
-            <child>
-              <object class="AdwHeaderBar"/>
-            </child>
+            <property name="child">
+              <object class="AdwHeaderBar">
+                <child>
+                  <object class="GtkButton" id="back_button">
+                    <property name="icon-name">go-previous-symbolic</property>
+                    <property name="visible">False</property>
+                  </object>
+                </child>
+              </object>
+            </property>
           </object>
         </child>
         <child>
-          <object class="GtkStack">
+          <object class="GtkStack" id="files_stack">
             <property name="vexpand">True</property>
             <child>
               <object class="GtkStackPage">
@@ -101,30 +108,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                         </child>
                         <child>
                           <object class="GtkButton" id="play_pause_button">
-                            <property name="child">
-                              <object class="GtkStack" id="play_icon_stack">
-                                <child>
-                                  <object class="GtkStackPage">
-                                    <property name="child">
-                                      <object class="GtkImage">
-                                        <property name="icon-name">media-playback-start-symbolic</property>
-                                      </object>
-                                    </property>
-                                    <property name="name">play_icon_page</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkStackPage">
-                                    <property name="child">
-                                      <object class="GtkImage">
-                                        <property name="icon-name">media-playback-pause-symbolic</property>
-                                      </object>
-                                    </property>
-                                    <property name="name">pause_icon_page</property>
-                                  </object>
-                                </child>
-                              </object>
-                            </property>
+                            <property name="icon-name">media-playback-start-symbolic</property>
                           </object>
                         </child>
                       </object>

@@ -770,11 +770,14 @@ event_receive_message(MESSENGER_Application *app,
 
   const int sent = GNUNET_CHAT_message_is_sent(msg);
 
-  if ((sent) && (app->settings.auto_delete_delay > 0))
-    GNUNET_CHAT_message_delete(
-      msg,
-      app->settings.auto_delete_delay
-    );
+  gulong deletion_delay = app->settings.auto_clear_history_delay;
+
+  if ((sent) && (app->settings.auto_delete_delay > 0) && 
+      ((deletion_delay == 0) || (app->settings.auto_delete_delay < deletion_delay)))
+    deletion_delay = app->settings.auto_delete_delay;
+
+  if (deletion_delay > 0)
+    GNUNET_CHAT_message_delete(msg, deletion_delay);
 
   const gchar *text = GNUNET_CHAT_message_get_text(msg);
 

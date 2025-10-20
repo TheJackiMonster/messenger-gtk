@@ -313,7 +313,10 @@ handle_settings_button_click(UNUSED GtkButton* button,
   );
 
   ui_settings_dialog_init(app, &(app->ui.settings));
-  gtk_window_present(GTK_WINDOW(app->ui.settings.dialog));
+  ui_settings_dialog_open(
+    &(app->ui.settings),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void

@@ -277,10 +277,13 @@ handle_preview_drawing_area_draw(GtkDrawingArea* drawing_area,
     interp_type
   );
 
-  //gtk_render_icon(context, cairo, scaled, dx, dy);
+  GdkTexture *texture = gdk_texture_new_for_pixbuf(scaled);
+
+  gtk_render_icon(context, cairo, texture, dx, dy);
 
   cairo_fill(cairo);
 
+  g_object_unref(texture);
   g_object_unref(scaled);
 }
 

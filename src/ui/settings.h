@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -30,31 +30,36 @@
 typedef struct UI_SETTINGS_Handle
 {
   GtkBuilder *builder;
-  AdwPreferencesWindow *dialog;
+  AdwPreferencesDialog *dialog;
 
-  GtkSwitch *start_on_login_switch;
-  GtkSwitch *run_in_background_switch;
+  AdwSwitchRow *start_on_login_switch;
+  AdwSwitchRow *run_in_background_switch;
 
-  GtkSwitch *enable_notifications_switch;
-  GtkSwitch *notification_sounds_switch;
+  AdwSwitchRow *enable_notifications_switch;
+  AdwSwitchRow *notification_sounds_switch;
 
   GtkLabel *blocked_label;
   GtkWidget *blocked_scrolled_window;
   GtkListBox *blocked_listbox;
-  GtkSwitch *read_receipts_switch;
+  GtkButton *unblock_all_button;
 
-  GtkComboBox *auto_delete_combo_box;
+  AdwSwitchRow *read_receipts_switch;
+  AdwComboRow *auto_delete_combo_box;
+  GListStore *delay_list_store;
 
-  GtkSwitch *auto_accept_invitations_switch;
-  GtkComboBox *delete_invitations_combo_box;
+  AdwComboRow *auto_clear_history_combo_box;
+  GtkButton *clear_history_button;
+
+  AdwSwitchRow *auto_accept_invitations_switch;
+  AdwComboRow *delete_invitations_combo_box;
   GtkButton *delete_invitations_button;
 
-  GtkSwitch *auto_accept_files_switch;
-  GtkComboBox *delete_files_combo_box;
+  AdwSwitchRow *auto_accept_files_switch;
+  AdwComboRow *delete_files_combo_box;
   GtkButton *show_files_button;
   GtkButton *delete_files_button;
 
-  GtkComboBox *leave_chats_combo_box;
+  AdwComboRow *leave_chats_combo_box;
   GtkButton *leave_chats_button;
 
   gboolean open_files;
@@ -79,5 +84,12 @@ ui_settings_dialog_init(MESSENGER_Application *app,
  */
 void
 ui_settings_dialog_cleanup(UI_SETTINGS_Handle *handle);
+
+void
+ui_settings_dialog_open(UI_SETTINGS_Handle *handle,
+                        GtkWindow *parent);
+
+void
+ui_settings_dialog_close(UI_SETTINGS_Handle *handle);
 
 #endif /* UI_SETTINGS_H_ */

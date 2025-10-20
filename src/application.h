@@ -165,6 +165,7 @@ typedef struct MESSENGER_Application
     gboolean send_read_receipts;
 
     gulong auto_delete_delay;
+    gulong auto_clear_history_delay;
 
     gboolean accept_all_invitations;
     gulong delete_invitations_delay;

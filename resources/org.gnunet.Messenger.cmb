@@ -17,7 +17,7 @@
   <ui filename="ui/discourse_panel.ui" sha256="e3ae405f28cf2a27d5cb381c1dc1a6d4dad5f463e6b4190ace8226486f700fa6"/>
   <ui filename="ui/file_entry.ui" sha256="a72e8d64ff79239569c6ef06536a4ee7aa3343d4487138e52a43ef9d7b0c575e"/>
   <ui filename="ui/file_load_entry.ui" sha256="1966b46d2e86db3286d7e921bcd8cbf88545411affc4c9088b8193c04813ab35"/>
-  <ui filename="ui/files.ui" sha256="a4512486dbe8369959f34dbf256e0a77070a731931b9c0624d4d2224d02d2ad5"/>
+  <ui filename="ui/files.ui" sha256="1ee923356a35a30e6300e00f677dfb9e2c26ec13f87dc493c4bf50cd91dfb4a8"/>
   <ui filename="ui/invite_contact.ui" sha256="7d13896accb316252040c40dca4d38d7d10e061be2c2f5b6a5b1440f4642ba1a"/>
   <ui filename="ui/media_preview.ui" sha256="41a1ad40f30e3ec24101349b4ae7d740b8ffa9582fe51e13e58378e45d20459d"/>
   <ui filename="ui/message.ui" sha256="e84c78983604bc5fedbed2ab1ebe22154ebe71c2753db82fad0e736ad7f680b5"/>
@@ -25,8 +25,8 @@
   <ui filename="ui/message-status.ui" sha256="7d0f553b45939ccacb905885df208d24518afc1929f64311f443393d081bce85"/>
   <ui filename="ui/message_content.ui" sha256="7296089434517ae15178e47ee4403b05bc84d225790616d33c0dfc6011e7c3ae"/>
   <ui filename="ui/tag.ui" sha256="f7354234de1d89c3a3aa1c6e6b981a93d36297ade0427d8d0d6fb8e299a7f81d"/>
-  <ui filename="ui/settings.ui" sha256="0bfb6f357928ea0bd5ff1bc8e175e13947ddf3faaa4c7c3b28b46b213bf831ab"/>
-  <ui filename="ui/send_file.ui" sha256="1dfd166262b46c316cd42c16006d398ac2457404bc45a64bd9b71e47a0303db7"/>
+  <ui filename="ui/settings.ui" sha256="48e7fb395707d747b8370653f699ae1a0bfc1ee5310d84f8f8a4da2392390d62"/>
+  <ui filename="ui/send_file.ui" sha256="befdd825e353b01359de9b8441d76947baae530616eb025e49e930a15219b6a4"/>
   <ui filename="ui/picker.ui" sha256="7919b4faa4a67073c0ca5ee0b5b72e6c86c35e73fd20ab278ca32576d31510d5"/>
   <ui filename="ui/new_tag.ui" sha256="88b17075fb67d07bcee22aa4421c7cf88e8b1c34a78578fcd4c4d52bc7ecd8b8"/>
   <ui filename="ui/new_account.ui" sha256="298f12bf79327437e722ef6d94e2f6a8f7ed0f229277534507d524f2fe9aa670"/>

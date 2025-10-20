@@ -136,16 +136,19 @@ static void
 handle_contacts_listbox_selected_changed(GtkListBox *listbox,
                                          gpointer user_data)
 {
-  g_assert(user_data);
+  g_assert((listbox) && (user_data));
 
-  GtkButton *create_button = GTK_BUTTON(user_data);
+  GtkButton *button = GTK_BUTTON(user_data);
 
-  GtkListBoxRow *selected = gtk_list_box_get_selected_row(listbox);
+  GList *selected = gtk_list_box_get_selected_rows(listbox);
 
   gtk_widget_set_sensitive(
-    GTK_WIDGET(create_button),
+    GTK_WIDGET(button),
     selected? true : false
   );
+
+  if (selected)
+    g_list_free(selected);
 }
 
 static void

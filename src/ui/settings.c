@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,6 +24,8 @@
 
 #include "settings.h"
 
+#include "../data/delay.h"
+
 #include "../application.h"
 #include "../request.h"
 #include "../ui.h"
@@ -33,13 +35,14 @@
 
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
+#include <libadwaita-1/adwaita.h>
 
 #ifndef MESSENGER_APPLICATION_NO_PORTAL
 #include <libportal/background.h>
 #endif
 
-static gboolean
-handle_general_switch_state(UNUSED GtkSwitch *widget,
+static void
+handle_general_switch_state(UNUSED AdwSwitchRow *widget,
                             gboolean state,
                             gpointer user_data)
 {
@@ -47,7 +50,6 @@ handle_general_switch_state(UNUSED GtkSwitch *widget,
 
   gboolean *setting = (gboolean*) user_data;
   *setting = state;
-  return FALSE;
 }
 
 static void
@@ -58,11 +60,11 @@ _request_background_callback(MESSENGER_Application *app,
 {
   g_assert((app) && (user_data));
 
-  GtkSwitch *switch_widget = GTK_SWITCH(user_data);
+  AdwSwitchRow *switch_widget = ADW_SWITCH_ROW(user_data);
 
   if (error) {
     gtk_widget_set_sensitive(GTK_WIDGET(switch_widget), !success);
-    gtk_switch_set_active(switch_widget, success);
+    adw_switch_row_set_active(switch_widget, success);
     return;
   }
   
@@ -73,21 +75,26 @@ _request_background_callback(MESSENGER_Application *app,
   handle_general_switch_state(switch_widget, success, setting);
 }
 
-static gboolean
-handle_background_switch_state(GtkSwitch *widget,
-			                         gboolean state,
-			                         gpointer user_data)
+static void
+handle_background_switch_activate(AdwActionRow *widget,
+                                  gpointer user_data)
 {
   g_assert((widget) && (user_data));
 
+  AdwSwitchRow *row = ADW_SWITCH_ROW(widget);
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
+
+  gboolean state = adw_switch_row_get_active(row);
 
   gboolean *setting = (gboolean*) (
     g_object_get_qdata(G_OBJECT(widget), app->quarks.data)
   );
 
   if ((!state) || (!gtk_widget_is_sensitive(GTK_WIDGET(widget))))
-    return handle_general_switch_state(widget, state, setting);
+  {
+    handle_general_switch_state(row, state, setting);
+    return;
+  }
 
   XdpBackgroundFlags flags = XDP_BACKGROUND_FLAG_NONE;
 
@@ -104,31 +111,71 @@ handle_background_switch_state(GtkSwitch *widget,
   );
 
   gtk_widget_set_sensitive(GTK_WIDGET(widget), FALSE);
-  return FALSE;
-}
-
-static gboolean
-handle_inverted_switch_state(GtkSwitch *widget,
-                             gboolean state,
-                             gpointer user_data)
-{
-  g_assert((widget) && (user_data));
-
-  return handle_general_switch_state(widget, !state, user_data);
 }
 
 static void
-handle_general_combo_box_change(GtkComboBox *widget,
-				                        gpointer user_data)
+handle_general_switch_activate(AdwActionRow *widget,
+                               gpointer user_data)
 {
   g_assert((widget) && (user_data));
 
-  gulong *delay = (gulong*) user_data;
-  GtkTreeModel *model = gtk_combo_box_get_model(widget);
+  AdwSwitchRow *row = ADW_SWITCH_ROW(widget);
+  gboolean state = adw_switch_row_get_active(row);
 
-  GtkTreeIter iter;
-  if (gtk_combo_box_get_active_iter(widget, &iter))
-    gtk_tree_model_get(model, &iter, 1, delay, -1);
+  handle_general_switch_state(row, state, user_data);
+}
+
+static void
+handle_inverted_switch_activate(AdwActionRow *widget,
+                                gpointer user_data)
+{
+  g_assert((widget) && (user_data));
+
+  AdwSwitchRow *row = ADW_SWITCH_ROW(widget);
+  gboolean state = adw_switch_row_get_active(row);
+
+  handle_general_switch_state(row, !state, user_data);
+}
+
+static void
+handle_general_combo_box_activate(AdwActionRow *widget,
+				                          gpointer user_data)
+{
+  g_assert((widget) && (user_data));
+
+  AdwComboRow *row = ADW_COMBO_ROW(widget);
+  gulong *duration = (gulong*) user_data;
+
+  MsgDelay *delay = MSG_DELAY(
+    adw_combo_row_get_selected_item(row)
+  );
+
+  if (!delay)
+    return;
+
+  *duration = msg_delay_get_duration(delay);
+}
+
+static void
+handle_unblock_all_button_click(UNUSED GtkButton *button,
+                                gpointer user_data)
+{
+  g_assert(user_data);
+
+  MESSENGER_Application *app = (MESSENGER_Application*) user_data;
+
+  // TODO
+}
+
+static void
+handle_clear_history_button_click(UNUSED GtkButton *button,
+                                  gpointer user_data)
+{
+  g_assert(user_data);
+
+  MESSENGER_Application *app = (MESSENGER_Application*) user_data;
+
+  // TODO
 }
 
 int
@@ -187,13 +234,12 @@ handle_show_files_button_click(UNUSED GtkButton* button,
   UI_SETTINGS_Handle *handle = (UI_SETTINGS_Handle*) user_data;
 
   handle->open_files = true;
-
-  gtk_window_close(GTK_WINDOW(handle->dialog));
+  ui_settings_dialog_close(handle);
 }
 
 static void
-handle_dialog_destroy(UNUSED GtkWidget *window,
-                      gpointer user_data)
+handle_dialog_close(UNUSED AdwDialog *dialog,
+                    gpointer user_data)
 {
   g_assert(user_data);
 
@@ -203,37 +249,45 @@ handle_dialog_destroy(UNUSED GtkWidget *window,
   if (handle->open_files)
   {
     ui_files_dialog_init(app, &(app->ui.files));
-    gtk_window_present(GTK_WINDOW(app->ui.files.dialog));
+    ui_files_dialog_open(
+      &(app->ui.files),
+      GTK_WINDOW(app->ui.messenger.main_window)
+    );
   }
 
   ui_settings_dialog_cleanup(handle);
 }
 
 static void
-_set_combobox_to_active_by_delay(GtkComboBox *widget,
-                                 gulong delay)
+_set_combobox_to_active_by_delay(AdwComboRow *widget,
+                                 gulong duration)
 {
   g_assert(widget);
 
-  GtkTreeModel *model = gtk_combo_box_get_model(widget);
+  GListModel *model = adw_combo_row_get_model(widget);
 
-  GtkTreeIter iter;
-  if (!gtk_tree_model_get_iter_first(model, &iter))
+  if (!model)
     return;
 
-  gulong value;
+  guint n = g_list_model_get_n_items(model);
 
-  do {
-    gtk_tree_model_get(model, &iter, 1, &value, -1);
+  if (n <= 0)
+    return;
 
-    if (value == delay)
-      goto set_active;
+  MsgDelay *delay;
+  for (guint i = 0; i < n; i++)
+  {
+    delay = MSG_DELAY(g_list_model_get_object(model, i));
 
-  } while (gtk_tree_model_iter_next(model, &iter));
+    if (!delay)
+      continue;
 
-  return;
-set_active:
-  gtk_combo_box_set_active_iter(widget, &iter);
+    if (duration == msg_delay_get_duration(delay))
+    {
+      adw_combo_row_set_selected(widget, i);
+      break;
+    }
+  }
 }
 
 static enum GNUNET_GenericReturnValue
@@ -301,20 +355,15 @@ ui_settings_dialog_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/settings.ui")
   );
 
-  handle->dialog = ADW_PREFERENCES_WINDOW(
+  handle->dialog = ADW_PREFERENCES_DIALOG(
     ui_builder_get_widget(handle->builder, "settings_dialog")
   );
 
-  gtk_window_set_transient_for(
-    GTK_WINDOW(handle->dialog),
-    GTK_WINDOW(app->ui.messenger.main_window)
-  );
-
-  handle->start_on_login_switch = GTK_SWITCH(
+  handle->start_on_login_switch = ADW_SWITCH_ROW(
     ui_builder_get_widget(handle->builder, "start_on_login_switch")
   );
 
-  gtk_switch_set_active(
+  adw_switch_row_set_active(
     handle->start_on_login_switch,
     app->settings.autostart
   );
@@ -332,16 +381,16 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->start_on_login_switch,
-    "state-set",
-    G_CALLBACK(handle_background_switch_state),
+    "activated",
+    G_CALLBACK(handle_background_switch_activate),
     app
   );
 
-  handle->run_in_background_switch = GTK_SWITCH(
+  handle->run_in_background_switch = ADW_SWITCH_ROW(
     ui_builder_get_widget(handle->builder, "run_in_background_switch")
   );
 
-  gtk_switch_set_active(
+  adw_switch_row_set_active(
     handle->run_in_background_switch,
     app->settings.background_task
   );
@@ -359,40 +408,40 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->run_in_background_switch,
-    "state-set",
-    G_CALLBACK(handle_background_switch_state),
+    "activated",
+    G_CALLBACK(handle_background_switch_activate),
     app
   );
 
-  handle->enable_notifications_switch = GTK_SWITCH(
+  handle->enable_notifications_switch = ADW_SWITCH_ROW(
     ui_builder_get_widget(handle->builder, "enable_notifications_switch")
   );
 
-  handle->notification_sounds_switch = GTK_SWITCH(
+  handle->notification_sounds_switch = ADW_SWITCH_ROW(
     ui_builder_get_widget(handle->builder, "notification_sounds_switch")
   );
 
-  gtk_switch_set_active(
+  adw_switch_row_set_active(
     handle->enable_notifications_switch,
     !(app->settings.disable_notifications)
   );
 
-  gtk_switch_set_active(
+  adw_switch_row_set_active(
     handle->notification_sounds_switch,
     app->settings.play_notification_sounds
   );
 
   g_signal_connect(
     handle->enable_notifications_switch,
-    "state-set",
-    G_CALLBACK(handle_inverted_switch_state),
+    "activated",
+    G_CALLBACK(handle_inverted_switch_activate),
     &(app->settings.disable_notifications)
   );
 
   g_signal_connect(
     handle->notification_sounds_switch,
-    "state-set",
-    G_CALLBACK(handle_general_switch_state),
+    "activated",
+    G_CALLBACK(handle_general_switch_activate),
     &(app->settings.play_notification_sounds)
   );
 
@@ -448,25 +497,62 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   gtk_list_box_invalidate_filter(handle->blocked_listbox);
 
-  handle->read_receipts_switch = GTK_SWITCH(
+  handle->unblock_all_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "unblock_all_button")
+  );
+
+  g_signal_connect(
+    handle->unblock_all_button,
+    "clicked",
+    G_CALLBACK(handle_unblock_all_button_click),
+    app
+  );
+
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->unblock_all_button), blocked_count > 0);
+
+  handle->read_receipts_switch = ADW_SWITCH_ROW(
     ui_builder_get_widget(handle->builder, "read_receipts_switch")
   );
 
-  gtk_switch_set_active(
+  adw_switch_row_set_active(
     handle->read_receipts_switch,
     app->settings.send_read_receipts
   );
 
   g_signal_connect(
     handle->read_receipts_switch,
-    "state-set",
-    G_CALLBACK(handle_general_switch_state),
+    "activated",
+    G_CALLBACK(handle_general_switch_activate),
     &(app->settings.send_read_receipts)
   );
 
-  handle->auto_delete_combo_box = GTK_COMBO_BOX(
+  handle->auto_delete_combo_box = ADW_COMBO_ROW(
     ui_builder_get_widget(handle->builder, "auto_delete_combo_box")
   );
+
+  adw_combo_row_set_expression(
+    handle->auto_delete_combo_box,
+    gtk_property_expression_new(
+      TYPE_MSG_DELAY,
+      NULL,
+      "name"
+    )
+  );
+
+  handle->delay_list_store = G_LIST_STORE(
+    ui_builder_get_object(handle->builder, "delay_list_store")
+  );
+
+  {
+    g_list_store_append(handle->delay_list_store, msg_delay_new(_("Off"), 0));
+    g_list_store_append(handle->delay_list_store, msg_delay_new(_("4 weeks"), 28*24*60*60));
+    g_list_store_append(handle->delay_list_store, msg_delay_new(_("1 week"), 7*24*60*60));
+    g_list_store_append(handle->delay_list_store, msg_delay_new(_("1 day"), 24*60*60));
+    g_list_store_append(handle->delay_list_store, msg_delay_new(_("8 hours"), 8*60*60));
+    g_list_store_append(handle->delay_list_store, msg_delay_new(_("1 hour"), 60*60));
+    g_list_store_append(handle->delay_list_store, msg_delay_new(_("5 minutes"), 5*60));
+    g_list_store_append(handle->delay_list_store, msg_delay_new(_("30 seconds"), 30));
+  }
 
   _set_combobox_to_active_by_delay(
     handle->auto_delete_combo_box,
@@ -475,29 +561,67 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->auto_delete_combo_box,
-    "changed",
-    G_CALLBACK(handle_general_combo_box_change),
+    "activated",
+    G_CALLBACK(handle_general_combo_box_activate),
     &(app->settings.auto_delete_delay)
   );
 
-  handle->auto_accept_invitations_switch = GTK_SWITCH(
+  handle->auto_clear_history_combo_box = ADW_COMBO_ROW(
+    ui_builder_get_widget(handle->builder, "auto_clear_history_combo_box")
+  );
+
+  adw_combo_row_set_expression(
+    handle->auto_clear_history_combo_box,
+    gtk_property_expression_new(
+      TYPE_MSG_DELAY,
+      NULL,
+      "name"
+    )
+  );
+
+  _set_combobox_to_active_by_delay(
+    handle->auto_clear_history_combo_box,
+    app->settings.auto_clear_history_delay
+  );
+
+  handle->clear_history_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "clear_history_button")
+  );
+
+  g_signal_connect(
+    handle->clear_history_button,
+    "clicked",
+    G_CALLBACK(handle_clear_history_button_click),
+    app
+  );
+
+  handle->auto_accept_invitations_switch = ADW_SWITCH_ROW(
     ui_builder_get_widget(handle->builder, "auto_accept_invitations_switch")
   );
 
-  gtk_switch_set_active(
+  adw_switch_row_set_active(
     handle->auto_accept_invitations_switch,
     app->settings.accept_all_invitations
   );
 
   g_signal_connect(
     handle->auto_accept_invitations_switch,
-    "state-set",
-    G_CALLBACK(handle_general_switch_state),
+    "activated",
+    G_CALLBACK(handle_general_switch_activate),
     &(app->settings.accept_all_invitations)
   );
 
-  handle->delete_invitations_combo_box = GTK_COMBO_BOX(
+  handle->delete_invitations_combo_box = ADW_COMBO_ROW(
     ui_builder_get_widget(handle->builder, "delete_invitations_combo_box")
+  );
+
+  adw_combo_row_set_expression(
+    handle->delete_invitations_combo_box,
+    gtk_property_expression_new(
+      TYPE_MSG_DELAY,
+      NULL,
+      "name"
+    )
   );
 
   _set_combobox_to_active_by_delay(
@@ -507,8 +631,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->delete_invitations_combo_box,
-    "changed",
-    G_CALLBACK(handle_general_combo_box_change),
+    "activated",
+    G_CALLBACK(handle_general_combo_box_activate),
     &(app->settings.delete_invitations_delay)
   );
 
@@ -516,24 +640,33 @@ ui_settings_dialog_init(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder, "delete_invitations_button")
   );
 
-  handle->auto_accept_files_switch = GTK_SWITCH(
+  handle->auto_accept_files_switch = ADW_SWITCH_ROW(
     ui_builder_get_widget(handle->builder, "auto_accept_files_switch")
   );
 
-  gtk_switch_set_active(
+  adw_switch_row_set_active(
     handle->auto_accept_files_switch,
     app->settings.accept_all_files
   );
 
   g_signal_connect(
     handle->auto_accept_files_switch,
-    "state-set",
-    G_CALLBACK(handle_general_switch_state),
+    "activated",
+    G_CALLBACK(handle_general_switch_activate),
     &(app->settings.accept_all_files)
   );
 
-  handle->delete_files_combo_box = GTK_COMBO_BOX(
+  handle->delete_files_combo_box = ADW_COMBO_ROW(
     ui_builder_get_widget(handle->builder, "delete_files_combo_box")
+  );
+
+  adw_combo_row_set_expression(
+    handle->delete_files_combo_box,
+    gtk_property_expression_new(
+      TYPE_MSG_DELAY,
+      NULL,
+      "name"
+    )
   );
 
   _set_combobox_to_active_by_delay(
@@ -543,8 +676,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->delete_files_combo_box,
-    "changed",
-    G_CALLBACK(handle_general_combo_box_change),
+    "activated",
+    G_CALLBACK(handle_general_combo_box_activate),
     &(app->settings.delete_files_delay)
   );
 
@@ -563,8 +696,17 @@ ui_settings_dialog_init(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder, "delete_files_button")
   );
 
-  handle->leave_chats_combo_box = GTK_COMBO_BOX(
+  handle->leave_chats_combo_box = ADW_COMBO_ROW(
     ui_builder_get_widget(handle->builder, "leave_chats_combo_box")
+  );
+
+  adw_combo_row_set_expression(
+    handle->leave_chats_combo_box,
+    gtk_property_expression_new(
+      TYPE_MSG_DELAY,
+      NULL,
+      "name"
+    )
   );
 
   _set_combobox_to_active_by_delay(
@@ -574,8 +716,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->leave_chats_combo_box,
-    "changed",
-    G_CALLBACK(handle_general_combo_box_change),
+    "activated",
+    G_CALLBACK(handle_general_combo_box_activate),
     &(app->settings.leave_chats_delay)
   );
 
@@ -592,8 +734,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->dialog,
-    "destroy",
-    G_CALLBACK(handle_dialog_destroy),
+    "closed",
+    G_CALLBACK(handle_dialog_close),
     app
   );
 }
@@ -607,4 +749,24 @@ ui_settings_dialog_cleanup(UI_SETTINGS_Handle *handle)
     g_object_unref(handle->builder);
 
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_settings_dialog_open(UI_SETTINGS_Handle *handle,
+                        GtkWindow *parent)
+{
+  g_assert(handle);
+
+  adw_dialog_present(
+    ADW_DIALOG(handle->dialog),
+    GTK_WIDGET(parent)
+  );
+}
+
+void
+ui_settings_dialog_close(UI_SETTINGS_Handle *handle)
+{
+  g_assert(handle);
+
+  adw_dialog_close(ADW_DIALOG(handle->dialog));
 }

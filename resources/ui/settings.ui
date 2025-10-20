@@ -20,6 +20,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
   <!-- interface-authors Tobias Frisch -->
   <requires lib="gtk" version="4.18"/>
   <requires lib="libadwaita" version="1.7"/>
+  <requires lib="gio" version="2.44"/>
   <object class="AdwPreferencesDialog" id="settings_dialog">
     <property name="content-height">450</property>
     <property name="title">Settings</property>
@@ -104,11 +105,11 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
             <child>
               <object class="AdwPreferencesRow">
                 <property name="child">
-                  <object class="GtkButton">
-                    <property name="css-classes">settings-entry
-delete-button</property>
+                  <object class="GtkButton" id="unblock_all_button">
+                    <property name="css-classes">settings-entry</property>
                     <property name="halign">end</property>
                     <property name="label">Unblock all contacts</property>
+                    <property name="sensitive">False</property>
                   </object>
                 </property>
                 <property name="title">Unblock all contacts</property>
@@ -126,6 +127,9 @@ delete-button</property>
             </child>
             <child>
               <object class="AdwComboRow" id="auto_delete_combo_box">
+                <property name="model">
+                  <object class="GListStore" id="delay_list_store"/>
+                </property>
                 <property name="subtitle">Configure a delay after which sent messages get deleted.</property>
                 <property name="title">Delete messages automatically</property>
               </object>
@@ -137,6 +141,7 @@ delete-button</property>
             <property name="title">History</property>
             <child>
               <object class="AdwComboRow" id="auto_clear_history_combo_box">
+                <property name="model">delay_list_store</property>
                 <property name="subtitle">Configure a delay after which all messages get deleted.</property>
                 <property name="title">Clear history automatically</property>
               </object>
@@ -146,7 +151,8 @@ delete-button</property>
                 <property name="child">
                   <object class="GtkButton" id="clear_history_button">
                     <property name="css-classes">settings-entry
-delete-button</property>
+delete-button
+destructive-action</property>
                     <property name="halign">end</property>
                     <property name="label">Clear all history</property>
                   </object>
@@ -173,6 +179,7 @@ delete-button</property>
             </child>
             <child>
               <object class="AdwComboRow" id="delete_invitations_combo_box">
+                <property name="model">delay_list_store</property>
                 <property name="title">Delete invitations automatically</property>
               </object>
             </child>
@@ -181,7 +188,8 @@ delete-button</property>
                 <property name="child">
                   <object class="GtkButton" id="delete_invitations_button">
                     <property name="css-classes">settings-entry
-delete-button</property>
+delete-button
+destructive-action</property>
                     <property name="halign">end</property>
                     <property name="label">Delete all invitations</property>
                   </object>
@@ -201,6 +209,7 @@ delete-button</property>
             </child>
             <child>
               <object class="AdwComboRow" id="delete_files_combo_box">
+                <property name="model">delay_list_store</property>
                 <property name="title">Delete files automatically</property>
               </object>
             </child>
@@ -218,7 +227,8 @@ delete-button</property>
                     </child>
                     <child>
                       <object class="GtkButton" id="delete_files_button">
-                        <property name="css-classes">delete-button</property>
+                        <property name="css-classes">delete-button
+destructive-action</property>
                         <property name="label">Delete all files</property>
                       </object>
                     </child>
@@ -232,7 +242,8 @@ delete-button</property>
           <object class="AdwPreferencesGroup">
             <property name="title">Chats</property>
             <child>
-              <object class="AdwComboRow">
+              <object class="AdwComboRow" id="leave_chats_combo_box">
+                <property name="model">delay_list_store</property>
                 <property name="title">Leave chats automatically</property>
               </object>
             </child>
@@ -241,7 +252,8 @@ delete-button</property>
                 <property name="child">
                   <object class="GtkButton" id="leave_chats_button">
                     <property name="css-classes">settings-entry
-delete-button</property>
+delete-button
+destructive-action</property>
                     <property name="halign">end</property>
                     <property name="label">Leave all chats</property>
                   </object>

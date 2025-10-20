@@ -27,9 +27,9 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
         <property name="spacing">4</property>
         <child>
           <object class="GtkWindowHandle">
-            <child>
+            <property name="child">
               <object class="AdwHeaderBar"/>
-            </child>
+            </property>
           </object>
         </child>
         <child>
@@ -66,6 +66,16 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                     </child>
                   </object>
                 </property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="send_button">
+                <property name="css-classes">suggested-action</property>
+                <property name="label">Send</property>
+                <property name="margin-bottom">8</property>
+                <property name="margin-end">48</property>
+                <property name="margin-start">48</property>
+                <property name="margin-top">8</property>
               </object>
             </child>
           </object>

@@ -510,7 +510,10 @@ handle_attach_file_dialog_selected(GObject* source,
     text_view
   );
 
-  gtk_window_present(GTK_WINDOW(app->ui.send_file.dialog));
+  ui_send_file_dialog_open(
+    &(app->ui.send_file),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 
 cleanup_file:
   g_object_unref(file);

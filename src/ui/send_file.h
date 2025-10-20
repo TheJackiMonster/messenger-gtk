@@ -32,14 +32,10 @@ typedef struct UI_SEND_FILE_Handle
   GString *filename;
 
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
   GtkDrawingArea *file_drawing_area;
   GtkButton *file_button;
-
-  gulong file_draw_signal;
-
-  GtkButton *cancel_button;
   GtkButton *send_button;
 
   GdkPixbuf *image;
@@ -80,5 +76,12 @@ ui_send_file_dialog_update(UI_SEND_FILE_Handle *handle,
  */
 void
 ui_send_file_dialog_cleanup(UI_SEND_FILE_Handle *handle);
+
+void
+ui_send_file_dialog_open(UI_SEND_FILE_Handle *handle,
+                         GtkWindow *parent);
+
+void
+ui_send_file_dialog_close(UI_SEND_FILE_Handle *handle);
 
 #endif /* UI_SEND_FILE_H_ */

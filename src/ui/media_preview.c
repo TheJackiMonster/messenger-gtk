@@ -96,9 +96,14 @@ handle_preview_drawing_area_draw(GtkDrawingArea* drawing_area,
   );
 
   g_object_unref(subimage);
-  //gtk_render_icon(context, cairo, scaled, 0, 0);
+  
+  GdkTexture *texture = gdk_texture_new_for_pixbuf(scaled);
+
+  gtk_render_icon(context, cairo, texture, 0, 0);
 
   cairo_fill(cairo);
+
+  g_object_unref(scaled);
   g_object_unref(scaled);
 }
 
