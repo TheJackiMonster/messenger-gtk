@@ -20,6 +20,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
   <!-- interface-authors Tobias Frisch -->
   <requires lib="gtk" version="4.18"/>
   <requires lib="libadwaita" version="1.6"/>
+  <requires lib="gio" version="2.44"/>
   <object class="AdwAlertDialog" id="delete_messages_dialog">
     <property name="body">When do you want those messages to be deleted?</property>
     <property name="close-response">cancel</property>
@@ -29,7 +30,13 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
         <property name="orientation">vertical</property>
         <property name="spacing">4</property>
         <child>
-          <object class="GtkComboBox" id="delay_combobox"/>
+          <object class="GtkDropDown" id="delay_dropdown">
+            <property name="model">
+              <object class="GListStore" id="delay_store">
+                <property name="item-type">MsgDelay</property>
+              </object>
+            </property>
+          </object>
         </child>
         <child>
           <object class="GtkCheckButton" id="hide_checkbox">

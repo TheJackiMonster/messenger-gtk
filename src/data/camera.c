@@ -24,15 +24,15 @@
 
 #include "camera.h"
 
-struct _MessengerCamera
+struct _MsgCamera
 {
   GObject parent_instance;
 
-  char *name;
-  char *description;
+  gchar *name;
+  gchar *description;
 };
 
-G_DEFINE_TYPE(MessengerCamera, messenger_camera, G_TYPE_OBJECT)
+G_DEFINE_TYPE(MsgCamera, msg_camera, G_TYPE_OBJECT)
 
 enum
 {
@@ -43,47 +43,22 @@ enum
 };
 
 static void
-messenger_camera_set_property(GObject *object,
-                              guint prop_id,
-                              const GValue *value,
-                              GParamSpec *pspec)
+msg_camera_get_property(GObject *object,
+                        guint prop_id,
+                        GValue *value,
+                        GParamSpec *pspec)
 {
   g_assert((object) && (value) && (pspec));
 
-  MessengerCamera *self = MESSENGER_CAMERA(object);
-
-  switch (prop_id)
-  {
-    case PROP_NAME:
-      g_free(self->name);
-      self->name = g_value_dup_string(value);
-      break;
-    case PROP_DESCRIPTION:
-      g_free(self->description);
-      self->description = g_value_dup_string(value);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
-  }
-}
-
-static void
-messenger_camera_get_property(GObject *object,
-                              guint prop_id,
-                              GValue *value,
-                              GParamSpec *pspec)
-{
-  g_assert((object) && (value) && (pspec));
-
-  MessengerCamera *self = MESSENGER_CAMERA(object);
+  MsgCamera *self = MSG_CAMERA(object);
   
   switch (prop_id)
   {
     case PROP_NAME:
-      g_value_set_string(value, self->name);
+      g_value_set_string(value, msg_camera_get_name(self));
       break;
     case PROP_DESCRIPTION:
-      g_value_set_string(value, self->description);
+      g_value_set_string(value, msg_camera_get_description(self));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
@@ -91,20 +66,20 @@ messenger_camera_get_property(GObject *object,
 }
 
 static void
-messenger_camera_finalize(GObject *object)
+msg_camera_finalize(GObject *object)
 {
   g_assert(object);
 
-  MessengerCamera *self = MESSENGER_CAMERA(object);
+  MsgCamera *self = MSG_CAMERA(object);
 
   g_free(self->name);
   g_free(self->description);
 
-  G_OBJECT_CLASS(messenger_camera_parent_class)->finalize(object);
+  G_OBJECT_CLASS(msg_camera_parent_class)->finalize(object);
 }
 
 static void
-messenger_camera_class_init(MessengerCameraClass *klass)
+msg_camera_class_init(MsgCameraClass *klass)
 {
   static GParamSpec *props [N_PROPS];
 
@@ -112,31 +87,33 @@ messenger_camera_class_init(MessengerCameraClass *klass)
 
   GObjectClass *oclass = G_OBJECT_CLASS(klass);
 
-  oclass->set_property = messenger_camera_set_property;
-  oclass->get_property = messenger_camera_get_property;
-  oclass->finalize = messenger_camera_finalize;
+  oclass->get_property = msg_camera_get_property;
+  oclass->finalize = msg_camera_finalize;
 
   props[PROP_NAME] = g_param_spec_string(
-    "name", "Name", "Camera name", NULL, G_PARAM_READWRITE
+    "name", "Name", "Camera name", NULL, G_PARAM_READABLE
   );
 
   props[PROP_DESCRIPTION] = g_param_spec_string(
-    "description", "Description", "Camera description", NULL, G_PARAM_READWRITE
+    "description", "Description", "Camera description", NULL, G_PARAM_READABLE
   );
 
   g_object_class_install_properties(oclass, N_PROPS, props);
 }
 
-static void messenger_camera_init(MessengerCamera *self)
+static void
+msg_camera_init(MsgCamera *self)
 {
   g_assert(self);
 }
 
-MessengerCamera *messenger_camera_new(const char *name, const char *description)
+MsgCamera*
+msg_camera_new(const gchar *name,
+               const gchar *description)
 {
   g_assert((name) && (description));
 
-  MessengerCamera *self = g_object_new(TYPE_MESSENGER_CAMERA, NULL);
+  MsgCamera *self = g_object_new(TYPE_MSG_CAMERA, NULL);
 
   self->name = g_strdup(name);
   self->description = g_strdup(description);
@@ -144,14 +121,16 @@ MessengerCamera *messenger_camera_new(const char *name, const char *description)
   return self;
 }
 
-const char *messenger_camera_get_name(const MessengerCamera *self)
+const gchar*
+msg_camera_get_name(const MsgCamera *self)
 {
   g_assert(self);
 
   return self->name;
 }
 
-const char *messenger_camera_get_description(const MessengerCamera *self)
+const gchar*
+msg_camera_get_description(const MsgCamera *self)
 {
   g_assert(self);
 

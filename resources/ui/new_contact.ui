@@ -44,7 +44,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                 <property name="margin-top">8</property>
                 <property name="model">
                   <object class="GListStore" id="camera_list_store">
-                    <property name="item-type">MessengerCamera</property>
+                    <property name="item-type">MsgCamera</property>
                   </object>
                 </property>
                 <property name="width-request">250</property>
@@ -123,6 +123,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                             </child>
                             <child>
                               <object class="GtkButton" id="accept_button">
+                                <property name="css-classes">suggested-action</property>
                                 <property name="halign">center</property>
                                 <property name="label">Accept ID</property>
                                 <property name="sensitive">False</property>

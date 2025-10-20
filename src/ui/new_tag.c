@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -28,6 +28,7 @@
 #include "../ui.h"
 
 #include <gnunet/gnunet_common.h>
+#include <string.h>
 
 static void
 _add_new_tag(MESSENGER_Application *app,
@@ -47,8 +48,6 @@ _add_new_tag(MESSENGER_Application *app,
   
   if (tag)
     GNUNET_free(tag);
-  
-  gtk_window_close(GTK_WINDOW(handle->dialog));
 }
 
 static void
@@ -57,60 +56,48 @@ handle_tag_entry_changed(GtkEditable *editable,
 {
   g_assert((editable) && (user_data));
 
-  AdwAvatar *avatar = ADW_AVATAR(user_data);
-  GtkEntry *entry = GTK_ENTRY(editable);
+  UI_NEW_TAG_Handle *handle = (UI_NEW_TAG_Handle*) user_data;
+
+  const gchar *text = gtk_editable_get_text(editable);
+
+  adw_alert_dialog_set_response_enabled(
+    handle->dialog, "confirm", strlen(text) > 0
+  );
+}
+
+static void
+handle_tag_entry_activate(GtkEntry *entry,
+                          gpointer user_data)
+{
+  g_assert(user_data);
+
+  UI_NEW_TAG_Handle *handle = (UI_NEW_TAG_Handle*) user_data;
 
   const gchar *text = gtk_editable_get_text(
     GTK_EDITABLE(entry)
   );
 
-  adw_avatar_set_text(avatar, text);
+  adw_alert_dialog_set_close_response(
+    handle->dialog,
+    strlen(text) > 0? "confirm" : "cancel"
+  );
+  
+  if (strlen(text) > 0)
+    ui_new_tag_dialog_close(handle);
 }
 
 static void
-handle_tag_entry_activate(UNUSED GtkEntry *entry,
-                          gpointer user_data)
+handle_dialog_response(UNUSED AdwAlertDialog* dialog,
+                       gchar* response,
+                       gpointer user_data)
 {
-  g_assert(user_data);
+  g_assert((response) && (user_data));
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  _add_new_tag(app, &(app->ui.new_tag));
-
-  gtk_window_close(GTK_WINDOW(app->ui.new_tag.dialog));
-}
-
-static void
-handle_cancel_button_click(UNUSED GtkButton *button,
-                           gpointer user_data)
-{
-  g_assert(user_data);
-
-  GtkDialog *dialog = GTK_DIALOG(user_data);
-  gtk_window_close(GTK_WINDOW(dialog));
-}
-
-static void
-handle_confirm_button_click(UNUSED GtkButton *button,
-                            gpointer user_data)
-{
-  g_assert(user_data);
-
-  MESSENGER_Application *app = (MESSENGER_Application*) user_data;
-
-  _add_new_tag(app, &(app->ui.new_tag));
-
-  gtk_window_close(GTK_WINDOW(app->ui.new_tag.dialog));
-}
-
-static void
-handle_dialog_destroy(UNUSED GtkWidget *window,
-                      gpointer user_data)
-{
-  g_assert(user_data);
-
-  MESSENGER_Application *app = (MESSENGER_Application*) user_data;
-
+  if (0 == strcmp(response, "confirm"))
+    _add_new_tag(app, &(app->ui.new_tag));
+  
   ui_new_tag_dialog_cleanup(&(app->ui.new_tag));
 }
 
@@ -128,17 +115,23 @@ ui_new_tag_dialog_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/new_tag.ui")
   );
 
-  handle->dialog = GTK_DIALOG(
+  handle->dialog = ADW_ALERT_DIALOG(
     ui_builder_get_widget(handle->builder, "new_tag_dialog")
   );
 
-  gtk_window_set_transient_for(
-    GTK_WINDOW(handle->dialog),
-    GTK_WINDOW(app->ui.messenger.main_window)
+  adw_alert_dialog_add_responses(
+    handle->dialog,
+    "cancel", _("_Cancel"),
+    "confirm", _("Confirm"),
+    NULL
   );
 
-  handle->tag_avatar = ADW_AVATAR(
-    ui_builder_get_widget(handle->builder, "tag_avatar")
+  adw_alert_dialog_set_response_appearance(
+    handle->dialog, "confirm", ADW_RESPONSE_SUGGESTED
+  );
+
+  adw_alert_dialog_set_response_enabled(
+    handle->dialog, "confirm", false
   );
 
   handle->tag_entry = GTK_ENTRY(
@@ -149,42 +142,20 @@ ui_new_tag_dialog_init(MESSENGER_Application *app,
     handle->tag_entry,
     "changed",
     G_CALLBACK(handle_tag_entry_changed),
-    handle->tag_avatar
+    handle
   );
 
   g_signal_connect(
     handle->tag_entry,
     "activate",
     G_CALLBACK(handle_tag_entry_activate),
-    app
-  );
-
-  handle->cancel_button = GTK_BUTTON(
-    ui_builder_get_widget(handle->builder, "cancel_button")
-  );
-
-  g_signal_connect(
-    handle->cancel_button,
-    "clicked",
-    G_CALLBACK(handle_cancel_button_click),
-    handle->dialog
-  );
-
-  handle->confirm_button = GTK_BUTTON(
-    ui_builder_get_widget(handle->builder, "confirm_button")
-  );
-
-  g_signal_connect(
-    handle->confirm_button,
-    "clicked",
-    G_CALLBACK(handle_confirm_button_click),
-    app
+    handle
   );
 
   g_signal_connect(
     handle->dialog,
-    "destroy",
-    G_CALLBACK(handle_dialog_destroy),
+    "response",
+    G_CALLBACK(handle_dialog_response),
     app
   );
 }
@@ -213,4 +184,24 @@ ui_new_tag_dialog_cleanup(UI_NEW_TAG_Handle *handle)
   g_object_unref(handle->builder);
 
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_new_tag_dialog_open(UI_NEW_TAG_Handle *handle,
+                       GtkWindow *parent)
+{
+  g_assert(handle);
+
+  adw_dialog_present(
+    ADW_DIALOG(handle->dialog),
+    GTK_WIDGET(parent)
+  );
+}
+
+void
+ui_new_tag_dialog_close(UI_NEW_TAG_Handle *handle)
+{
+  g_assert(handle);
+
+  adw_dialog_close(ADW_DIALOG(handle->dialog));
 }

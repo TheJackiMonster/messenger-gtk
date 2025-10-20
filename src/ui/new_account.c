@@ -207,6 +207,8 @@ ui_new_account_dialog_init(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder, "create_button")
   );
 
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->create_button), false);
+
   g_signal_connect(
     handle->create_button,
     "clicked",

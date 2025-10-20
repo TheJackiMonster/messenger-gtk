@@ -27,6 +27,7 @@
 #include <gio/gio.h>
 
 #include "data/camera.h"
+#include "data/delay.h"
 
 #include "../resources/css.h"
 #include "../resources/ui.h"
@@ -34,7 +35,8 @@
 void
 resources_register()
 {
-  g_type_ensure(TYPE_MESSENGER_CAMERA);
+  g_type_ensure(TYPE_MSG_CAMERA);
+  g_type_ensure(TYPE_MSG_DELAY);
 
   g_resources_register(css_get_resource());
   g_resources_register(ui_get_resource());

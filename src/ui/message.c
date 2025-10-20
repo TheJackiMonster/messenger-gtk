@@ -926,10 +926,13 @@ ui_message_delete(UI_MESSAGE_Handle *handle,
     GTK_WIDGET(handle->tag_flow_box)
   );
 
+  GtkWidget *removable;
   while (child)
   {
-    _remove_tag_from_message(handle, app, child);
+    removable = child;
     child = gtk_widget_get_next_sibling(child);
+
+    _remove_tag_from_message(handle, app, removable);
   }
 
   g_object_unref(handle->builder[1]);

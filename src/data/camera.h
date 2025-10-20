@@ -26,12 +26,35 @@
 #define DATA_CAMERA_H_
 
 #include <glib-2.0/glib-object.h>
+#include <glib-2.0/glib.h>
 
-#define TYPE_MESSENGER_CAMERA (messenger_camera_get_type())
-G_DECLARE_FINAL_TYPE(MessengerCamera, messenger_camera, MESSENGER, CAMERA, GObject)
+#define TYPE_MSG_CAMERA (msg_camera_get_type())
 
-MessengerCamera *messenger_camera_new(const char *name, const char *description);
-const char *messenger_camera_get_name(const MessengerCamera *self);
-const char *messenger_camera_get_description(const MessengerCamera *self);
+G_DECLARE_FINAL_TYPE(MsgCamera, msg_camera, MSG, CAMERA, GObject)
+
+/**
+ * Create a new camera object with a given name and description.
+ *
+ * @param name Camera name
+ * @param description Camera description
+ * @return Camera object
+ */
+MsgCamera *msg_camera_new(const gchar *name, const gchar *description);
+
+/**
+ * Return the name of a camera object.
+ *
+ * @param self Camera object
+ * @return Camera name 
+ */
+const gchar *msg_camera_get_name(const MsgCamera *self);
+
+/**
+ * Return the description of a camera object.
+ *
+ * @param self Camera object
+ * @return Camera description 
+ */
+const gchar *msg_camera_get_description(const MsgCamera *self);
 
 #endif /* DATA_CAMERA_H_ */

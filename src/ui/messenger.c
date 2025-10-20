@@ -270,7 +270,10 @@ handle_new_platform_button_click(UNUSED GtkButton* button,
   );
 
   ui_new_platform_dialog_init(app, &(app->ui.new_platform));
-  gtk_window_present(GTK_WINDOW(app->ui.new_platform.dialog));
+  ui_new_platform_dialog_open(
+    &(app->ui.new_platform),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void

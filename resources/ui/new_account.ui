@@ -82,6 +82,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                 <property name="margin-end">64</property>
                 <property name="margin-start">64</property>
                 <property name="margin-top">8</property>
+                <property name="sensitive">False</property>
               </object>
             </child>
           </object>

@@ -75,6 +75,17 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                 </property>
               </object>
             </child>
+            <child>
+              <object class="GtkButton" id="join_button">
+                <property name="css-classes">suggested-action</property>
+                <property name="label">Join</property>
+                <property name="margin-bottom">8</property>
+                <property name="margin-end">64</property>
+                <property name="margin-start">64</property>
+                <property name="margin-top">8</property>
+                <property name="sensitive">False</property>
+              </object>
+            </child>
           </object>
         </child>
       </object>

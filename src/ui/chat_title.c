@@ -167,7 +167,10 @@ handle_chat_selection_tag_button_click(UNUSED GtkButton *button,
     handle
   );
 
-  gtk_window_present(GTK_WINDOW(app->ui.new_tag.dialog));
+  ui_new_tag_dialog_open(
+    &(app->ui.new_tag),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 void
@@ -218,7 +221,12 @@ handle_chat_selection_delete_button_click(UNUSED GtkButton *button,
 
   MESSENGER_Application *app = handle->app;
 
-  GList *selected = gtk_list_box_get_selected_rows(handle->messages_listbox);
+  GList *selected = gtk_list_box_get_selected_rows(
+    handle->messages_listbox
+  );
+
+  if (!selected)
+    return;
 
   if (app->settings.hide_delete_dialog)
   {
@@ -237,7 +245,10 @@ handle_chat_selection_delete_button_click(UNUSED GtkButton *button,
       selected
     );
 
-    gtk_window_present(GTK_WINDOW(app->ui.delete_messages.dialog));
+    ui_delete_messages_dialog_open(
+      &(app->ui.delete_messages),
+      GTK_WINDOW(app->ui.messenger.main_window)
+    );
   }
 }
 

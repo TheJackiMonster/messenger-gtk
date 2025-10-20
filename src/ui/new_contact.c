@@ -84,15 +84,15 @@ handle_camera_dropdown_activate(GtkDropDown *dropdown,
 
   UI_NEW_CONTACT_Handle *handle = (UI_NEW_CONTACT_Handle*) user_data;
   
-  const MessengerCamera *selected = MESSENGER_CAMERA(
+  const MsgCamera *selected = MSG_CAMERA(
     gtk_drop_down_get_selected_item(dropdown)
   );
 
   if (!selected)
     return;
 
-  const char *name = messenger_camera_get_name(selected);
-  
+  const char *name = msg_camera_get_name(selected);
+
   if (!name)
     return;
 
@@ -350,7 +350,7 @@ iterate_cameras(void *cls,
 
   g_list_store_append(
     handle->camera_list_store,
-    messenger_camera_new(name, description)
+    msg_camera_new(name, description)
   );
 
   handle->camera_count++;
@@ -431,7 +431,7 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
   gtk_drop_down_set_expression(
     handle->camera_dropdown,
     gtk_property_expression_new(
-      TYPE_MESSENGER_CAMERA,
+      TYPE_MSG_CAMERA,
       NULL,
       "description"
     )
@@ -474,6 +474,8 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
   handle->accept_button = GTK_BUTTON(
     ui_builder_get_widget(handle->builder, "accept_button")
   );
+
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->accept_button), false);
 
   g_signal_connect(
     handle->accept_button,
