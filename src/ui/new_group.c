@@ -166,7 +166,7 @@ handle_create_button_click(UNUSED GtkButton *button,
 }
 
 static void
-handle_dialog_close(UNUSED GtkWidget *window,
+handle_dialog_close(UNUSED AdwDialog *dialog,
                     gpointer user_data)
 {
   g_assert(user_data);

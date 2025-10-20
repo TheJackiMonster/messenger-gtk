@@ -133,8 +133,10 @@ handle_lobby_button_click(UNUSED GtkButton* button,
   );
 
   ui_new_lobby_dialog_init(app, &(app->ui.new_lobby));
-
-  gtk_window_present(GTK_WINDOW(app->ui.new_lobby.dialog));
+  ui_new_lobby_dialog_open(
+    &(app->ui.new_lobby),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void

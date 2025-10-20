@@ -20,15 +20,16 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
   <!-- interface-authors Tobias Frisch -->
   <requires lib="gtk" version="4.18"/>
   <requires lib="libadwaita" version="1.5"/>
+  <requires lib="gio" version="2.44"/>
   <object class="AdwDialog" id="new_lobby_dialog">
     <property name="child">
       <object class="GtkBox">
         <property name="orientation">vertical</property>
         <child>
           <object class="GtkWindowHandle">
-            <child>
+            <property name="child">
               <object class="AdwHeaderBar"/>
-            </child>
+            </property>
           </object>
         </child>
         <child>
@@ -94,11 +95,20 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                               </object>
                             </child>
                             <child>
-                              <object class="GtkComboBox" id="expiration_combo_box"/>
+                              <object class="GtkDropDown" id="expiration_dropdown">
+                                <property name="model">
+                                  <object class="GListStore" id="expiration_store"/>
+                                </property>
+                              </object>
                             </child>
                             <child>
                               <object class="GtkButton" id="generate_button">
+                                <property name="css-classes">suggested-action</property>
                                 <property name="label">Generate</property>
+                                <property name="margin-bottom">8</property>
+                                <property name="margin-end">32</property>
+                                <property name="margin-start">32</property>
+                                <property name="margin-top">8</property>
                               </object>
                             </child>
                           </object>
@@ -116,7 +126,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                             <property name="margin-start">8</property>
                             <property name="margin-top">8</property>
                             <property name="orientation">vertical</property>
-                            <property name="spacing">8</property>
+                            <property name="spacing">16</property>
                             <property name="valign">center</property>
                             <property name="width-request">250</property>
                             <child>
@@ -138,9 +148,10 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                             </child>
                             <child>
                               <object class="GtkButton" id="copy_button">
-                                <property name="halign">center</property>
+                                <property name="css-classes">suggested-action</property>
                                 <property name="label">Copy ID</property>
-                                <property name="width-request">200</property>
+                                <property name="margin-end">32</property>
+                                <property name="margin-start">32</property>
                               </object>
                             </child>
                           </object>

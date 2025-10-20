@@ -33,7 +33,7 @@
   <ui filename="ui/new_contact.ui" sha256="1c29e14117054d5fcce3bac207dc328871787c8bdbce76641f66d49fe173eb25"/>
   <ui filename="ui/new_group.ui" sha256="e81c5208e6a34e2c181a6cb62148b3129f072ed655c34628ecb9937f006a16d9"/>
   <ui filename="ui/new_platform.ui" sha256="8bb3a4fdd4f7bdc7950b2655e02ec5ce8f09b16d0837c215ffcee2953278b5fc"/>
-  <ui filename="ui/new_lobby.ui" sha256="0cfde5aadb5e654714cb91c7e854e8ec44cc31a40a94769c2a9baa634b6f1b79"/>
+  <ui filename="ui/new_lobby.ui" sha256="bac918fb0ef9bb65a408aa2e525c79193f2a37301707be41a1c52cda6fb45095"/>
   <ui filename="ui/messenger.ui" sha256="bb906acc8af4228e4ec9829f213c9f1b07217437fc77638960b6afa809c49b99"/>
   <ui filename="ui/play_media.ui" sha256="3cfce38bc7153d61cb0e66fcc7d0ef7c8963880b69d3fec70b8b1cc3112dd43c"/>
 </cambalache-project>

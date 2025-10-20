@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2024 GNUnet e.V.
+   Copyright (C) 2022--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,36 +24,20 @@
 
 #include "new_lobby.h"
 
+#include "../data/delay.h"
+
 #include "../application.h"
 #include "../ui.h"
 
 static void
-handle_warning_info_bar_close(GtkInfoBar *info_bar,
-                              UNUSED gpointer user_data)
+handle_warning_button_click(GtkButton *button,
+                            UNUSED gpointer user_data)
 {
-  g_assert(info_bar);
+  g_assert((button) && (user_data));
 
-  gtk_info_bar_set_revealed(info_bar, FALSE);
-}
+  GtkRevealer *revealer = GTK_REVEALER(user_data);
 
-static void
-handle_warning_info_bar_response(GtkInfoBar *info_bar,
-                                 UNUSED int response_id,
-                                 UNUSED gpointer user_data)
-{
-  g_assert(info_bar);
-
-  gtk_info_bar_set_revealed(info_bar, FALSE);
-}
-
-static void
-handle_cancel_button_click(UNUSED GtkButton *button,
-                           gpointer user_data)
-{
-  g_assert(user_data);
-
-  GtkDialog *dialog = GTK_DIALOG(user_data);
-  gtk_window_close(GTK_WINDOW(dialog));
+  gtk_revealer_set_reveal_child(revealer, false);
 }
 
 void
@@ -69,17 +53,19 @@ handle_lobby_opened_and_uri_generated(void *cls,
 
   if (!uri)
   {
-    if (app->ui.new_lobby.preview_stack)
-      gtk_stack_set_visible_child(
-        app->ui.new_lobby.preview_stack,
-        app->ui.new_lobby.fail_box
-      );
+    gtk_stack_set_visible_child_name(
+      app->ui.new_lobby.lobby_stack,
+      "error_page"
+    );
 
     app->ui.new_lobby.qr = NULL;
     return;
   }
 
   gchar *uri_string = GNUNET_CHAT_uri_to_string(uri);
+
+  if (!uri_string)
+    return;
 
   app->ui.new_lobby.qr = QRcode_encodeString(
     uri_string,
@@ -92,21 +78,12 @@ handle_lobby_opened_and_uri_generated(void *cls,
   if (app->ui.new_lobby.id_drawing_area)
     gtk_widget_queue_draw(GTK_WIDGET(app->ui.new_lobby.id_drawing_area));
 
-  if (app->ui.new_lobby.preview_stack)
-    gtk_stack_set_visible_child(
-      app->ui.new_lobby.preview_stack,
-      GTK_WIDGET(app->ui.new_lobby.id_drawing_area)
-    );
+  gtk_stack_set_visible_child_name(app->ui.new_lobby.lobby_stack, "copy_page");
+  gtk_label_set_text(app->ui.new_lobby.id_label, uri_string);
 
-  if (app->ui.new_lobby.id_entry)
-    gtk_editable_set_text(GTK_EDITABLE(app->ui.new_lobby.id_entry), uri_string);
+  const int id_length = strlen(uri_string);
 
   GNUNET_free(uri_string);
-
-  if (!(app->ui.new_lobby.id_entry))
-    return;
-
-  const gint id_length = gtk_entry_get_text_length(app->ui.new_lobby.id_entry);
 
   gtk_widget_set_sensitive(
     GTK_WIDGET(app->ui.new_lobby.copy_button),
@@ -122,26 +99,16 @@ handle_generate_button_click(UNUSED GtkButton *button,
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  GtkTreeModel *model = gtk_combo_box_get_model(
-    app->ui.new_lobby.expiration_combo_box
+  MsgDelay *expiration = gtk_drop_down_get_selected_item(
+    app->ui.new_lobby.expiration_dropdown
   );
 
-  gulong delay = 0;
+  if (!expiration)
+    return;
 
-  GtkTreeIter iter;
-  if (gtk_combo_box_get_active_iter(app->ui.new_lobby.expiration_combo_box, &iter))
-    gtk_tree_model_get(model, &iter, 1, &delay, -1);
+  gulong delay = msg_delay_get_duration(expiration);
 
-  gtk_stack_set_visible_child(
-    app->ui.new_lobby.preview_stack,
-    GTK_WIDGET(app->ui.new_lobby.loading_spinner)
-  );
-
-  gtk_stack_set_visible_child(
-    app->ui.new_lobby.stack,
-    app->ui.new_lobby.copy_box
-  );
-
+  gtk_stack_set_visible_child_name(app->ui.new_lobby.lobby_stack, "loading_page");
   gtk_widget_set_sensitive(GTK_WIDGET(app->ui.new_lobby.copy_button), FALSE);
 
   gtk_widget_set_visible(GTK_WIDGET(app->ui.new_lobby.generate_button), FALSE);
@@ -165,23 +132,20 @@ handle_copy_button_click(UNUSED GtkButton *button,
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  const gint id_length = gtk_entry_get_text_length(app->ui.new_lobby.id_entry);
-  const gchar *id_text = gtk_editable_get_text(
-    GTK_EDITABLE(app->ui.new_lobby.id_entry)
-  );
+  const char *id_text = gtk_label_get_text(app->ui.new_lobby.id_label);
 
   GdkDisplay *display = gdk_display_get_default();
   GdkClipboard *clipboard = gdk_display_get_clipboard(display);
 
-  if ((clipboard) && (id_length > 0))
+  if ((clipboard) && (strlen(id_text) > 0))
     gdk_clipboard_set_text(clipboard, id_text);
 
-  gtk_window_close(GTK_WINDOW(app->ui.new_lobby.dialog));
+  ui_new_lobby_dialog_close(&(app->ui.new_lobby));
 }
 
 static void
-handle_dialog_destroy(UNUSED GtkWidget *window,
-                      gpointer user_data)
+handle_dialog_close(UNUSED AdwDialog *dialog,
+                    gpointer user_data)
 {
   g_assert(user_data);
 
@@ -271,9 +235,13 @@ handle_id_drawing_area_draw(GtkDrawingArea* drawing_area,
     interp_type
   );
 
-  //gtk_render_icon(context, cairo, scaled, dx, dy);
+  GdkTexture *texture = gdk_texture_new_for_pixbuf(scaled);
+
+  gtk_render_icon(context, cairo, texture, dx, dy);
 
   cairo_fill(cairo);
+
+  g_object_unref(texture);
 
   g_object_unref(scaled);
   g_object_unref(image);
@@ -291,60 +259,58 @@ ui_new_lobby_dialog_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/new_lobby.ui")
   );
 
-  handle->dialog = GTK_DIALOG(
+  handle->dialog = ADW_DIALOG(
     ui_builder_get_widget(handle->builder, "new_lobby_dialog")
   );
 
-  gtk_window_set_transient_for(
-    GTK_WINDOW(handle->dialog),
-    GTK_WINDOW(app->ui.messenger.main_window)
+  handle->warning_revealer = GTK_REVEALER(
+    ui_builder_get_widget(handle->builder, "warning_revealer")
   );
 
-  handle->warning_info_bar = GTK_INFO_BAR(
-    ui_builder_get_widget(handle->builder, "warning_info_bar")
-  );
-
-  g_signal_connect(
-    handle->warning_info_bar,
-    "close",
-    G_CALLBACK(handle_warning_info_bar_close),
-    NULL
+  handle->warning_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "warning_button")
   );
 
   g_signal_connect(
-    handle->warning_info_bar,
-    "response",
-    G_CALLBACK(handle_warning_info_bar_response),
-    NULL
+    handle->warning_button,
+    "clicked",
+    G_CALLBACK(handle_warning_button_click),
+    handle->warning_revealer
   );
 
-  handle->stack = GTK_STACK(
+  handle->lobby_stack = GTK_STACK(
     ui_builder_get_widget(handle->builder, "new_lobby_stack")
   );
 
-  handle->generate_box = GTK_WIDGET(
-    ui_builder_get_widget(handle->builder, "generate_box")
+  handle->expiration_dropdown = GTK_DROP_DOWN(
+    ui_builder_get_widget(handle->builder, "expiration_dropdown")
   );
 
-  handle->copy_box = GTK_WIDGET(
-    ui_builder_get_widget(handle->builder, "copy_box")
+  gtk_drop_down_set_expression(
+    handle->expiration_dropdown,
+    gtk_property_expression_new(
+      TYPE_MSG_DELAY,
+      NULL,
+      "name"
+    )
   );
 
-  handle->expiration_combo_box = GTK_COMBO_BOX(
-    ui_builder_get_widget(handle->builder, "expiration_combo_box")
+  handle->expiration_store = G_LIST_STORE(
+    ui_builder_get_object(handle->builder, "expiration_store")
   );
 
-  handle->preview_stack = GTK_STACK(
-    ui_builder_get_widget(handle->builder, "preview_stack")
-  );
+  {
+    g_list_store_append(handle->expiration_store, msg_delay_new(_("Off"), 0));
+    g_list_store_append(handle->expiration_store, msg_delay_new(_("4 weeks"), 28*24*60*60));
+    g_list_store_append(handle->expiration_store, msg_delay_new(_("1 week"), 7*24*60*60));
+    g_list_store_append(handle->expiration_store, msg_delay_new(_("1 day"), 24*60*60));
+    g_list_store_append(handle->expiration_store, msg_delay_new(_("8 hours"), 8*60*60));
+    g_list_store_append(handle->expiration_store, msg_delay_new(_("1 hour"), 60*60));
+    g_list_store_append(handle->expiration_store, msg_delay_new(_("5 minutes"), 5*60));
+    g_list_store_append(handle->expiration_store, msg_delay_new(_("30 seconds"), 30));
+  }
 
-  handle->fail_box = GTK_WIDGET(
-    ui_builder_get_widget(handle->builder, "fail_box")
-  );
-
-  handle->loading_spinner = GTK_SPINNER(
-    ui_builder_get_widget(handle->builder, "loading_spinner")
-  );
+  gtk_drop_down_set_selected(handle->expiration_dropdown, 0);
 
   handle->id_drawing_area = GTK_DRAWING_AREA(
     ui_builder_get_widget(handle->builder, "id_drawing_area")
@@ -357,19 +323,8 @@ ui_new_lobby_dialog_init(MESSENGER_Application *app,
     NULL
   );
 
-  handle->id_entry = GTK_ENTRY(
-    ui_builder_get_widget(handle->builder, "id_entry")
-  );
-
-  handle->cancel_button = GTK_BUTTON(
-    ui_builder_get_widget(handle->builder, "cancel_button")
-  );
-
-  g_signal_connect(
-    handle->cancel_button,
-    "clicked",
-    G_CALLBACK(handle_cancel_button_click),
-    handle->dialog
+  handle->id_label = GTK_LABEL(
+    ui_builder_get_widget(handle->builder, "id_label")
   );
 
   handle->generate_button = GTK_BUTTON(
@@ -396,8 +351,8 @@ ui_new_lobby_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->dialog,
-    "destroy",
-    G_CALLBACK(handle_dialog_destroy),
+    "closed",
+    G_CALLBACK(handle_dialog_close),
     handle
   );
 }
@@ -407,15 +362,30 @@ ui_new_lobby_dialog_cleanup(UI_NEW_LOBBY_Handle *handle)
 {
   g_assert(handle);
 
-  g_signal_handler_disconnect(
-    handle->id_drawing_area,
-    handle->id_draw_signal
-  );
-
   g_object_unref(handle->builder);
 
   if (handle->qr)
     QRcode_free(handle->qr);
 
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_new_lobby_dialog_open(UI_NEW_LOBBY_Handle *handle,
+                         GtkWindow *parent)
+{
+  g_assert(handle);
+
+  adw_dialog_present(
+    handle->dialog,
+    GTK_WIDGET(parent)
+  );
+}
+
+void
+ui_new_lobby_dialog_close(UI_NEW_LOBBY_Handle *handle)
+{
+  g_assert(handle);
+
+  adw_dialog_close(handle->dialog);
 }
