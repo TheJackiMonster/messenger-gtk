@@ -254,7 +254,10 @@ handle_new_group_button_click(UNUSED GtkButton* button,
   );
 
   ui_new_group_dialog_init(app, &(app->ui.new_group));
-  gtk_window_present(GTK_WINDOW(app->ui.new_group.dialog));
+  ui_new_group_dialog_open(
+    &(app->ui.new_group),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void

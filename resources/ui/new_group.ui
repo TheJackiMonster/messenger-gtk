@@ -27,13 +27,20 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
         <property name="spacing">4</property>
         <child>
           <object class="GtkWindowHandle">
-            <child>
-              <object class="AdwHeaderBar"/>
-            </child>
+            <property name="child">
+              <object class="AdwHeaderBar">
+                <child>
+                  <object class="GtkButton" id="back_button">
+                    <property name="icon-name">go-previous-symbolic</property>
+                    <property name="visible">False</property>
+                  </object>
+                </child>
+              </object>
+            </property>
           </object>
         </child>
         <child>
-          <object class="GtkStack">
+          <object class="GtkStack" id="group_stack">
             <child>
               <object class="GtkStackPage">
                 <property name="child">
@@ -77,11 +84,18 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                             </child>
                           </object>
                         </property>
+                        <property name="sensitive">False</property>
                       </object>
                     </child>
                     <child>
-                      <object class="GtkButton">
+                      <object class="GtkButton" id="select_contacts_button">
+                        <property name="css-classes">suggested-action</property>
+                        <property name="halign">center</property>
                         <property name="label">Select contacts</property>
+                        <property name="margin-bottom">8</property>
+                        <property name="margin-top">8</property>
+                        <property name="sensitive">False</property>
+                        <property name="width-request">200</property>
                       </object>
                     </child>
                   </object>
@@ -117,13 +131,15 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                       </object>
                     </child>
                     <child>
-                      <object class="GtkButton" id="confirm_button">
+                      <object class="GtkButton" id="create_button">
+                        <property name="css-classes">suggested-action</property>
                         <property name="halign">center</property>
-                        <property name="label">Confirm</property>
+                        <property name="label">Create group</property>
                         <property name="margin-bottom">8</property>
                         <property name="margin-end">8</property>
                         <property name="margin-start">8</property>
                         <property name="margin-top">8</property>
+                        <property name="sensitive">False</property>
                         <property name="width-request">200</property>
                       </object>
                     </child>

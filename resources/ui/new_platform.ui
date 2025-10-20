@@ -27,9 +27,9 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
         <property name="spacing">4</property>
         <child>
           <object class="GtkWindowHandle">
-            <child>
+            <property name="child">
               <object class="AdwHeaderBar"/>
-            </child>
+            </property>
           </object>
         </child>
         <child>
