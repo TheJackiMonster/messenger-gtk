@@ -65,7 +65,7 @@ status</property>
             <property name="title">Chat</property>
           </object>
         </property>
-        <property name="max-sidebar-width">360.0</property>
+        <property name="max-sidebar-width">365.0</property>
         <property name="min-sidebar-width">300.0</property>
         <property name="sidebar">
           <object class="AdwNavigationPage">
@@ -91,7 +91,6 @@ status</property>
                                 </attributes>
                               </object>
                             </property>
-                            <property name="name">title_page</property>
                           </object>
                         </child>
                         <child>
@@ -525,5 +524,12 @@ status</property>
     </property>
     <property name="startup-id">org.gnunet.Messenger</property>
     <property name="title">GNUnet Messenger</property>
+    <child>
+      <object class="AdwBreakpoint">
+        <!-- Custom object fragments -->
+        <condition>max-width: 650px</condition>
+        <setter object="split_view" property="collapsed">True</setter>
+      </object>
+    </child>
   </object>
 </interface>

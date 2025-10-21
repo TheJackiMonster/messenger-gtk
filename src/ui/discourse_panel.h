@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -35,15 +35,14 @@ typedef struct UI_DISCOURSE_PANEL_Handle
 
   GtkBuilder *builder;
 
-  GtkWidget *panel_box;
+  GtkBox *panel_box;
 
   GtkStack *panel_stack;
-  GtkWidget *avatar_box;
 
   AdwAvatar *panel_avatar;
   GtkLabel *panel_label;
 
-  GtkWidget *video_box;
+  GtkPicture *video_picture;
 } UI_DISCOURSE_PANEL_Handle;
 
 /**

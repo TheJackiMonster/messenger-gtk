@@ -132,7 +132,11 @@ handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
       text_view
     );
 
-    gtk_window_present(GTK_WINDOW(app->ui.invite_contact.dialog));
+    ui_invite_contact_dialog_open(
+      &(app->ui.invite_contact),
+      GTK_WINDOW(app->ui.messenger.main_window)
+    );
+
     return;
   }
 
@@ -1737,7 +1741,22 @@ _chat_update_contacts(UI_CHAT_Handle *handle,
 {
   g_assert((handle) && (app));
 
-  gtk_list_box_remove_all(handle->chat_contacts_listbox);
+  GtkWidget *widget = gtk_widget_get_first_child(
+    GTK_WIDGET(handle->chat_contacts_listbox)
+  );
+
+  while (widget)
+  {
+    GtkListBoxRow *row = GTK_LIST_BOX_ROW(widget);
+
+    widget = gtk_widget_get_next_sibling(widget);
+
+    if (gtk_list_box_row_get_selectable(row))
+      gtk_list_box_remove(
+        handle->chat_contacts_listbox,
+        GTK_WIDGET(row)
+      );
+  }
 
   if (group)
   {

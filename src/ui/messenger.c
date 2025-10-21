@@ -448,7 +448,11 @@ handle_search_button_click(UNUSED GtkButton *button,
 
   if (0 == g_strcmp0(stack_page, "search_page"))
   {
-    gtk_stack_set_visible_child_name(handle->chats_title_stack, "title_page");
+    GtkWidget *default_page = gtk_widget_get_first_child(
+      GTK_WIDGET(handle->chats_title_stack)
+    );
+
+    gtk_stack_set_visible_child(handle->chats_title_stack, default_page);
     gtk_editable_set_text(GTK_EDITABLE(handle->chats_search_entry), "");
   }
   else

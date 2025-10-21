@@ -292,6 +292,14 @@ ui_chat_title_new(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder, "back_button")
   );
 
+  g_object_bind_property(
+    messenger->split_view,
+    "collapsed",
+    handle->back_button,
+    "visible",
+    G_BINDING_SYNC_CREATE
+  );
+
   g_signal_connect(
     handle->back_button,
     "clicked",

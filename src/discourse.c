@@ -150,7 +150,7 @@ _setup_video_gst_pipelines_of_subscription(MESSENGER_DiscourseSubscriptionInfo *
 
   info->video_stream_pipeline = gst_parse_launch(
     "appsrc name=source ! rtpjitterbuffer ! rtph264depay ! avdec_h264 ! videoconvert ! "
-    "gtksink name=sink sync=false",
+    "gtk4paintablesink name=sink sync=false",
     NULL
   );
 
@@ -519,63 +519,33 @@ _discourse_video_heartbeat(gpointer user_data)
 
 static gboolean
 discourse_subscription_link_widget(MESSENGER_DiscourseSubscriptionInfo *info,
-                                   GtkBox *box)
+                                   GtkPicture *picture)
 {
   g_assert(info);
 
-  GtkWidget *widget;
+  printf("subscription_link_widget\n");
+
+  GdkPaintable *paintable;
+
   if (info->video_stream_sink)
-    g_object_get(info->video_stream_sink, "widget", &widget, NULL);
+    g_object_get(info->video_stream_sink, "paintable", &paintable, NULL);
   else
-    widget = NULL;
+    paintable = NULL;
 
-  if (!widget)
-    return FALSE;
+  if (paintable == gtk_picture_get_paintable(picture))
+    return paintable? TRUE : FALSE;
 
-  GtkWidget *parent = gtk_widget_get_parent(widget);
-  if (parent)
-  {
-    GtkBox *current = GTK_BOX(parent);
-
-    if (current == box)
-    {
-      g_object_unref(widget);
-      return TRUE;
-    }
-
+  if (!picture)
     gst_element_set_state(info->video_stream_pipeline, GST_STATE_NULL);
-
-    gtk_widget_set_visible(widget, false);
-    gtk_widget_unrealize(widget);
-
-    gtk_box_remove(
-      current,
-      widget
-    );
-  }
-
-  if (box)
+  else
   {
-    gtk_box_append(
-      GTK_BOX(box),
-      widget
-    );
-
-    gtk_widget_set_hexpand(widget, TRUE);
-    gtk_widget_set_vexpand(widget, TRUE);
+    gtk_picture_set_paintable(picture, paintable);
+    
+    if (paintable)
+      gst_element_set_state(info->video_stream_pipeline, GST_STATE_PLAYING);
   }
 
-  g_object_unref(widget);
-  
-  if (box)
-  {
-    gtk_widget_realize(widget);
-    gtk_widget_set_visible(GTK_WIDGET(box), true);
-
-    gst_element_set_state(info->video_stream_pipeline, GST_STATE_PLAYING);
-  }
-
-  return TRUE;
+  return paintable? TRUE : FALSE;
 }
 
 static void
@@ -1095,9 +1065,11 @@ discourse_set_target(struct GNUNET_CHAT_Discourse *discourse,
 gboolean
 discourse_link_widget(const struct GNUNET_CHAT_Discourse *discourse,
                       const struct GNUNET_CHAT_Contact *contact,
-                      GtkBox *box)
+                      GtkPicture *picture)
 {
   MESSENGER_DiscourseInfo* info = GNUNET_CHAT_discourse_get_user_pointer(discourse);
+
+  printf("link_widget\n");
 
   if (!info)
     return FALSE;
@@ -1119,7 +1091,7 @@ discourse_link_widget(const struct GNUNET_CHAT_Discourse *discourse,
 
   gboolean linked = FALSE;
   if (sub_info)
-    linked = discourse_subscription_link_widget(sub_info, box);
+    linked = discourse_subscription_link_widget(sub_info, picture);
 
   pthread_mutex_unlock(&(info->mutex));
   return linked;

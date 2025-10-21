@@ -48,6 +48,7 @@
 }
 
 .chat-entry {
+	margin-right: 8px;
 	padding: 4px;
 }
 
@@ -82,6 +83,10 @@
 .warning-box {
 	background-color: mix(@theme_bg_color, @warning_bg_color, 0.2);
 	color: mix(@theme_fg_color, @warning_fg_color, 0.2);
+}
+
+.message-row-box {
+	margin-right: 16px;
 }
 
 .message-avatar {

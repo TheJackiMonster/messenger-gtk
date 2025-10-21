@@ -204,10 +204,14 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                     <property name="ellipsize">end</property>
                     <property name="hexpand">True</property>
                     <property name="xalign">0.0</property>
+                    <attributes>
+                      <attribute name="weight" value="bold"/>
+                    </attributes>
                   </object>
                 </child>
                 <child>
                   <object class="GtkButton" id="hide_chat_details_button">
+                    <property name="has-frame">False</property>
                     <property name="icon-name">window-close-symbolic</property>
                   </object>
                 </child>
@@ -404,12 +408,16 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                               <object class="GtkLabel">
                                 <property name="hexpand">True</property>
                                 <property name="label">Notifications</property>
-                                <property name="xalign">0.1</property>
+                                <property name="margin-end">4</property>
+                                <property name="margin-start">4</property>
+                                <property name="xalign">0.0</property>
                               </object>
                             </child>
                             <child>
                               <object class="GtkSwitch" id="chat_notifications_switch">
                                 <property name="halign">end</property>
+                                <property name="margin-end">8</property>
+                                <property name="margin-start">8</property>
                               </object>
                             </child>
                           </object>
@@ -430,25 +438,30 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                               <object class="GtkListBox" id="chat_contacts_listbox">
                                 <property name="selection-mode">none</property>
                                 <child>
-                                  <object class="GtkBox">
-                                    <property name="css-classes">profile-entry
+                                  <object class="GtkListBoxRow">
+                                    <property name="child">
+                                      <object class="GtkBox">
+                                        <property name="css-classes">profile-entry
 </property>
-                                    <property name="spacing">8</property>
-                                    <child>
-                                      <object class="GtkImage">
-                                        <property name="icon-name">list-add-symbolic</property>
-                                        <property name="icon-size">large</property>
-                                        <property name="pixel-size">28</property>
+                                        <property name="spacing">8</property>
+                                        <child>
+                                          <object class="GtkImage">
+                                            <property name="icon-name">list-add-symbolic</property>
+                                            <property name="icon-size">large</property>
+                                            <property name="pixel-size">36</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkLabel">
+                                            <property name="ellipsize">end</property>
+                                            <property name="hexpand">True</property>
+                                            <property name="label">Invite Contact</property>
+                                            <property name="xalign">0.0</property>
+                                          </object>
+                                        </child>
                                       </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkLabel">
-                                        <property name="ellipsize">end</property>
-                                        <property name="hexpand">True</property>
-                                        <property name="label">Invite Contact</property>
-                                        <property name="xalign">0.0</property>
-                                      </object>
-                                    </child>
+                                    </property>
+                                    <property name="selectable">False</property>
                                   </object>
                                 </child>
                               </object>

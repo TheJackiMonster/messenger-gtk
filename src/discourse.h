@@ -206,20 +206,18 @@ discourse_set_target(struct GNUNET_CHAT_Discourse *discourse,
                      const char *name);
 
 /**
- * Links/Unlinks a widget from the video pipeline of a discourse
- * for a given chat contact to a selected box as
- * child.
+ * Links/Unlinks the video pipeline of a discourse
+ * for a given chat contact to a selected picture.
  *
  * @param discourse Chat discourse
  * @param contact Chat contact
- * @param box Box
- * @param linked Linking flag
+ * @param picture Picture
  * @return #TRUE if successful, #FALSE otherwise
  */
 gboolean
 discourse_link_widget(const struct GNUNET_CHAT_Discourse *discourse,
                       const struct GNUNET_CHAT_Contact *contact,
-                      GtkBox *box);
+                      GtkPicture *picture);
 
 /**
  * Returns whether the data stream of a selected chat contact in 

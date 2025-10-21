@@ -120,7 +120,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                             <child>
                               <object class="GtkStackPage">
                                 <property name="child">
-                                  <object class="GtkImage">
+                                  <object class="GtkImage" id="microphone_on_icon">
                                     <property name="icon-name">microphone-sensitivity-high-symbolic</property>
                                   </object>
                                 </property>
@@ -130,7 +130,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                             <child>
                               <object class="GtkStackPage">
                                 <property name="child">
-                                  <object class="GtkImage">
+                                  <object class="GtkImage" id="microphone_off_icon">
                                     <property name="icon-name">microphone-sensitivity-muted-symbolic</property>
                                   </object>
                                 </property>
@@ -155,14 +155,14 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                       </object>
                     </child>
                     <child>
-                      <object class="GtkVolumeButton"/>
+                      <object class="GtkVolumeButton" id="speakers_button"/>
                     </child>
                     <child>
                       <object class="GtkStack" id="call_stack">
                         <child>
                           <object class="GtkStackPage">
                             <property name="child">
-                              <object class="GtkButton">
+                              <object class="GtkButton" id="call_start_button">
                                 <property name="has-frame">False</property>
                                 <property name="icon-name">call-start-symbolic</property>
                               </object>
@@ -173,7 +173,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                         <child>
                           <object class="GtkStackPage">
                             <property name="child">
-                              <object class="GtkButton">
+                              <object class="GtkButton" id="call_stop_button">
                                 <property name="has-frame">False</property>
                                 <property name="icon-name">call-stop-symbolic</property>
                               </object>

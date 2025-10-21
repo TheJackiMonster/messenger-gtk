@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -49,26 +49,18 @@ typedef struct UI_DISCOURSE_Handle
   GtkBuilder *builder;
   AdwWindow *window;
 
-  AdwHeaderBar *title_bar;
   GtkButton *back_button;
   GtkButton *details_button;
 
   AdwOverlaySplitView *details_overlay;
 
   GtkStack *discourse_stack;
-  GtkWidget *offline_page;
-  GtkWidget *members_page;
-
   GtkFlowBox *members_flowbox;
 
   GtkButton *microphone_button;
   GtkButton *camera_button;
   GtkButton *screen_button;
   GtkVolumeButton *speakers_button;
-
-  GtkStack *microphone_stack;
-  GtkWidget *microphone_on_icon;
-  GtkWidget *microphone_off_icon;
 
   GtkStack *call_stack;
   GtkWidget *call_start_button;

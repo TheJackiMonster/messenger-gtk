@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -85,10 +85,12 @@ _update_microphone_icon(UI_DISCOURSE_Handle *handle)
 {
   g_assert(handle);
 
-  if (handle->muted)
-    gtk_stack_set_visible_child(handle->microphone_stack, handle->microphone_off_icon);
-  else
-    gtk_stack_set_visible_child(handle->microphone_stack, handle->microphone_on_icon);
+  gtk_button_set_icon_name(
+    handle->microphone_button,
+    handle->muted? 
+      "microphone-sensitivity-muted-symbolic" :
+      "microphone-sensitivity-high-symbolic"
+  );
 }
 
 static void
@@ -379,10 +381,6 @@ ui_discourse_window_init(MESSENGER_Application *app,
     handle->parent
   );
 
-  handle->title_bar = ADW_HEADER_BAR(
-    ui_builder_get_widget(handle->builder, "title_bar")
-  );
-
   handle->back_button = GTK_BUTTON(
     ui_builder_get_widget(handle->builder, "back_button")
   );
@@ -418,14 +416,6 @@ ui_discourse_window_init(MESSENGER_Application *app,
 
   handle->discourse_stack = GTK_STACK(
     ui_builder_get_widget(handle->builder, "discourse_stack")
-  );
-
-  handle->offline_page = GTK_WIDGET(
-    ui_builder_get_widget(handle->builder, "offline_page")
-  );
-
-  handle->members_page = GTK_WIDGET(
-    ui_builder_get_widget(handle->builder, "members_page")
   );
 
   handle->members_flowbox = GTK_FLOW_BOX(
@@ -474,18 +464,6 @@ ui_discourse_window_init(MESSENGER_Application *app,
     "value-changed",
     G_CALLBACK(handle_speakers_button_value_changed),
     handle
-  );
-
-  handle->microphone_stack = GTK_STACK(
-    ui_builder_get_widget(handle->builder, "microphone_stack")
-  );
-
-  handle->microphone_on_icon = GTK_WIDGET(
-    ui_builder_get_widget(handle->builder, "microphone_on_icon")
-  );
-
-  handle->microphone_off_icon = GTK_WIDGET(
-    ui_builder_get_widget(handle->builder, "microphone_off_icon")
   );
 
   handle->call_stack = GTK_STACK(
@@ -602,19 +580,27 @@ iterate_ui_discourse_update_discourse_members(void *cls,
   UI_DISCOURSE_PANEL_Handle* panel = ui_discourse_panel_new(closure->app);
   ui_discourse_panel_set_contact(panel, contact);
 
-  GtkWidget *parent = gtk_widget_get_parent(panel->panel_box);
-  if (parent)
-    gtk_flow_box_child_set_child(GTK_FLOW_BOX_CHILD(parent), NULL);
-
-  gtk_flow_box_append(flowbox, panel->panel_box);
-
-  GtkFlowBoxChild *child = GTK_FLOW_BOX_CHILD(
-    gtk_widget_get_parent(panel->panel_box)
+  GtkFlowBoxChild *flow_box_child = GTK_FLOW_BOX_CHILD(
+    gtk_widget_get_parent(GTK_WIDGET(panel->panel_box))
   );
 
-  g_object_set_qdata(G_OBJECT(child), closure->app->quarks.data, contact);
+  if (flow_box_child)
+    gtk_flow_box_child_set_child(flow_box_child, NULL);
+
+  gtk_flow_box_append(flowbox, GTK_WIDGET(panel->panel_box));
+
+  flow_box_child = GTK_FLOW_BOX_CHILD(
+    gtk_widget_get_parent(GTK_WIDGET(panel->panel_box))
+  );
+
+  g_object_set_qdata(
+    G_OBJECT(flow_box_child),
+    closure->app->quarks.data,
+    contact
+  );
+
   g_object_set_qdata_full(
-    G_OBJECT(child),
+    G_OBJECT(flow_box_child),
     closure->app->quarks.ui,
     panel,
     (GDestroyNotify) ui_discourse_panel_delete
@@ -656,6 +642,7 @@ iterate_ui_discourse_update_discourse_video(void *cls,
     (struct IterateDiscourseVideoClosure*) cls
   );
 
+  int c = 0;
   GtkWidget *child = closure->first_child;
   while (child)
   {
@@ -666,23 +653,28 @@ iterate_ui_discourse_update_discourse_video(void *cls,
       )
     );
 
+    printf("panel: %d\n", ++c);
+
     if (contact != panel->contact)
       goto skip_child;
 
-    GtkBox *parent = NULL;
+    GtkPicture *picture = NULL;
     if (closure->handle->context)
-      parent = GTK_BOX(panel->video_box);
+      picture = panel->video_picture;
 
     const gboolean linked = discourse_link_widget(
       discourse,
       contact,
-      parent
+      picture
     );
 
-    if ((linked) && (discourse_is_active(discourse, contact)))
-      gtk_stack_set_visible_child(panel->panel_stack, panel->video_box);
-    else
-      gtk_stack_set_visible_child(panel->panel_stack, panel->avatar_box);
+    printf("handle: %d %s\n", c, linked? "Y" : "N");
+
+    gtk_stack_set_visible_child_name(
+      panel->panel_stack,
+      (linked) && (discourse_is_active(discourse, contact))?
+      "video_page" : "avatar_page"
+    );
 
   skip_child:
     child = gtk_widget_get_next_sibling(child);
@@ -716,13 +708,13 @@ _discourse_update_members(UI_DISCOURSE_Handle *handle)
     list
   );
 
+  gtk_stack_set_visible_child_name(
+    handle->discourse_stack,
+    list? "members_page" : "offline_page"
+  );
+
   if (list)
-  {
-    gtk_stack_set_visible_child(handle->discourse_stack, handle->members_page);
     g_list_free(list);
-  }
-  else
-    gtk_stack_set_visible_child(handle->discourse_stack, handle->offline_page);
 
   if (!(handle->context))
     return;

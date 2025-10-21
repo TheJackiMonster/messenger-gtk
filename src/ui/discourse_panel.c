@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -40,16 +40,12 @@ ui_discourse_panel_new(MESSENGER_Application *app)
     application_get_resource_path(app, "ui/discourse_panel.ui")
   );
 
-  handle->panel_box = GTK_WIDGET(
+  handle->panel_box = GTK_BOX(
     ui_builder_get_widget(handle->builder, "panel_box")
   );
 
   handle->panel_stack = GTK_STACK(
     ui_builder_get_widget(handle->builder, "panel_stack")
-  );
-
-  handle->avatar_box = GTK_WIDGET(
-    ui_builder_get_widget(handle->builder, "avatar_box")
   );
 
   handle->panel_avatar = ADW_AVATAR(
@@ -60,8 +56,8 @@ ui_discourse_panel_new(MESSENGER_Application *app)
     ui_builder_get_widget(handle->builder, "panel_label")
   );
 
-  handle->video_box = GTK_WIDGET(
-    ui_builder_get_widget(handle->builder, "video_box")
+  handle->video_picture = GTK_PICTURE(
+    ui_builder_get_widget(handle->builder, "video_picture")
   );
 
   return handle;
