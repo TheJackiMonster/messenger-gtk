@@ -82,7 +82,7 @@ close_dialog:
 }
 
 static void
-handle_window_close(GtkWidget *window,
+handle_window_close(GtkWindow *window,
                     gpointer user_data)
 {
   g_assert(user_data);
@@ -90,7 +90,7 @@ handle_window_close(GtkWidget *window,
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
   ui_accounts_dialog_cleanup(&(app->ui.accounts), app);
-  gtk_widget_set_visible(GTK_WIDGET(window), FALSE);
+  gtk_window_destroy(window);
 
   if ((app->ui.accounts.show_queued) ||
       (MESSENGER_STATE_MAIN_WINDOW == app->ui.state))

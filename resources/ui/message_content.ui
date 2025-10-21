@@ -118,6 +118,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                             <property name="width-request">200</property>
                             <child>
                               <object class="GtkLabel" id="media_label">
+                                <property name="ellipsize">end</property>
                                 <property name="xalign">0.0</property>
                                 <property name="yalign">1.0</property>
                               </object>
