@@ -42,38 +42,6 @@
 #include "../file.h"
 #include "../ui.h"
 
-static void
-handle_chat_details_folded(GObject* object,
-                           GParamSpec* pspec,
-                           gpointer user_data)
-{
-  g_assert((object) && (pspec) && (user_data));
-
-  AdwOverlaySplitView* overlay = ADW_OVERLAY_SPLIT_VIEW(object);
-  UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
-
-  const gboolean revealed = adw_overlay_split_view_get_show_sidebar(overlay);
-
-  if (handle->title)
-  {
-    gtk_widget_set_sensitive(
-      GTK_WIDGET(handle->title->back_button),
-      !revealed
-    );
-
-    gtk_widget_set_sensitive(
-      GTK_WIDGET(handle->title->chat_search_button),
-      !revealed
-    );
-  }
-
-  GValue value = G_VALUE_INIT;
-  g_value_init(&value, G_TYPE_BOOLEAN);
-  g_value_set_boolean(&value, !revealed);
-
-  g_value_unset(&value);
-}
-
 static gboolean
 _chat_details_overlay_reveal_switch(gpointer user_data)
 {
@@ -1302,13 +1270,6 @@ ui_chat_new(MESSENGER_Application *app,
 
   handle->chat_details_overlay = ADW_OVERLAY_SPLIT_VIEW(
     ui_builder_get_widget(handle->builder, "chat_details_overlay")
-  );
-
-  g_signal_connect(
-    handle->chat_details_overlay,
-    "notify::reveal-flap",
-    G_CALLBACK(handle_chat_details_folded),
-    handle
   );
 
   handle->chat_search_bar = GTK_SEARCH_BAR(

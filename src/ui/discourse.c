@@ -63,24 +63,6 @@ handle_details_button_click(UNUSED GtkButton *button,
 }
 
 static void
-handle_details_folded(GObject* object,
-                      GParamSpec* pspec,
-                      gpointer user_data)
-{
-  g_assert((object) && (pspec) && (user_data));
-
-  AdwOverlaySplitView* split_view = ADW_OVERLAY_SPLIT_VIEW(object);
-  UI_DISCOURSE_Handle *handle = (UI_DISCOURSE_Handle*) user_data;
-
-  const gboolean revealed = adw_overlay_split_view_get_show_sidebar(split_view);
-
-  gtk_widget_set_sensitive(
-    GTK_WIDGET(handle->back_button),
-    !revealed
-  );
-}
-
-static void
 _update_microphone_icon(UI_DISCOURSE_Handle *handle)
 {
   g_assert(handle);
@@ -405,13 +387,6 @@ ui_discourse_window_init(MESSENGER_Application *app,
     "clicked",
     G_CALLBACK(handle_details_button_click),
     handle->details_overlay
-  );
-
-  g_signal_connect(
-    handle->details_overlay,
-    "notify::reveal-flap",
-    G_CALLBACK(handle_details_folded),
-    handle
   );
 
   handle->discourse_stack = GTK_STACK(

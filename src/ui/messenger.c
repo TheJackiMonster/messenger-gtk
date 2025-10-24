@@ -43,34 +43,6 @@
 #include "../ui.h"
 
 static void
-handle_user_details_folded(GObject* object,
-                           GParamSpec* pspec,
-                           gpointer user_data)
-{
-  g_assert((object) && (pspec) && (user_data));
-
-  AdwOverlaySplitView* overlay = ADW_OVERLAY_SPLIT_VIEW(object);
-  UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) user_data;
-
-  const gboolean revealed = adw_overlay_split_view_get_show_sidebar(overlay);
-
-  gtk_widget_set_sensitive(
-    GTK_WIDGET(handle->chats_search_entry),
-    !revealed
-  );
-
-  gtk_widget_set_sensitive(
-    GTK_WIDGET(handle->chats_search_button),
-    !revealed
-  );
-
-  GValue value = G_VALUE_INIT;
-  g_value_init(&value, G_TYPE_BOOLEAN);
-  g_value_set_boolean(&value, !revealed);
-  g_value_unset(&value);
-}
-
-static void
 handle_profile_button_click(UNUSED GtkButton* button,
                             gpointer user_data)
 {

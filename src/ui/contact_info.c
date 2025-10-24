@@ -669,7 +669,6 @@ handle_attribute_entry_changed(GtkEditable *editable,
 {
   g_assert((editable) && (user_data));
 
-  GtkEntry *entry = GTK_ENTRY(editable);
   GtkWidget *target = GTK_WIDGET(user_data);
 
   const gchar *text = gtk_editable_get_text(editable);
@@ -822,12 +821,11 @@ handle_tag_entry_activate(UNUSED GtkEntry *entry,
 static void
 setup_name_column_view(UNUSED GtkSignalListItemFactory *factory,
                        GObject *object,
-                       gpointer user_data)
+                       UNUSED gpointer user_data)
 {
-  g_assert((object) && (user_data));
+  g_assert(object);
 
   GtkListItem *item = GTK_LIST_ITEM(object);
-  UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
 
   GtkWidget *label = gtk_label_new(NULL);
   gtk_list_item_set_child(item, label);
@@ -836,12 +834,11 @@ setup_name_column_view(UNUSED GtkSignalListItemFactory *factory,
 static void
 bind_name_column_view(UNUSED GtkSignalListItemFactory *factory,
                       GtkListItem *item,
-                      gpointer user_data)
+                      UNUSED gpointer user_data)
 {
-  g_assert((item) && (user_data));
+  g_assert(item);
 
   GtkLabel *label = GTK_LABEL(gtk_list_item_get_child(item));
-  UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
 
   MsgAttribute *attribute = MSG_ATTRIBUTE(gtk_list_item_get_item(item));
 
@@ -901,12 +898,11 @@ handle_value_column_entry_activate(GtkEntry *entry,
 static void
 setup_value_column_view(UNUSED GtkSignalListItemFactory *factory,
                         GObject *object,
-                        gpointer user_data)
+                        UNUSED gpointer user_data)
 {
-  g_assert((object) && (user_data));
+  g_assert(object);
 
   GtkListItem *item = GTK_LIST_ITEM(object);
-  UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
 
   GtkEntryBuffer *buffer = gtk_entry_buffer_new(NULL, -1);
   GtkWidget *entry = gtk_entry_new_with_buffer(buffer);
@@ -995,12 +991,11 @@ handle_shared_column_switch_state_set(GtkSwitch *switch_widget,
 static void
 setup_shared_column_view(UNUSED GtkSignalListItemFactory *factory,
                          GObject *object,
-                         gpointer user_data)
+                         UNUSED gpointer user_data)
 {
-  g_assert((object) && (user_data));
+  g_assert(object);
 
   GtkListItem *item = GTK_LIST_ITEM(object);
-  UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
 
   GtkWidget *switch_widget = gtk_switch_new();
   gtk_list_item_set_child(item, switch_widget);
