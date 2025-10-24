@@ -83,8 +83,10 @@ handle_profile_button_click(UNUSED GtkButton* button,
 
   ui_contact_info_dialog_init(app, &(app->ui.contact_info));
   ui_contact_info_dialog_update(&(app->ui.contact_info), NULL, FALSE);
-
-  gtk_window_present(GTK_WINDOW(app->ui.contact_info.dialog));
+  ui_contact_info_dialog_open(
+    &(app->ui.contact_info),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static gboolean
@@ -190,8 +192,11 @@ handle_accounts_listbox_row_activated(UNUSED GtkListBox* listbox,
     );
 
     ui_new_account_dialog_init(app, &(app->ui.new_account));
+    ui_new_account_dialog_open(
+      &(app->ui.new_account),
+      GTK_WINDOW(app->ui.messenger.main_window)
+    );
 
-    gtk_window_present(GTK_WINDOW(app->ui.new_account.dialog));
     return;
   }
 

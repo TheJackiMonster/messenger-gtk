@@ -299,6 +299,8 @@ static void
 handle_play_pause_button_click(GtkButton *button,
                                gpointer user_data)
 {
+  g_assert((button) && (user_data));
+
   UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
 
   const char *icon_name = gtk_button_get_icon_name(button);
@@ -310,10 +312,12 @@ handle_play_pause_button_click(GtkButton *button,
 }
 
 static void
-handle_volume_button_value_changed(GtkScaleButton *button,
-				   double value,
-				   gpointer user_data)
+handle_volume_button_value_changed(UNUSED GtkScaleButton *button,
+                                   double value,
+                                   gpointer user_data)
 {
+  g_assert(user_data);
+
   UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
 
   if (!(handle->pipeline))
@@ -336,8 +340,10 @@ handle_volume_button_value_changed(GtkScaleButton *button,
 
 static void
 handle_timeline_scale_value_changed(GtkRange *range,
-				    gpointer user_data)
+                                    gpointer user_data)
 {
+  g_assert((range) && (user_data));
+
   UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
   gint64 pos, len;
 
@@ -358,16 +364,20 @@ handle_timeline_scale_value_changed(GtkRange *range,
 
 static void
 handle_fullscreen_button_click(GtkButton *button,
-			       gpointer user_data)
+                               gpointer user_data)
 {
+  g_assert((button) && (user_data));
+
   UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
 
-  gtk_revealer_set_reveal_child(handle->header_revealer, handle->fullscreen);
-  //gtk_revealer_set_reveal_child(handle->controls_revealer, handle->fullscreen);
+  gboolean fullscreen = gtk_window_is_fullscreen(GTK_WINDOW(handle->window));
 
-  handle->fullscreen = !(handle->fullscreen);
+  gtk_revealer_set_reveal_child(handle->header_revealer, fullscreen);
+  gtk_revealer_set_reveal_child(handle->controls_revealer, fullscreen);
 
-  if (handle->fullscreen)
+  fullscreen = !fullscreen;
+
+  if (fullscreen)
   {
     gtk_window_set_modal(GTK_WINDOW(handle->window), false);
 
@@ -390,7 +400,9 @@ handle_fullscreen_button_click(GtkButton *button,
     gtk_window_unfullscreen(GTK_WINDOW(handle->window));
   }
 
-  if (!handle->fullscreen)
+  
+
+  if (!fullscreen)
   {
     if (handle->motion_lost)
       util_source_remove(handle->motion_lost);
@@ -399,10 +411,65 @@ handle_fullscreen_button_click(GtkButton *button,
   }
 
   gtk_button_set_icon_name(
-    handle->fullscreen_button,
-    handle->fullscreen?
+    button,
+    fullscreen?
     "view-restore-symbolic" : 
     "view-fullscreen-symbolic"
+  );
+}
+
+static gboolean
+handle_media_motion_lost(gpointer user_data)
+{
+  g_assert(user_data);
+
+  UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
+
+  handle->motion_lost = 0;
+
+  if (!(gtk_revealer_get_reveal_child(handle->controls_revealer)))
+    return G_SOURCE_REMOVE;
+
+  gtk_revealer_set_reveal_child(handle->controls_revealer, FALSE);
+  return G_SOURCE_REMOVE;
+}
+
+static void
+handle_window_motion(GtkEventControllerMotion* self,
+                     gdouble x,
+                     gdouble y,
+                     gpointer user_data)
+{
+  g_assert(user_data);
+
+  UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
+
+  const gdouble d = (
+    (handle->last_x - x) * (handle->last_x - x) +
+    (handle->last_y - y) * (handle->last_y - y)
+  );
+
+  handle->last_x = x;
+  handle->last_y = y;
+
+  if (d < 0.1)
+    return;
+
+  if (gtk_revealer_get_reveal_child(handle->controls_revealer))
+    return;
+
+  if (handle->motion_lost)
+    util_source_remove(handle->motion_lost);
+
+  gtk_revealer_set_reveal_child(handle->controls_revealer, TRUE);
+
+  if (!gtk_window_is_fullscreen(GTK_WINDOW(handle->window)))
+    return;
+
+  handle->motion_lost = util_timeout_add_seconds(
+    5,
+    G_SOURCE_FUNC(handle_media_motion_lost),
+    handle
   );
 }
 
@@ -676,6 +743,16 @@ ui_play_media_window_init(MESSENGER_Application *app,
     handle->fullscreen_button,
     "clicked",
     G_CALLBACK(handle_fullscreen_button_click),
+    handle
+  );
+
+  GtkEventController *controller = gtk_event_controller_motion_new();
+  gtk_widget_add_controller(GTK_WIDGET(handle->window), controller);
+
+  g_signal_connect(
+    controller,
+    "motion",
+    G_CALLBACK(handle_window_motion),
     handle
   );
 

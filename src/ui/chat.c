@@ -156,7 +156,10 @@ handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
 
   application_chat_unlock(app);
 
-  gtk_window_present(GTK_WINDOW(app->ui.contact_info.dialog));
+  ui_contact_info_dialog_open(
+    &(app->ui.contact_info),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -208,7 +211,10 @@ handle_reveal_identity_button_click(GtkButton *button,
 
   application_chat_unlock(app);
 
-  gtk_window_present(GTK_WINDOW(app->ui.contact_info.dialog));
+  ui_contact_info_dialog_open(
+    &(app->ui.contact_info),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void

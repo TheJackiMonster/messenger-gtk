@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2024 GNUnet e.V.
+   Copyright (C) 2022--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -53,34 +53,34 @@ ui_file_load_entry_new(MESSENGER_Application *app)
   handle->chat_title = NULL;
 
   handle->builder = ui_builder_from_resource(
-      application_get_resource_path(app, "ui/file_load_entry.ui")
+    application_get_resource_path(app, "ui/file_load_entry.ui")
   );
 
   handle->entry_box = GTK_WIDGET(
-      ui_builder_get_widget(handle->builder, "entry_box")
+    ui_builder_get_widget(handle->builder, "entry_box")
   );
 
   handle->file_image = GTK_IMAGE(
-      ui_builder_get_widget(handle->builder, "file_image")
+    ui_builder_get_widget(handle->builder, "file_image")
   );
 
   handle->file_label = GTK_LABEL(
-      ui_builder_get_widget(handle->builder, "file_label")
+    ui_builder_get_widget(handle->builder, "file_label")
   );
 
   handle->load_progress_bar = GTK_PROGRESS_BAR(
-      ui_builder_get_widget(handle->builder, "load_progress_bar")
+    ui_builder_get_widget(handle->builder, "load_progress_bar")
   );
 
   handle->cancel_button = GTK_BUTTON(
-      ui_builder_get_widget(handle->builder, "cancel_button")
+    ui_builder_get_widget(handle->builder, "cancel_button")
   );
 
   g_signal_connect(
-      handle->cancel_button,
-      "clicked",
-      G_CALLBACK(handle_cancel_button_click),
-      handle
+    handle->cancel_button,
+    "clicked",
+    G_CALLBACK(handle_cancel_button_click),
+    handle
   );
 
   return handle;

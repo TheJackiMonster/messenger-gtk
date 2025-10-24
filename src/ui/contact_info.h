@@ -40,16 +40,13 @@ typedef struct UI_CONTACT_INFO_Handle
   struct GNUNET_CHAT_Contact *contact;
 
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
   GtkStack *contact_info_stack;
 
-  GtkWidget *details_box;
   AdwAvatar *contact_avatar;
   GtkEntry *contact_name_entry;
-
   GtkButton *contact_edit_button;
-  GtkImage *contact_edit_symbol;
 
   GtkButton *reveal_identity_button;
   GtkButton *list_attributes_button;
@@ -60,31 +57,26 @@ typedef struct UI_CONTACT_INFO_Handle
   GtkButton *unblock_button;
   GtkButton *open_chat_button;
 
-  GtkWidget *identity_box;
   GtkLabel *name_label;
 
   GtkDrawingArea *id_drawing_area;
-  gulong id_draw_signal;
   GtkEntry *id_entry;
 
-  GtkWidget *attributes_box;
-  GtkTreeView *attributes_tree;
-  GtkListStore *attributes_list;
-  GtkCellRendererText *value_renderer;
+  GtkColumnView *attributes_view;
+  GListStore *attributes_list;
+
   GtkWidget *new_attribute_box;
   GtkEntry *attribute_name_entry;
   GtkEntry *attribute_value_entry;
   GtkButton *add_attribute_button;
 
-  GtkWidget *sharing_box;
-  GtkTreeView *sharing_tree;
-  GtkListStore *sharing_list;
-  GtkCellRendererToggle *share_renderer;
+  GtkColumnView *sharing_view;
+  GListStore *sharing_list;
 
-  GtkWidget *tags_box;
-  GtkTreeView *tags_tree;
-  GtkTreeSelection *tags_tree_selection;
-  GtkListStore *tags_list;
+  GtkListView *tags_view;
+  GtkSingleSelection *tags_selection;
+  GtkStringList *tags_list;
+
   GtkWidget *new_tag_box;
   GtkEntry *tag_name_entry;
   GtkButton *add_tag_button;
@@ -93,7 +85,6 @@ typedef struct UI_CONTACT_INFO_Handle
   GtkStack *open_chat_stack;
 
   GtkButton *back_button;
-  GtkButton *close_button;
 
   QRcode *qr;
 } UI_CONTACT_INFO_Handle;
@@ -132,5 +123,12 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
  */
 void
 ui_contact_info_dialog_cleanup(UI_CONTACT_INFO_Handle *handle);
+
+void
+ui_contact_info_dialog_open(UI_CONTACT_INFO_Handle *handle,
+                            GtkWindow *parent);
+
+void
+ui_contact_info_dialog_close(UI_CONTACT_INFO_Handle *handle);
 
 #endif /* UI_CONTACT_INFO_H_ */

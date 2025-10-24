@@ -36,7 +36,7 @@ G_DECLARE_FINAL_TYPE(MsgDelay, msg_delay, MSG, DELAY, GObject)
  * Create a new delay object with a given name and duration.
  *
  * @param name Delay name
- * @param description Delay duration (in seconds)
+ * @param duration Delay duration (in seconds)
  * @return Delay object
  */
 MsgDelay *msg_delay_new(const gchar *name,

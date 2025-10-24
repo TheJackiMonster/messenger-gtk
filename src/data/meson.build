@@ -19,6 +19,7 @@
 #
 
 messenger_gtk_data_sources = files([
+    'attribute.c', 'attribute.h',
     'camera.c', 'camera.h',
     'delay.c', 'delay.h'
 ])

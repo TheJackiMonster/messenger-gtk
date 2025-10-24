@@ -33,8 +33,6 @@
 
 typedef struct UI_PLAY_MEDIA_Handle
 {
-  gboolean fullscreen;
-
   GstElement *pipeline;
   GstElement *sink;
 
@@ -61,6 +59,9 @@ typedef struct UI_PLAY_MEDIA_Handle
 
   guint timeline;
   guint motion_lost;
+
+  gdouble last_x;
+  gdouble last_y;
 
   guint timeline_signal;
 
