@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,21 +24,22 @@
 
 #include "event.h"
 
+#include <glib-2.0/glib.h>
+#include <gnunet/gnunet_chat_lib.h>
+#include <gnunet/gnunet_common.h>
+#include <stdio.h>
+
 #include "account.h"
 #include "application.h"
 #include "contact.h"
 #include "discourse.h"
 #include "file.h"
+#include "secret.h"
 #include "ui.h"
 
 #include "ui/chat_entry.h"
 #include "ui/chat_title.h"
 #include "ui/message.h"
-
-#include <glib-2.0/glib.h>
-#include <gnunet/gnunet_chat_lib.h>
-#include <gnunet/gnunet_common.h>
-#include <stdio.h>
 
 static void
 _close_notification(NotifyNotification* notification,
@@ -434,6 +435,40 @@ event_cleanup_profile(MESSENGER_Application *app)
   GNUNET_CHAT_iterate_files(chat->handle, _cleanup_profile_files, NULL);
 }
 
+static void
+_account_secret_lookup(MESSENGER_Application *app,
+                       const char *secret,
+                       uint32_t secret_len,
+                       gboolean success,
+                       gboolean error,
+                       gpointer user_data)
+{
+  g_assert((app) && (user_data));
+
+  struct GNUNET_CHAT_Account *account = user_data;
+
+  if (error)
+  {
+    fprintf(stderr, "ERROR: Looking up secret failed\n");
+  }
+  else if ((success) && (secret) && (secret_len > 0))
+  {
+    application_chat_lock(app);
+    GNUNET_CHAT_connect(app->chat.messenger.handle, account, secret, secret_len);
+    application_chat_unlock(app);
+  }
+  else
+  {
+    const char *name;
+
+    application_chat_lock(app);
+    name = GNUNET_CHAT_account_get_name(account);
+    application_chat_unlock(app);
+
+    secret_operation_generate(app, name, &_account_secret_lookup, account);
+  }
+}
+
 void
 event_select_profile(MESSENGER_Application *app,
                      struct GNUNET_CHAT_Context *context,
@@ -441,12 +476,14 @@ event_select_profile(MESSENGER_Application *app,
 {
   g_assert((app) && (!context) && (msg));
 
-  CHAT_MESSENGER_Handle *chat = &(app->chat.messenger);
-
   struct GNUNET_CHAT_Account *account = GNUNET_CHAT_message_get_account(msg);
 
   if (GNUNET_CHAT_KIND_CREATED_ACCOUNT == GNUNET_CHAT_message_get_kind(msg))
-    GNUNET_CHAT_connect(chat->handle, account);
+  {
+    const char *name = GNUNET_CHAT_account_get_name(account);
+
+    secret_operation_lookup(app, name, &_account_secret_lookup, account);
+  }
 }
 
 gboolean

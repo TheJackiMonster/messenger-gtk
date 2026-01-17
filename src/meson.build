@@ -1,6 +1,6 @@
 #
 # This file is part of GNUnet.
-# Copyright (C) 2023--2024 GNUnet e.V.
+# Copyright (C) 2023--2026 GNUnet e.V.
 #
 # GNUnet is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License as published
@@ -32,6 +32,7 @@ messenger_gtk_sources = files([
     'request.c', 'request.h',
     'resources.c', 'resources.h',
     'schedule.c', 'schedule.h',
+    'secret.c', 'secret.h',
     'ui.c', 'ui.h',
     'util.c', 'util.h',
     'messenger_gtk.c',
