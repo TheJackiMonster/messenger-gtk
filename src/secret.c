@@ -80,9 +80,12 @@ _secret_operation_new(MESSENGER_Application *application,
   MESSENGER_SecretOperation* op = g_malloc(sizeof(MESSENGER_SecretOperation));
 
   op->application = application;
+
   op->callback = callback;
   op->cancellable = cancellable;
   op->user_data = user_data;
+  op->ownership = FALSE;
+
   op->secret = NULL;
   op->secret_len = 0;
 
@@ -312,6 +315,14 @@ secret_operation_delete(MESSENGER_Application *application,
 }
 
 void
+secret_operation_own_user_data(MESSENGER_SecretOperation *op)
+{
+  g_assert(op);
+
+  op->ownership = TRUE;
+}
+
+void
 secret_operation_cancel(MESSENGER_SecretOperation *op)
 {
   g_assert(op);
@@ -332,6 +343,12 @@ secret_operation_cleanup(MESSENGER_SecretOperation *op)
   {
     secret_password_wipe(op->secret);
     GNUNET_free(op->secret);
+  }
+
+  if ((op->ownership) && (op->user_data))
+  {
+    g_free(op->user_data);
+    op->user_data = NULL;
   }
 
   if (!op->cancellable)

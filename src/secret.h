@@ -42,9 +42,12 @@ typedef void (*MESSENGER_SecretCallback)(
 
 typedef struct MESSENGER_SecretOperation {
   MESSENGER_Application *application;
+
   MESSENGER_SecretCallback callback;
   GCancellable *cancellable;
   gpointer user_data;
+  gboolean ownership;
+
   char *secret;
   uint32_t secret_len;
 } MESSENGER_SecretOperation;
@@ -98,6 +101,9 @@ secret_operation_delete(MESSENGER_Application *application,
                         const char *name,
                         MESSENGER_SecretCallback callback,
                         gpointer user_data);
+
+void
+secret_operation_own_user_data(MESSENGER_SecretOperation *op);
 
 void
 secret_operation_cancel(MESSENGER_SecretOperation *op);
