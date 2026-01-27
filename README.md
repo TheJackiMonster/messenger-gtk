@@ -42,6 +42,7 @@ The following dependencies are required and need to be installed to build the ap
  - [gstreamer](https://gitlab.freedesktop.org/gstreamer): For recording and playing voice messages
  - [pipewire](https://gitlab.freedesktop.org/pipewire/pipewire): For capturing images from camera sensors
  - [libportal](https://github.com/flatpak/libportal): For requesting permission to use certain system features
+ - [libsecret](https://gitlab.gnome.org/GNOME/libsecret): For storing and receiving secrets to encrypt/decrypt local keys
 
 As additional step you will need to load all required git submodules via `git submodule init` and `git submodule update`. It is also possible to just add the `--recursive` flag while cloning the repository to do that automatically.
 
