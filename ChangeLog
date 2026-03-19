@@ -1,3 +1,8 @@
+## Version 0.12.0
+* Fixes compatibility with libgnunetchat 0.7.0
+* Accounts use generated secrets managed by libsecret to encrypt their key storage
+* Minor UI adjustments
+
 ## Version 0.11.0
 * Utilize new features from libgnunetchat 0.6.0
 * Implement private notes chat
