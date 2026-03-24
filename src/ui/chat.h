@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -184,5 +184,35 @@ void
 ui_chat_remove_message(UI_CHAT_Handle *handle,
                        MESSENGER_Application *app,
                        UI_MESSAGE_Handle *message);
+
+/**
+ * Switches the details overlay to be revealed
+ * or not depending on its current state.
+ *
+ * @param handle Chat handle
+ */
+void
+ui_chat_switch_overlay(UI_CHAT_Handle *handle);
+
+/**
+ * Switches the details overlay to be revealed
+ * or not depending on specified value.
+ *
+ * @param handle Chat handle
+ * @param revealed Revealed
+ */
+void
+ui_chat_set_overlay_revealed(UI_CHAT_Handle *handle,
+                             gboolean revealed);
+
+/**
+ * Returns the current state of its detaily overlay
+ * to be revealed or not.
+ *
+ * @param handle Chat handle
+ * @return Revealed state
+ */
+gboolean
+ui_chat_is_overlay_revealed(UI_CHAT_Handle *handle);
 
 #endif /* UI_CHAT_H_ */

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -42,22 +42,6 @@
 #include "../file.h"
 #include "../ui.h"
 
-static gboolean
-_chat_details_overlay_reveal_switch(gpointer user_data)
-{
-  g_assert(user_data);
-
-  UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
-  AdwOverlaySplitView* overlay = handle->chat_details_overlay;
-
-  gboolean revealed = adw_overlay_split_view_get_show_sidebar(overlay);
-
-  adw_overlay_split_view_set_show_sidebar(overlay, !revealed);
-
-  gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), TRUE);
-  return FALSE;
-}
-
 static void
 handle_chat_details_via_button_click(UNUSED GtkButton* button,
                                      gpointer user_data)
@@ -66,11 +50,7 @@ handle_chat_details_via_button_click(UNUSED GtkButton* button,
 
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
 
-  gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), FALSE);
-  util_idle_add(
-    G_SOURCE_FUNC(_chat_details_overlay_reveal_switch),
-    handle
-  );
+  ui_chat_switch_overlay(handle);
 }
 
 static void
@@ -115,7 +95,7 @@ handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
   if (!contact)
     return;
 
-  adw_overlay_split_view_set_show_sidebar(handle->chat_details_overlay, FALSE);
+  ui_chat_set_overlay_revealed(handle, FALSE);
 
   application_chat_lock(app);
 
@@ -170,7 +150,7 @@ handle_reveal_identity_button_click(GtkButton *button,
   if (!contact)
     return;
 
-  adw_overlay_split_view_set_show_sidebar(handle->chat_details_overlay, FALSE);
+  ui_chat_set_overlay_revealed(handle, FALSE);
 
   application_chat_lock(app);
 
@@ -194,7 +174,7 @@ handle_discourse_button_click(GtkButton *button,
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
   MESSENGER_Application *app = handle->app;
 
-  adw_overlay_split_view_set_show_sidebar(handle->chat_details_overlay, FALSE);
+  ui_chat_set_overlay_revealed(handle, FALSE);
 
   ui_discourse_window_init(app, &(app->ui.discourse));
   ui_discourse_window_update(&(app->ui.discourse), handle->context);
@@ -2068,4 +2048,52 @@ ui_chat_remove_message(UI_CHAT_Handle *handle,
     gtk_list_box_remove(handle->messages_listbox, row);
 
   ui_message_delete(message, app);
+}
+
+static gboolean
+_chat_details_overlay_reveal_switch(gpointer user_data)
+{
+  g_assert(user_data);
+
+  UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
+  AdwOverlaySplitView* overlay = handle->chat_details_overlay;
+
+  gboolean revealed = adw_overlay_split_view_get_show_sidebar(overlay);
+
+  adw_overlay_split_view_set_show_sidebar(overlay, !revealed);
+
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), TRUE);
+  return FALSE;
+}
+
+void
+ui_chat_switch_overlay(UI_CHAT_Handle *handle)
+{
+  g_assert(handle);
+
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), FALSE);
+  util_idle_add(
+    G_SOURCE_FUNC(_chat_details_overlay_reveal_switch),
+    handle
+  );
+}
+
+void
+ui_chat_set_overlay_revealed(UI_CHAT_Handle *handle,
+                             gboolean revealed)
+{
+  g_assert(handle);
+
+  if (revealed != ui_chat_is_overlay_revealed(handle))
+    ui_chat_switch_overlay(handle);
+}
+
+gboolean
+ui_chat_is_overlay_revealed(UI_CHAT_Handle *handle)
+{
+  g_assert(handle);
+
+  AdwOverlaySplitView* overlay = handle->chat_details_overlay;
+
+  return adw_overlay_split_view_get_show_sidebar(overlay);
 }

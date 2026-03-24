@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024--2025 GNUnet e.V.
+   Copyright (C) 2024--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -43,22 +43,6 @@ handle_back_button_click(UNUSED GtkButton *button,
   adw_navigation_split_view_set_show_content(split_view, false);
 }
 
-static gboolean
-_chat_details_overlay_reveal_switch(gpointer user_data)
-{
-  g_assert(user_data);
-
-  UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
-  AdwOverlaySplitView* overlay = handle->chat_details_overlay;
-
-  adw_overlay_split_view_set_show_sidebar(
-    overlay, !adw_overlay_split_view_get_show_sidebar(overlay)
-  );
-
-  gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), TRUE);
-  return FALSE;
-}
-
 static void
 handle_chat_details_via_button_click(UNUSED GtkButton* button,
 				                             gpointer user_data)
@@ -67,11 +51,7 @@ handle_chat_details_via_button_click(UNUSED GtkButton* button,
 
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
 
-  gtk_widget_set_sensitive(GTK_WIDGET(handle->messages_listbox), FALSE);
-  util_idle_add(
-    G_SOURCE_FUNC(_chat_details_overlay_reveal_switch),
-    handle
-  );
+  ui_chat_switch_overlay(handle);
 }
 
 static void
