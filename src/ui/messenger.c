@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -40,6 +40,7 @@
 
 #include "../account.h"
 #include "../application.h"
+#include "../secret.h"
 #include "../ui.h"
 
 static void
@@ -147,6 +148,46 @@ handle_account_details_button_click(UNUSED GtkButton* button,
 }
 
 static void
+_account_secret_lookup(MESSENGER_Application *app,
+                       const char *secret,
+                       uint32_t secret_len,
+                       gboolean success,
+                       gboolean error,
+                       gpointer user_data)
+{
+  g_assert((app) && (user_data));
+
+  struct GNUNET_CHAT_Account *account = user_data;
+
+  if (error)
+  {
+    fprintf(stderr, "ERROR: Looking up secret failed\n");
+  }
+  else if ((success) && (secret) && (secret_len > 0))
+  {
+    _switch_details_revealer_visibility(&(app->ui.messenger), FALSE);
+
+    adw_overlay_split_view_set_show_sidebar(
+      ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+    );
+
+    application_chat_lock(app);
+    GNUNET_CHAT_connect(app->chat.messenger.handle, account, secret, secret_len);
+    application_chat_unlock(app);
+  }
+  else
+  {
+    const char *name;
+
+    application_chat_lock(app);
+    name = GNUNET_CHAT_account_get_name(account);
+    application_chat_unlock(app);
+
+    secret_operation_generate(app, name, &_account_secret_lookup, account);
+  }
+}
+
+static void
 handle_accounts_listbox_row_activated(UNUSED GtkListBox* listbox,
                                       GtkListBoxRow* row,
                                       gpointer user_data)
@@ -179,26 +220,19 @@ handle_accounts_listbox_row_activated(UNUSED GtkListBox* listbox,
   if (!account)
     return;
 
-  application_chat_lock(app);
-  
-  const struct GNUNET_CHAT_Account *current = GNUNET_CHAT_get_connected(
-    app->chat.messenger.handle
-  );
+  const struct GNUNET_CHAT_Account *current;
+  const char *name;
 
+
+  application_chat_lock(app);
+  current = GNUNET_CHAT_get_connected(app->chat.messenger.handle);
+  name = GNUNET_CHAT_account_get_name(account);
   application_chat_unlock(app);
 
   if (account == current)
     return;
 
-  _switch_details_revealer_visibility(&(app->ui.messenger), FALSE);
-
-  adw_overlay_split_view_set_show_sidebar(
-    ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
-  );
-
-  application_chat_lock(app);
-  GNUNET_CHAT_connect(app->chat.messenger.handle, account);
-  application_chat_unlock(app);
+  secret_operation_lookup(app, name, &_account_secret_lookup, account);
 }
 
 static void

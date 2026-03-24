@@ -15,7 +15,7 @@ jobs:
 
       - name: Download framework
         run: |
-          git clone https://git.gnunet.org/gnunet.git
+          git clone https://github.com/TheJackiMonster/gnunet.git
       
       - name: Install dependencies (framework)
         run: |
@@ -35,7 +35,7 @@ jobs:
 
       - name: Checkout library
         run: |
-          git clone https://git.gnunet.org/libgnunetchat.git
+          git clone https://github.com/TheJackiMonster/libgnunetchat.git
       
       - name: Install dependencies (application)
         run: |
@@ -62,7 +62,7 @@ jobs:
         run: |
           sudo apt-get -qq update
           sudo apt-get -qq install ninja-build meson gcc desktop-file-utils
-          sudo apt-get -qq install libqrencode-dev libzbar-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libpipewire-0.3-dev libportal-dev libportal-gtk4-dev libadwaita-1-dev libnotify-dev
+          sudo apt-get -qq install libqrencode-dev libzbar-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libpipewire-0.3-dev libportal-dev libportal-gtk4-dev libadwaita-1-dev libnotify-dev libsecret-1-dev
 
       - name: Build application
         run: |

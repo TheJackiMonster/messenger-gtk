@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2025 GNUnet e.V.
+   Copyright (C) 2022--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,10 +24,13 @@
 
 #include "accounts.h"
 
+#include <gnunet/gnunet_chat_lib.h>
+
 #include "account_entry.h"
 
 #include "../account.h"
 #include "../application.h"
+#include "../secret.h"
 #include "../ui.h"
 
 static gboolean
@@ -40,6 +43,40 @@ _open_new_account_dialog(gpointer user_data)
   ui_new_account_dialog_init(app, &(app->ui.new_account));
   ui_new_account_dialog_open(&(app->ui.new_account), GTK_WINDOW(app->ui.accounts.window));
   return FALSE;
+}
+
+static void
+_account_secret_lookup(MESSENGER_Application *app,
+                       const char *secret,
+                       uint32_t secret_len,
+                       gboolean success,
+                       gboolean error,
+                       gpointer user_data)
+{
+  g_assert((app) && (user_data));
+
+  struct GNUNET_CHAT_Account *account = user_data;
+
+  if (error)
+  {
+    fprintf(stderr, "ERROR: Looking up secret failed\n");
+  }
+  else if ((success) && (secret) && (secret_len > 0))
+  {
+    application_chat_lock(app);
+    GNUNET_CHAT_connect(app->chat.messenger.handle, account, secret, secret_len);
+    application_chat_unlock(app);
+  }
+  else
+  {
+    const char *name;
+
+    application_chat_lock(app);
+    name = GNUNET_CHAT_account_get_name(account);
+    application_chat_unlock(app);
+
+    secret_operation_generate(app, name, &_account_secret_lookup, account);
+  }
 }
 
 static void
@@ -70,12 +107,16 @@ handle_accounts_listbox_row_activated(UNUSED GtkListBox* listbox,
 
   app->ui.state = MESSENGER_STATE_MAIN_WINDOW;
 
-  application_chat_lock(app);
-  GNUNET_CHAT_connect(app->chat.messenger.handle, account);
-  application_chat_unlock(app);
-
   gtk_list_box_unselect_all(app->ui.messenger.accounts_listbox);
   gtk_widget_set_sensitive(GTK_WIDGET(app->ui.accounts.window), FALSE);
+
+  const char *name;
+
+  application_chat_lock(app);
+  name = GNUNET_CHAT_account_get_name(account);
+  application_chat_unlock(app);
+
+  secret_operation_lookup(app, name, &_account_secret_lookup, account);
 
 close_dialog:
   ui_accounts_dialog_close(&(app->ui.accounts));

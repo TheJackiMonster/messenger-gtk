@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,21 +24,23 @@
 
 #include "event.h"
 
+#include <glib-2.0/glib.h>
+#include <gnunet/gnunet_chat_lib.h>
+#include <gnunet/gnunet_common.h>
+#include <stdio.h>
+#include <string.h>
+
 #include "account.h"
 #include "application.h"
 #include "contact.h"
 #include "discourse.h"
 #include "file.h"
+#include "secret.h"
 #include "ui.h"
 
 #include "ui/chat_entry.h"
 #include "ui/chat_title.h"
 #include "ui/message.h"
-
-#include <glib-2.0/glib.h>
-#include <gnunet/gnunet_chat_lib.h>
-#include <gnunet/gnunet_common.h>
-#include <stdio.h>
 
 static void
 _close_notification(NotifyNotification* notification,
@@ -427,6 +429,114 @@ event_cleanup_profile(MESSENGER_Application *app)
   GNUNET_CHAT_iterate_files(chat->handle, _cleanup_profile_files, NULL);
 }
 
+static void
+_account_secret_lookup(MESSENGER_Application *app,
+                       const char *secret,
+                       uint32_t secret_len,
+                       gboolean success,
+                       gboolean error,
+                       gpointer user_data)
+{
+  g_assert((app) && (user_data));
+
+  struct GNUNET_CHAT_Account *account = user_data;
+
+  if (error)
+  {
+    fprintf(stderr, "ERROR: Looking up secret failed\n");
+  }
+  else if ((success) && (secret) && (secret_len > 0))
+  {
+    application_chat_lock(app);
+    GNUNET_CHAT_connect(app->chat.messenger.handle, account, secret, secret_len);
+    application_chat_unlock(app);
+  }
+  else
+  {
+    const char *name;
+
+    application_chat_lock(app);
+    name = GNUNET_CHAT_account_get_name(account);
+    application_chat_unlock(app);
+
+    secret_operation_generate(
+      app,
+      name,
+      &_account_secret_lookup,
+      account
+    );
+  }
+}
+
+static void
+_account_secret_transferred(MESSENGER_Application *app,
+                            const char *secret,
+                            uint32_t secret_len,
+                            gboolean success,
+                            gboolean error,
+                            gpointer user_data)
+{
+  g_assert(app);
+
+  char *names = user_data;
+
+  if (error)
+  {
+    fprintf(stderr, "ERROR: Storing secret failed\n");
+  }
+  else if ((success) && (secret) && (secret_len > 0))
+  {
+    const char *old_name;
+
+    old_name = names;
+    
+    if (old_name)
+      secret_operation_delete(app, old_name, NULL, NULL);
+  }
+}
+
+static void
+_account_secret_transfer(MESSENGER_Application *app,
+                         const char *secret,
+                         uint32_t secret_len,
+                         gboolean success,
+                         gboolean error,
+                         gpointer user_data)
+{
+  g_assert((app) && (user_data));
+
+  char *names = user_data;
+
+  if (error)
+  {
+    fprintf(stderr, "ERROR: Looking up secret failed\n");
+  }
+  else if ((success) && (secret) && (secret_len > 0))
+  {
+    MESSENGER_SecretOperation *op;
+    const char *name;
+    char *old_name;
+
+    name = names;
+    old_name = strchr(names, '\0');
+
+    if (old_name)
+      old_name = g_strdup(old_name + 1);
+
+    op = secret_operation_store(
+      app,
+      name,
+      secret,
+      secret_len,
+      &_account_secret_transferred,
+      old_name
+    );
+
+    if (op)
+      secret_operation_own_user_data(op);
+  }
+}
+
 void
 event_select_profile(MESSENGER_Application *app,
                      struct GNUNET_CHAT_Context *context,
@@ -434,12 +544,53 @@ event_select_profile(MESSENGER_Application *app,
 {
   g_assert((app) && (!context) && (msg));
 
-  CHAT_MESSENGER_Handle *chat = &(app->chat.messenger);
-
   struct GNUNET_CHAT_Account *account = GNUNET_CHAT_message_get_account(msg);
 
-  if (GNUNET_CHAT_KIND_CREATED_ACCOUNT == GNUNET_CHAT_message_get_kind(msg))
-    GNUNET_CHAT_connect(chat->handle, account);
+  switch (GNUNET_CHAT_message_get_kind(msg))
+  {
+    case GNUNET_CHAT_KIND_CREATED_ACCOUNT:
+    {
+      const char *name;
+      
+      application_chat_lock(app);
+      name = GNUNET_CHAT_account_get_name(account);
+      application_chat_unlock(app);
+
+      secret_operation_lookup(app, name, &_account_secret_lookup, account);
+      break;
+    }
+    case GNUNET_CHAT_KIND_UPDATE_ACCOUNT:
+    {
+      MESSENGER_SecretOperation *op;
+      const char *old_name;
+      const char *name;
+      char *names;
+
+      application_chat_lock(app);
+      old_name = GNUNET_CHAT_message_get_text(msg);
+      name = GNUNET_CHAT_account_get_name(account);
+      application_chat_unlock(app);
+
+      if ((!old_name) || (!name))
+        break;
+
+      names = g_malloc(strlen(name) + strlen(old_name) + 2);
+
+      if (names)
+      {
+        strcpy(names, name);
+        strcpy(names + strlen(name) + 1, old_name);
+      }
+
+      op = secret_operation_lookup(app, old_name, &_account_secret_transfer, names);
+
+      if (op)
+        secret_operation_own_user_data(op);
+      break;
+    }
+    default:
+      break;
+  }
 }
 
 gboolean

@@ -54,6 +54,7 @@ messenger_gtk_deps = [
     dependency('libnotify'),
     dependency('libqrencode'),
     dependency('libpipewire-0.3'),
+    dependency('libsecret-1'),
     declare_dependency(link_args: '-lunistring'),
 ]
 

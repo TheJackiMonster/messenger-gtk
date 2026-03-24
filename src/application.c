@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -23,8 +23,6 @@
  */
 
 #include "application.h"
-#include "request.h"
-#include "resources.h"
 
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_common.h>
@@ -39,6 +37,10 @@
 #ifndef MESSENGER_APPLICATION_NO_PORTAL
 #include <libportal-gtk4/portal-gtk4.h>
 #endif
+
+#include "request.h"
+#include "resources.h"
+#include "secret.h"
 
 static void
 _load_ui_stylesheets(MESSENGER_Application *app)
@@ -91,6 +93,52 @@ _application_accounts(gpointer user_data)
 }
 
 static void
+_identity_secret_lookup(MESSENGER_Application *app,
+                        const char *secret,
+                        uint32_t secret_len,
+                        gboolean success,
+                        gboolean error,
+                        gpointer user_data)
+{
+  g_assert((app) && (user_data));
+
+  char *identity = user_data;
+
+  if (error)
+  {
+    fprintf(stderr, "ERROR: Looking up secret failed\n");
+  }
+  else if ((success) && (secret) && (secret_len > 0))
+  {
+    struct GNUNET_CHAT_Account *account;
+
+    application_chat_lock(app);
+    account = GNUNET_CHAT_find_account(app->chat.messenger.handle, identity);
+    GNUNET_CHAT_connect(app->chat.messenger.handle, account, secret, secret_len);
+    application_chat_unlock(app);
+
+    app->init = util_idle_add(G_SOURCE_FUNC(_application_main_window), app);
+    return;
+  }
+  else
+  {
+    struct GNUNET_CHAT_Account *account;
+
+    application_chat_lock(app);
+    account = GNUNET_CHAT_find_account(app->chat.messenger.handle, identity);
+    application_chat_unlock(app);
+
+    if (account)
+    {
+      secret_operation_generate(app, identity, &_identity_secret_lookup, identity);
+      return;
+    }
+  }
+
+  app->init = util_idle_add(G_SOURCE_FUNC(_application_accounts), app);
+}
+
+static void
 _application_init(MESSENGER_Application *app)
 {
   g_assert(app);
@@ -104,28 +152,10 @@ _application_init(MESSENGER_Application *app)
     app->parent = xdp_parent_new_gtk(GTK_WINDOW(app->ui.messenger.main_window));
 #endif
 
-  GSourceFunc function = G_SOURCE_FUNC(_application_accounts);
-
   if (app->chat.identity)
-  {
-    struct GNUNET_CHAT_Account *account;
-
-    application_chat_lock(app);
-    account = GNUNET_CHAT_find_account(
-      app->chat.messenger.handle,
-      app->chat.identity
-    );
-
-    if (account)
-    {
-      GNUNET_CHAT_connect(app->chat.messenger.handle, account);
-      function = G_SOURCE_FUNC(_application_main_window);
-    }
-
-    application_chat_unlock(app);
-  }
-
-  app->init = util_idle_add(function, app);
+    secret_operation_lookup(app, app->chat.identity, &_identity_secret_lookup, app->chat.identity);
+  else
+    app->init = util_idle_add(G_SOURCE_FUNC(_application_accounts), app);
 }
 
 static void
@@ -235,6 +265,7 @@ application_init(MESSENGER_Application *app,
   notify_init(MESSENGER_APPLICATION_NAME);
   app->notifications = NULL;
   app->requests = NULL;
+  app->secrets = NULL;
 
   _load_ui_stylesheets(app);
 
@@ -372,6 +403,20 @@ application_run(MESSENGER_Application *app)
   pthread_join(app->chat.tid, NULL);
 
   GList *list;
+
+  // Get rid of open secret operations
+  list = app->secrets;
+
+  while (list)
+  {
+    if (list->data)
+    {
+      secret_operation_cancel((MESSENGER_SecretOperation*) list->data);
+      secret_operation_destroy((MESSENGER_SecretOperation*) list->data);
+    }
+
+    list = list->next;
+  }
   
   // Get rid of open requests
   list = app->requests;
@@ -397,6 +442,9 @@ application_run(MESSENGER_Application *app)
 
     list = list->next;
   }
+
+  if (app->secrets)
+    g_list_free(app->secrets);
 
   if (app->requests)
     g_list_free(app->requests);
