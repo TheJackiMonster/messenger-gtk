@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -33,6 +33,7 @@
 #include "contact_entry.h"
 #include "files.h"
 
+#include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
 #include <libadwaita-1/adwaita.h>
@@ -76,21 +77,25 @@ _request_background_callback(MESSENGER_Application *app,
 }
 
 static void
-handle_background_switch_activate(AdwActionRow *widget,
-                                  gpointer user_data)
+handle_background_switch_notify(GObject* object,
+                                GParamSpec* pspec,
+                                gpointer user_data)
 {
-  g_assert((widget) && (user_data));
+  g_assert((object) && (pspec) && (user_data));
 
-  AdwSwitchRow *row = ADW_SWITCH_ROW(widget);
+  AdwSwitchRow *row = ADW_SWITCH_ROW(object);
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
+
+  if (0 != g_strcmp0(g_param_spec_get_name(pspec), "active"))
+    return;
 
   gboolean state = adw_switch_row_get_active(row);
 
   gboolean *setting = (gboolean*) (
-    g_object_get_qdata(G_OBJECT(widget), app->quarks.data)
+    g_object_get_qdata(object, app->quarks.data)
   );
 
-  if ((!state) || (!gtk_widget_is_sensitive(GTK_WIDGET(widget))))
+  if ((!state) || (!gtk_widget_is_sensitive(GTK_WIDGET(row))))
   {
     handle_general_switch_state(row, state, setting);
     return;
@@ -107,44 +112,58 @@ handle_background_switch_activate(AdwActionRow *widget,
     app,
     flags,
     _request_background_callback,
-    widget
+    object
   );
 
-  gtk_widget_set_sensitive(GTK_WIDGET(widget), FALSE);
+  gtk_widget_set_sensitive(GTK_WIDGET(row), FALSE);
 }
 
 static void
-handle_general_switch_activate(AdwActionRow *widget,
-                               gpointer user_data)
+handle_general_switch_notify(GObject* object,
+                             GParamSpec* pspec,
+                             gpointer user_data)
 {
-  g_assert((widget) && (user_data));
+  g_assert((object) && (pspec) && (user_data));
 
-  AdwSwitchRow *row = ADW_SWITCH_ROW(widget);
+  AdwSwitchRow *row = ADW_SWITCH_ROW(object);
+
+  if (0 != g_strcmp0(g_param_spec_get_name(pspec), "active"))
+    return;
+
   gboolean state = adw_switch_row_get_active(row);
 
   handle_general_switch_state(row, state, user_data);
 }
 
 static void
-handle_inverted_switch_activate(AdwActionRow *widget,
-                                gpointer user_data)
+handle_inverted_switch_notify(GObject* object,
+                              GParamSpec* pspec,
+                              gpointer user_data)
 {
-  g_assert((widget) && (user_data));
+  g_assert((object) && (pspec) && (user_data));
 
-  AdwSwitchRow *row = ADW_SWITCH_ROW(widget);
+  AdwSwitchRow *row = ADW_SWITCH_ROW(object);
+
+  if (0 != g_strcmp0(g_param_spec_get_name(pspec), "active"))
+    return;
+
   gboolean state = adw_switch_row_get_active(row);
 
   handle_general_switch_state(row, !state, user_data);
 }
 
 static void
-handle_general_combo_box_activate(AdwActionRow *widget,
-				                          gpointer user_data)
+handle_general_combo_box_notify(GObject* object,
+                                GParamSpec* pspec,
+                                gpointer user_data)
 {
-  g_assert((widget) && (user_data));
+  g_assert((object) && (pspec) && (user_data));
 
-  AdwComboRow *row = ADW_COMBO_ROW(widget);
+  AdwComboRow *row = ADW_COMBO_ROW(object);
   gulong *duration = (gulong*) user_data;
+
+  if (0 != g_strcmp0(g_param_spec_get_name(pspec), "selected"))
+    return;
 
   MsgDelay *delay = MSG_DELAY(
     adw_combo_row_get_selected_item(row)
@@ -381,8 +400,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->start_on_login_switch,
-    "activated",
-    G_CALLBACK(handle_background_switch_activate),
+    "notify::active",
+    G_CALLBACK(handle_background_switch_notify),
     app
   );
 
@@ -408,8 +427,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->run_in_background_switch,
-    "activated",
-    G_CALLBACK(handle_background_switch_activate),
+    "notify::active",
+    G_CALLBACK(handle_background_switch_notify),
     app
   );
 
@@ -433,15 +452,15 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->enable_notifications_switch,
-    "activated",
-    G_CALLBACK(handle_inverted_switch_activate),
+    "notify::active",
+    G_CALLBACK(handle_inverted_switch_notify),
     &(app->settings.disable_notifications)
   );
 
   g_signal_connect(
     handle->notification_sounds_switch,
-    "activated",
-    G_CALLBACK(handle_general_switch_activate),
+    "notify::active",
+    G_CALLBACK(handle_general_switch_notify),
     &(app->settings.play_notification_sounds)
   );
 
@@ -521,8 +540,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->read_receipts_switch,
-    "activated",
-    G_CALLBACK(handle_general_switch_activate),
+    "notify::active",
+    G_CALLBACK(handle_general_switch_notify),
     &(app->settings.send_read_receipts)
   );
 
@@ -561,8 +580,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->auto_delete_combo_box,
-    "activated",
-    G_CALLBACK(handle_general_combo_box_activate),
+    "notify::selected",
+    G_CALLBACK(handle_general_combo_box_notify),
     &(app->settings.auto_delete_delay)
   );
 
@@ -606,8 +625,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->auto_accept_invitations_switch,
-    "activated",
-    G_CALLBACK(handle_general_switch_activate),
+    "notify::active",
+    G_CALLBACK(handle_general_switch_notify),
     &(app->settings.accept_all_invitations)
   );
 
@@ -631,8 +650,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->delete_invitations_combo_box,
-    "activated",
-    G_CALLBACK(handle_general_combo_box_activate),
+    "notify::selected",
+    G_CALLBACK(handle_general_combo_box_notify),
     &(app->settings.delete_invitations_delay)
   );
 
@@ -651,8 +670,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->auto_accept_files_switch,
-    "activated",
-    G_CALLBACK(handle_general_switch_activate),
+    "notify::active",
+    G_CALLBACK(handle_general_switch_notify),
     &(app->settings.accept_all_files)
   );
 
@@ -676,8 +695,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->delete_files_combo_box,
-    "activated",
-    G_CALLBACK(handle_general_combo_box_activate),
+    "notify::selected",
+    G_CALLBACK(handle_general_combo_box_notify),
     &(app->settings.delete_files_delay)
   );
 
@@ -716,8 +735,8 @@ ui_settings_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->leave_chats_combo_box,
-    "activated",
-    G_CALLBACK(handle_general_combo_box_activate),
+    "notify::selected",
+    G_CALLBACK(handle_general_combo_box_notify),
     &(app->settings.leave_chats_delay)
   );
 

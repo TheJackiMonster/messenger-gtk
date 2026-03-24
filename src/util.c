@@ -259,3 +259,10 @@ util_print_error(GError *error)
     util_print_err("Unknown error (%d)", error->code);
   }
 }
+
+void
+util_play_notification_sound(void)
+{
+  fprintf(stdout, "\a");
+  fflush(stdout);
+}

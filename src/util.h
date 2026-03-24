@@ -102,4 +102,10 @@ util_source_remove_by_data(gpointer data);
 void
 util_print_error(GError *error);
 
+/**
+ * Play notification sound.
+ */
+void
+util_play_notification_sound(void);
+
 #endif /* UTIL_H_ */

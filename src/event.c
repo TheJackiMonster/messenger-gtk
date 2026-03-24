@@ -99,10 +99,7 @@ _show_notification(MESSENGER_Application *app,
   notify_notification_show(notification, NULL);
 
   if (app->settings.play_notification_sounds)
-  {
-    fprintf(stdout, "\a");
-    fflush(stdout);
-  }
+    util_play_notification_sound();
 }
 
 void
