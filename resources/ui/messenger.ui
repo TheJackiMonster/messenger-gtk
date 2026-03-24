@@ -16,7 +16,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
   <!-- interface-name messenger.ui -->
-  <!-- interface-copyright Copyright (C) 2021‑‑2025 GNUnet e.V. -->
+  <!-- interface-copyright Copyright (C) 2021‑‑2026 GNUnet e.V. -->
   <!-- interface-authors Tobias Frisch -->
   <requires lib="gtk" version="4.6"/>
   <requires lib="libadwaita" version="1.4"/>
@@ -82,8 +82,7 @@ status</property>
                           <object class="GtkStackPage">
                             <property name="child">
                               <object class="GtkLabel">
-                                <property name="css-classes">
-</property>
+                                <property name="css-classes"></property>
                                 <property name="label">GNUnet Messenger</property>
                                 <property name="xalign">0.0</property>
                                 <attributes>
@@ -97,8 +96,7 @@ status</property>
                           <object class="GtkStackPage">
                             <property name="child">
                               <object class="GtkSearchEntry" id="chats_search_entry">
-                                <property name="css-classes">
-</property>
+                                <property name="css-classes"></property>
                                 <property name="valign">center</property>
                               </object>
                             </property>
@@ -273,12 +271,12 @@ status</property>
                                               <object class="GtkListBoxRow">
                                                 <property name="child">
                                                   <object class="GtkBox" id="add_account_listbox_row">
-                                                    <property name="css-classes">account-entry
-</property>
+                                                    <property name="css-classes">account-entry</property>
                                                     <property name="spacing">8</property>
                                                     <child>
                                                       <object class="GtkImage">
                                                         <property name="icon-name">list-add-symbolic</property>
+                                                        <property name="icon-size">large</property>
                                                         <property name="margin-bottom">4</property>
                                                         <property name="margin-end">4</property>
                                                         <property name="margin-start">4</property>

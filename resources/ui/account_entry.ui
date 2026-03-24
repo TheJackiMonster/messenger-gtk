@@ -16,13 +16,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
   <!-- interface-name account_entry.ui -->
-  <!-- interface-copyright Copyright (C) 2021‑‑2025 GNUnet e.V. -->
+  <!-- interface-copyright Copyright (C) 2021‑‑2026 GNUnet e.V. -->
   <!-- interface-authors Tobias Frisch -->
   <requires lib="gtk" version="4.18"/>
   <requires lib="libadwaita" version="1.0"/>
   <object class="GtkBox" id="entry_box">
-    <property name="css-classes">account-entry
-</property>
+    <property name="css-classes">account-entry</property>
     <property name="spacing">8</property>
     <child>
       <object class="AdwAvatar" id="entry_avatar">
