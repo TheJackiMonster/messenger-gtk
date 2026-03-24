@@ -24,6 +24,7 @@
 
 #include "util.h"
 
+#include <glib-2.0/glib.h>
 #include <pthread.h>
 #include <stdio.h>
 
@@ -240,4 +241,21 @@ util_source_remove_by_data(gpointer data)
 
   g_list_free(matches);
   return result;
+}
+
+void
+util_print_error(GError *error)
+{
+  if (!error)
+  {
+    util_print_err("Unknown error");
+  }
+  else if (error->message)
+  {
+    util_print_err("%s (%d)", error->message, error->code);
+  }
+  else
+  {
+    util_print_err("Unknown error (%d)", error->code);
+  }
 }

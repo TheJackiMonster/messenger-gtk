@@ -26,6 +26,7 @@
 #define UTIL_H_
 
 #include <glib-2.0/glib.h>
+#include <glib-2.0/glib/gprintf.h>
 
 #define UNUSED __attribute__((unused))
 
@@ -85,5 +86,20 @@ util_source_remove(guint tag);
  */
 gboolean
 util_source_remove_by_data(gpointer data);
+
+/**
+ * Print error message.
+ */
+#define util_print_err(...) { \
+  g_fprintf(stderr, "ERROR: "); \
+  g_fprintf(stderr, __VA_ARGS__); \
+  g_fprintf(stderr, "\n"); \
+}
+
+/**
+ * Print error message of `error`.
+ */
+void
+util_print_error(GError *error);
 
 #endif /* UTIL_H_ */

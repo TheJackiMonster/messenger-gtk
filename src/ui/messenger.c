@@ -161,7 +161,7 @@ _account_secret_lookup(MESSENGER_Application *app,
 
   if (error)
   {
-    fprintf(stderr, "ERROR: Looking up secret failed\n");
+    util_print_err("Looking up secret failed");
   }
   else if ((success) && (secret) && (secret_len > 0))
   {

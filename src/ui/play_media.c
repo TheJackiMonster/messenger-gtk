@@ -494,13 +494,7 @@ msg_error_cb(UNUSED GstBus *bus,
 
   GError* error;
   gst_message_parse_error(msg, &error, NULL);
-
-  if (!error)
-    fprintf(stderr, "ERROR: Unknown error\n");
-  else if (error->message)
-    fprintf(stderr, "ERROR: %s (%d)\n", error->message, error->code);
-  else
-    fprintf(stderr, "ERROR: Unknown error (%d)\n", error->code);
+  util_print_error(error);
 
   _disable_video_processing(handle, TRUE);
 }

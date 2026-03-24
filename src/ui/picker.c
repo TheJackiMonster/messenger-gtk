@@ -63,7 +63,7 @@ _add_emoji_buttons(GtkFlowBox *flow_box,
 
     if (!utf8)
     {
-      fprintf(stderr, "ERROR: %s\n", error->message);
+      util_print_error(error);
       g_error_free(error);
       continue;
     }
@@ -134,7 +134,7 @@ _filter_emoji_buttons(GtkWidget* widget,
 
   if (!characters)
   {
-    fprintf(stderr, "ERROR: %s\n", error->message);
+    util_print_error(error);
     g_error_free(error);
     return;
   }
