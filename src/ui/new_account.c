@@ -120,9 +120,12 @@ handle_account_avatar_button_click(UNUSED GtkButton *button,
 
   GtkFileDialog *file_dialog = gtk_file_dialog_new();
 
+  if (!file_dialog)
+    return;
+
   gtk_file_dialog_open(
     file_dialog,
-    GTK_WINDOW(handle->dialog),
+    NULL,
     NULL,
     handle_account_avatar_dialog_selected,
     handle
@@ -182,7 +185,7 @@ ui_new_account_dialog_init(MESSENGER_Application *app,
     handle->account_avatar_button,
     "clicked",
     G_CALLBACK(handle_account_avatar_button_click),
-    handle->account_avatar
+    handle
   );
 
   handle->account_entry = GTK_ENTRY(

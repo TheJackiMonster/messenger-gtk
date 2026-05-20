@@ -482,7 +482,7 @@ handle_chats_search_changed(UNUSED GtkSearchEntry *search,
 }
 
 static void
-handle_main_window_close(UNUSED GtkWidget *window,
+handle_main_window_close(GtkWindow *window,
                          gpointer user_data)
 {
   g_assert(user_data);
@@ -497,6 +497,9 @@ handle_main_window_close(UNUSED GtkWidget *window,
 #endif
 
   ui_messenger_cleanup(&(app->ui.messenger));
+  
+  if (window)
+    gtk_window_destroy(window);
   
   account_cleanup_infos();
 
@@ -918,7 +921,8 @@ ui_messenger_cleanup(UI_MESSENGER_Handle *handle)
 {
   g_assert(handle);
 
-  g_object_unref(handle->builder);
+  if (handle->builder)
+    g_object_unref(handle->builder);
 
   if (handle->chat_entries)
     g_list_free_full(handle->chat_entries, (GDestroyNotify) ui_chat_entry_delete);
@@ -948,10 +952,5 @@ ui_messenger_close(UI_MESSENGER_Handle *handle)
   if (gtk_window_is_active(GTK_WINDOW(handle->main_window)))
     gtk_window_close(GTK_WINDOW(handle->main_window));
   else
-  {
-    GtkWindow *window = GTK_WINDOW(handle->main_window);
-
-    handle_main_window_close(GTK_WIDGET(handle->main_window), handle->app);
-    gtk_window_destroy(window);
-  }
+    handle_main_window_close(NULL, handle->app);
 }

@@ -761,6 +761,9 @@ application_exit(MESSENGER_Application *app,
   app->portal = NULL;
 #endif
 
+  if (app->application)
+    g_application_quit(G_APPLICATION(app->application));
+
   gst_deinit();
   pw_deinit();
 }
