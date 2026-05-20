@@ -61,6 +61,7 @@ typedef struct UI_CONTACT_INFO_Handle
 
   GtkDrawingArea *id_drawing_area;
   GtkEntry *id_entry;
+  GtkButton *copy_id_button;
 
   GtkColumnView *attributes_view;
   GListStore *attributes_list;

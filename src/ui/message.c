@@ -467,6 +467,9 @@ ui_message_new(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder[1], "media_button")
   );
 
+  gtk_widget_set_visible(GTK_WIDGET(handle->file_revealer), FALSE);
+  gtk_widget_set_visible(GTK_WIDGET(handle->media_revealer), FALSE);
+
   handle->app = app;
 
   g_object_set_qdata(G_OBJECT(handle->media_button), app->quarks.ui, handle);
@@ -487,7 +490,7 @@ ui_message_new(MESSENGER_Application *app,
       break;
   }
 
-  gtk_box_append(content_box, GTK_WIDGET(
+  gtk_box_prepend(content_box, GTK_WIDGET(
     ui_builder_get_widget(handle->builder[1], "message_content_box")
   ));
 
@@ -690,6 +693,7 @@ _update_file_message(UI_MESSAGE_Handle *handle,
 media_content:
   ui_label_set_text(handle->media_label, filename);
 
+  gtk_widget_set_visible(GTK_WIDGET(handle->media_revealer), TRUE);
   gtk_stack_set_visible_child(
     handle->content_stack,
     GTK_WIDGET(handle->media_revealer)
@@ -716,6 +720,7 @@ file_progress:
 file_content:
   ui_label_set_text(handle->filename_label, filename);
 
+  gtk_widget_set_visible(GTK_WIDGET(handle->file_revealer), TRUE);
   gtk_stack_set_visible_child(
     handle->content_stack,
     GTK_WIDGET(handle->file_revealer)

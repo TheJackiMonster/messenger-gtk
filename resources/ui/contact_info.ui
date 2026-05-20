@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!-- Created with Cambalache 1.0 -->
+<!-- Created with Cambalache 1.0.1 -->
 <!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
@@ -335,7 +335,9 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                               </object>
                             </child>
                             <child>
-                              <object class="GtkEntry" id="id_entry"/>
+                              <object class="GtkEntry" id="id_entry">
+                                <property name="editable">False</property>
+                              </object>
                             </child>
                             <child>
                               <object class="GtkButton" id="copy_id_button">

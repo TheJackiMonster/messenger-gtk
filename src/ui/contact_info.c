@@ -386,6 +386,23 @@ close_dialog:
 }
 
 static void
+handle_copy_id_button_click(UNUSED GtkButton *button,
+                            gpointer user_data)
+{
+  g_assert(user_data);
+
+  UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
+
+  const char *id_text = ui_entry_get_text(handle->id_entry);
+
+  GdkDisplay *display = gdk_display_get_default();
+  GdkClipboard *clipboard = gdk_display_get_clipboard(display);
+
+  if ((clipboard) && (strlen(id_text) > 0))
+    gdk_clipboard_set_text(clipboard, id_text);
+}
+
+static void
 handle_back_button_click(GtkButton *button,
                          gpointer user_data)
 {
@@ -1187,6 +1204,17 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
 
   handle->id_entry = GTK_ENTRY(
     ui_builder_get_widget(handle->builder, "id_entry")
+  );
+
+  handle->copy_id_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "copy_id_button")
+  );
+
+  g_signal_connect(
+    handle->copy_id_button,
+    "clicked",
+    G_CALLBACK(handle_copy_id_button_click),
+    handle
   );
 
   handle->attributes_view = GTK_COLUMN_VIEW(
