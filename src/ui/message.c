@@ -124,12 +124,18 @@ handle_file_button_click(GtkButton *button,
     GString* uri = g_string_new("file://");
     g_string_append(uri, preview);
 
-    if (!g_app_info_launch_default_for_uri(uri->str, NULL, NULL))
+    GdkDisplay *display = gdk_display_get_default();
+    GdkAppLaunchContext *context = gdk_display_get_app_launch_context(display);
+
+    if (!g_app_info_launch_default_for_uri(uri->str, G_APP_LAUNCH_CONTEXT(context), NULL))
     {
       application_chat_lock(app);
       GNUNET_CHAT_file_close_preview(file);
       application_chat_unlock(app);
     }
+
+    if (context)
+      g_object_unref(context);
 
     g_string_free(uri, TRUE);
   }
@@ -555,6 +561,8 @@ _message_media_supports_file_extension(const gchar *filename)
   if (0 == g_strcmp0(extension, ".mp3"))
     return TRUE;
   if (0 == g_strcmp0(extension, ".wav"))
+    return TRUE;
+  if (0 == g_strcmp0(extension, ".opus"))
     return TRUE;
 
   return FALSE;
