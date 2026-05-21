@@ -25,6 +25,7 @@
 #include "chat.h"
 
 #include <gdk/gdkkeysyms.h>
+#include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <stdlib.h>
 
@@ -584,6 +585,12 @@ _drop_any_recording(UI_CHAT_Handle *handle)
 {
   g_assert(handle);
 
+  if ((handle->record_pipeline) && (handle->recording))
+  {
+    gst_element_set_state(handle->record_pipeline, GST_STATE_NULL);
+    handle->recording = FALSE;
+  }
+
   if ((handle->play_pipeline) && (handle->playing))
   {
     gst_element_set_state(handle->play_pipeline, GST_STATE_NULL);
@@ -638,6 +645,45 @@ handle_send_popover_close(GtkPopover *popover,
 }
 
 static void
+_send_recording_as_file(MESSENGER_Application *app,
+                        UI_CHAT_Handle *handle)
+{
+  g_assert((app) && (handle));
+
+  if ((!handle->recorded) || (!handle->context) ||
+      (!handle->recording_filename[0]) ||
+      (gtk_revealer_get_child_revealed(handle->picker_revealer)))
+    return;
+  
+  UI_FILE_LOAD_ENTRY_Handle *file_load = ui_file_load_entry_new(app);
+
+  ui_label_set_text(file_load->file_label, handle->recording_filename);
+  gtk_progress_bar_set_fraction(file_load->load_progress_bar, 0.0);
+
+  application_chat_lock(app);
+
+  struct GNUNET_CHAT_File *file = GNUNET_CHAT_context_send_file(
+    handle->context,
+    handle->recording_filename,
+    handle_sending_recording_upload_file,
+    file_load
+  );
+
+  if (file)
+  {
+    file_create_info(file);
+
+    ui_chat_title_add_file_load(handle->title, file_load);
+  }
+  else if (file_load)
+    ui_file_load_entry_delete(file_load);
+
+  application_chat_unlock(app);
+
+  _drop_any_recording(handle);
+}
+
+static void
 handle_send_record_button_click(GtkMenuButton *button,
                                 gpointer user_data)
 {
@@ -649,47 +695,19 @@ handle_send_record_button_click(GtkMenuButton *button,
     g_object_get_qdata(G_OBJECT(button), app->quarks.ui)
   );
 
-  if ((handle->recorded) && (handle->context) &&
-      (handle->recording_filename[0]) &&
-      (!gtk_revealer_get_child_revealed(handle->picker_revealer)))
+  if (gtk_stack_get_visible_child(handle->send_stack) == handle->send_recording_box)
   {
-    UI_FILE_LOAD_ENTRY_Handle *file_load = ui_file_load_entry_new(app);
-
-    ui_label_set_text(file_load->file_label, handle->recording_filename);
-    gtk_progress_bar_set_fraction(file_load->load_progress_bar, 0.0);
-
-    application_chat_lock(app);
-
-    struct GNUNET_CHAT_File *file = GNUNET_CHAT_context_send_file(
-      handle->context,
-      handle->recording_filename,
-      handle_sending_recording_upload_file,
-      file_load
-    );
-
-    if (file)
-    {
-      file_create_info(file);
-
-      ui_chat_title_add_file_load(handle->title, file_load);
-    }
-    else if (file_load)
-      ui_file_load_entry_delete(file_load);
-
-    application_chat_unlock(app);
-
-    _drop_any_recording(handle);
+    _send_recording_as_file(app, handle);
     return;
   }
+  else if (gtk_stack_get_visible_child(handle->send_stack) == handle->send_text_box)
+  {
+    GtkTextView *text_view = GTK_TEXT_VIEW(
+      g_object_get_qdata(G_OBJECT(button), app->quarks.widget)
+    );
 
-  if (gtk_stack_get_visible_child(handle->send_stack) != handle->send_text_box)
-    return;
-
-  GtkTextView *text_view = GTK_TEXT_VIEW(
-    g_object_get_qdata(G_OBJECT(button), app->quarks.widget)
-  );
-
-  _send_text_from_view(app, handle, text_view);
+    _send_text_from_view(app, handle, text_view);
+  }
 }
 
 static void
@@ -706,9 +724,6 @@ handle_send_later_button_click(GtkButton *button,
 
   if (gtk_widget_is_visible(GTK_WIDGET(handle->send_popover)))
     gtk_popover_popdown(handle->send_popover);
-
-  if (gtk_stack_get_visible_child(handle->send_stack) != handle->send_text_box)
-    return;
 
   // TODO
 }
@@ -728,14 +743,102 @@ handle_send_now_button_click(GtkButton *button,
   if (gtk_widget_is_visible(GTK_WIDGET(handle->send_popover)))
     gtk_popover_popdown(handle->send_popover);
 
-  if (gtk_stack_get_visible_child(handle->send_stack) != handle->send_text_box)
+  GtkMenuButton *menu_button = GTK_MENU_BUTTON(handle->send_record_button);
+
+  handle_send_record_button_click(menu_button, app);
+}
+
+static void
+_switch_to_pre_recording(UI_CHAT_Handle *handle,
+                         gboolean force_reset)
+{
+  g_assert(handle);
+
+  if ((!force_reset) && (handle->send_recording_box == gtk_stack_get_visible_child(handle->send_stack)))
     return;
 
-  GtkTextView *text_view = GTK_TEXT_VIEW(
-    g_object_get_qdata(G_OBJECT(handle->send_record_button), app->quarks.widget)
+  gtk_button_set_icon_name(
+    handle->recording_play_button,
+    "media-playback-start-symbolic"
   );
 
-  _send_text_from_view(app, handle, text_view);
+  gtk_menu_button_set_icon_name(
+    handle->send_record_button,
+    "media-record-symbolic"
+  );
+
+  gtk_progress_bar_set_text(handle->recording_progress_bar, "00:00:00");
+  gtk_progress_bar_set_fraction(handle->recording_progress_bar, 0.0);
+
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->recording_play_button), FALSE);
+  gtk_stack_set_visible_child(handle->send_stack, handle->send_recording_box);
+}
+
+static void
+_start_recording(UI_CHAT_Handle *handle)
+{
+  g_assert(handle);
+
+  if ((handle->recorded) || (!(handle->record_pipeline)) ||
+      (handle->recording_filename[0]) || (handle->recording) ||
+      (gtk_revealer_get_child_revealed(handle->picker_revealer)))
+    return;
+
+  strcpy(handle->recording_filename, "/tmp/rec_XXXXXX.ogg");
+
+  int fd = mkstemps(handle->recording_filename, 4);
+
+  if (-1 == fd)
+    return;
+  else
+    close(fd);
+
+  if ((handle->play_pipeline) && (handle->playing))
+  {
+    gst_element_set_state(handle->play_pipeline, GST_STATE_NULL);
+    handle->playing = FALSE;
+  }
+
+  _switch_to_pre_recording(handle, FALSE);
+
+  g_object_set(
+    G_OBJECT(handle->record_sink),
+    "location",
+    handle->recording_filename,
+    NULL
+  );
+
+  gst_element_set_state(handle->record_pipeline, GST_STATE_PLAYING);
+  handle->recording = TRUE;
+
+  gtk_menu_button_set_icon_name(
+    handle->send_record_button,
+    "media-playback-stop"
+  );
+}
+
+static void
+_stop_recording(UI_CHAT_Handle *handle)
+{
+  g_assert(handle);
+
+  if ((handle->recorded) || (!(handle->record_pipeline)) ||
+      (!(handle->recording_filename[0])) || (!handle->recording) ||
+      (gtk_revealer_get_child_revealed(handle->picker_revealer)) ||
+      (handle->send_recording_box != gtk_stack_get_visible_child(
+	  handle->send_stack)))
+    return;
+
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->recording_play_button), TRUE);
+
+  gst_element_set_state(handle->record_pipeline, GST_STATE_NULL);
+  handle->recording = FALSE;
+  handle->recorded = TRUE;
+
+  gtk_menu_button_set_icon_name(
+    handle->send_record_button,
+    "mail-send-symbolic"
+  );
 }
 
 static void
@@ -761,75 +864,43 @@ handle_send_record_button_pressed(GtkGestureLongPress *gesture,
     g_object_get_qdata(G_OBJECT(widget), app->quarks.ui)
   );
 
-  GtkTextBuffer *buffer = gtk_text_view_get_buffer(text_view);
-
-  GtkTextIter start, end;
-  gtk_text_buffer_get_start_iter(buffer, &start);
-  gtk_text_buffer_get_end_iter(buffer, &end);
-
-  gchar *text = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);
-  const size_t text_len = strlen(text);
-
-  g_free(text);
-
-  if (0 < text_len)
+  if (gtk_stack_get_visible_child(handle->send_stack) == handle->send_text_box)
   {
-    gtk_menu_button_set_popover(
-      handle->send_record_button,
-      GTK_WIDGET(handle->send_popover)
-    );
+    GtkTextBuffer *buffer = gtk_text_view_get_buffer(text_view);
 
-    if (!gtk_widget_is_visible(GTK_WIDGET(handle->send_popover)))
-      gtk_popover_popup(handle->send_popover);
+    GtkTextIter start, end;
+    gtk_text_buffer_get_start_iter(buffer, &start);
+    gtk_text_buffer_get_end_iter(buffer, &end);
 
-    return;
+    gchar *text = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);
+    const size_t text_len = strlen(text);
+
+    g_free(text);
+
+    if (0 >= text_len)
+    {
+      _start_recording(handle);
+      return;
+    }
+  }
+  else if (gtk_stack_get_visible_child(handle->send_stack) == handle->send_recording_box)
+  {
+    if (handle->recording)
+      _stop_recording(handle);
+    else if (!handle->recorded)
+    {
+      _start_recording(handle);
+      return;
+    }
   }
 
-  if ((handle->recorded) || (!(handle->record_pipeline)) ||
-      (handle->recording_filename[0]) ||
-      (gtk_revealer_get_child_revealed(handle->picker_revealer)) ||
-      (handle->send_text_box != gtk_stack_get_visible_child(handle->send_stack)))
-    return;
-
-  strcpy(handle->recording_filename, "/tmp/rec_XXXXXX.ogg");
-
-  int fd = mkstemps(handle->recording_filename, 4);
-
-  if (-1 == fd)
-    return;
-  else
-    close(fd);
-
-  if ((handle->play_pipeline) && (handle->playing))
-  {
-    gst_element_set_state(handle->play_pipeline, GST_STATE_NULL);
-    handle->playing = FALSE;
-  }
-
-  gtk_button_set_icon_name(
-    handle->recording_play_button,
-    "media-playback-start-symbolic"
-  );
-
-  gtk_menu_button_set_icon_name(
+  gtk_menu_button_set_popover(
     handle->send_record_button,
-    "media-record-symbolic"
+    GTK_WIDGET(handle->send_popover)
   );
 
-  gtk_progress_bar_set_text(handle->recording_progress_bar, "00:00:00");
-  gtk_progress_bar_set_fraction(handle->recording_progress_bar, 0.0);
-
-  gtk_widget_set_sensitive(GTK_WIDGET(handle->recording_play_button), FALSE);
-  gtk_stack_set_visible_child(handle->send_stack, handle->send_recording_box);
-
-  g_object_set(
-    G_OBJECT(handle->record_sink),
-    "location",
-    handle->recording_filename,
-    NULL
-  );
-
-  gst_element_set_state(handle->record_pipeline, GST_STATE_PLAYING);
+  if (!gtk_widget_is_visible(GTK_WIDGET(handle->send_popover)))
+    gtk_popover_popup(handle->send_popover);
 }
 
 static void
@@ -851,44 +922,44 @@ handle_send_record_button_cancelled(GtkGestureLongPress *gesture,
 
   if (gtk_stack_get_visible_child(handle->send_stack) == handle->send_text_box)
   {
-    handle_send_record_button_click(GTK_MENU_BUTTON(widget), user_data);
-    return;
+    GtkTextView *text_view = GTK_TEXT_VIEW(
+      g_object_get_qdata(G_OBJECT(widget), app->quarks.widget)
+    );
+
+    GtkTextBuffer *buffer = gtk_text_view_get_buffer(text_view);
+
+    GtkTextIter start, end;
+    gtk_text_buffer_get_start_iter(buffer, &start);
+    gtk_text_buffer_get_end_iter(buffer, &end);
+
+    gchar *text = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);
+    const size_t text_len = strlen(text);
+
+    g_free(text);
+
+    if (0 >= text_len)
+    {
+      _switch_to_pre_recording(handle, TRUE);
+      return;
+    }
+  }
+  else if (gtk_stack_get_visible_child(handle->send_stack) == handle->send_recording_box)
+  {
+    if (handle->recording)
+    {
+      _stop_recording(handle);
+      return;
+    }
+    else if (!handle->recorded)
+    {
+      _start_recording(handle);
+      return;
+    }
   }
 
-  GtkTextView *text_view = GTK_TEXT_VIEW(
-    g_object_get_qdata(G_OBJECT(widget), app->quarks.widget)
-  );
+  GtkMenuButton *menu_button = GTK_MENU_BUTTON(handle->send_record_button);
 
-  GtkTextBuffer *buffer = gtk_text_view_get_buffer(text_view);
-
-  GtkTextIter start, end;
-  gtk_text_buffer_get_start_iter(buffer, &start);
-  gtk_text_buffer_get_end_iter(buffer, &end);
-
-  gchar *text = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);
-  const size_t text_len = strlen(text);
-
-  g_free(text);
-
-  if (0 < text_len)
-    return;
-
-  if ((handle->recorded) || (!(handle->record_pipeline)) ||
-      (!(handle->recording_filename[0])) ||
-      (gtk_revealer_get_child_revealed(handle->picker_revealer)) ||
-      (handle->send_recording_box != gtk_stack_get_visible_child(
-	  handle->send_stack)))
-    return;
-
-  gtk_widget_set_sensitive(GTK_WIDGET(handle->recording_play_button), TRUE);
-
-  gst_element_set_state(handle->record_pipeline, GST_STATE_NULL);
-  handle->recorded = TRUE;
-
-  gtk_menu_button_set_icon_name(
-    handle->send_record_button,
-    "mail-send-symbolic"
-  );
+  handle_send_record_button_click(menu_button, app);
 }
 
 static gboolean

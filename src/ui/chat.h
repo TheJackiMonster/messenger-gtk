@@ -42,6 +42,7 @@ typedef struct UI_CHAT_TITLE_Handle UI_CHAT_TITLE_Handle;
 
 typedef struct UI_CHAT_Handle
 {
+  gboolean recording;
   gboolean recorded;
   gboolean playing;
 
