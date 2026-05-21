@@ -42,8 +42,6 @@ typedef struct UI_CHAT_TITLE_Handle UI_CHAT_TITLE_Handle;
 
 typedef struct UI_CHAT_Handle
 {
-  gint64 send_pressed_time;
-
   gboolean recorded;
   gboolean playing;
 

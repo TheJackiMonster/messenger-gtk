@@ -148,6 +148,8 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                 </child>
                 <child>
                   <object class="GtkMenuButton" id="send_record_button">
+                    <property name="css-classes">send-button
+</property>
                     <property name="direction">up</property>
                     <property name="icon-name">audio-input-microphone-symbolic</property>
                     <property name="popover">

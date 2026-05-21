@@ -133,6 +133,15 @@
 	font-size: 12px;
 }
 
+.send-button > button {
+	background-color: mix(@theme_bg_color, @theme_selected_bg_color, 0.8);
+	color: @theme_selected_fg_color;
+}
+
+.send-button:hover > button, .send-button > button:hover {
+	background-color: @theme_selected_bg_color;
+}
+
 .picker-switcher-bar {
 	border-top: none;
 }

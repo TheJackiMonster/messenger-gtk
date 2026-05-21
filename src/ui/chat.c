@@ -550,8 +550,7 @@ handle_send_text_buffer_changed(GtkTextBuffer *buffer,
 static void
 _send_text_from_view(MESSENGER_Application *app,
                      UI_CHAT_Handle *handle,
-                     GtkTextView *text_view,
-                     gint64 action_time)
+                     GtkTextView *text_view)
 {
   g_assert((app) && (handle) && (text_view));
 
@@ -566,12 +565,6 @@ _send_text_from_view(MESSENGER_Application *app,
   if (0 == strlen(text))
   {
     g_free(text);
-    return;
-  }
-
-  if (action_time >= UI_CHAT_SEND_BUTTON_HOLD_INTERVAL)
-  {
-    gtk_popover_popup(handle->send_popover);
     return;
   }
 
@@ -634,6 +627,17 @@ handle_sending_recording_upload_file(UNUSED void *cls,
 }
 
 static void
+handle_send_popover_close(GtkPopover *popover,
+                          gpointer user_data)
+{
+  g_assert((popover) && (user_data));
+
+  GtkMenuButton *send_record_button = GTK_MENU_BUTTON(user_data);
+
+  gtk_menu_button_set_popover(send_record_button, NULL);
+}
+
+static void
 handle_send_record_button_click(GtkMenuButton *button,
                                 gpointer user_data)
 {
@@ -685,7 +689,7 @@ handle_send_record_button_click(GtkMenuButton *button,
     g_object_get_qdata(G_OBJECT(button), app->quarks.widget)
   );
 
-  _send_text_from_view(app, handle, text_view, handle->send_pressed_time);
+  _send_text_from_view(app, handle, text_view);
 }
 
 static void
@@ -699,8 +703,6 @@ handle_send_later_button_click(GtkButton *button,
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) (
     g_object_get_qdata(G_OBJECT(button), app->quarks.ui)
   );
-
-  handle->send_pressed_time = 0;
 
   if (gtk_widget_is_visible(GTK_WIDGET(handle->send_popover)))
     gtk_popover_popdown(handle->send_popover);
@@ -733,12 +735,11 @@ handle_send_now_button_click(GtkButton *button,
     g_object_get_qdata(G_OBJECT(handle->send_record_button), app->quarks.widget)
   );
 
-  _send_text_from_view(app, handle, text_view, 0);
+  _send_text_from_view(app, handle, text_view);
 }
 
 static void
-handle_send_record_button_pressed(GtkGestureClick *gesture,
-                                  int n_press,
+handle_send_record_button_pressed(GtkGestureLongPress *gesture,
                                   double x,
                                   double y,
                                   gpointer user_data)
@@ -746,13 +747,6 @@ handle_send_record_button_pressed(GtkGestureClick *gesture,
   g_assert((gesture) && (user_data));
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
-
-  guint button = gtk_gesture_single_get_button(
-    GTK_GESTURE_SINGLE(gesture)
-  );
-
-  if (1 != button)
-    return;
 
   GtkWidget *widget = g_object_get_qdata(
     G_OBJECT(gesture),
@@ -767,8 +761,6 @@ handle_send_record_button_pressed(GtkGestureClick *gesture,
     g_object_get_qdata(G_OBJECT(widget), app->quarks.ui)
   );
 
-  handle->send_pressed_time = g_get_monotonic_time();
-
   GtkTextBuffer *buffer = gtk_text_view_get_buffer(text_view);
 
   GtkTextIter start, end;
@@ -781,7 +773,17 @@ handle_send_record_button_pressed(GtkGestureClick *gesture,
   g_free(text);
 
   if (0 < text_len)
+  {
+    gtk_menu_button_set_popover(
+      handle->send_record_button,
+      GTK_WIDGET(handle->send_popover)
+    );
+
+    if (!gtk_widget_is_visible(GTK_WIDGET(handle->send_popover)))
+      gtk_popover_popup(handle->send_popover);
+
     return;
+  }
 
   if ((handle->recorded) || (!(handle->record_pipeline)) ||
       (handle->recording_filename[0]) ||
@@ -831,19 +833,12 @@ handle_send_record_button_pressed(GtkGestureClick *gesture,
 }
 
 static void
-handle_send_record_button_released(GtkGestureClick *gesture,
-                                  int n_press,
-                                  double x,
-                                  double y,
-                                  gpointer user_data)
+handle_send_record_button_cancelled(GtkGestureLongPress *gesture,
+                                    gpointer user_data)
 {
   g_assert((gesture) && (user_data));
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
-
-  guint button = gtk_gesture_single_get_button(
-    GTK_GESTURE_SINGLE(gesture)
-  );
 
   GtkWidget *widget = g_object_get_qdata(
     G_OBJECT(gesture),
@@ -854,22 +849,15 @@ handle_send_record_button_released(GtkGestureClick *gesture,
     g_object_get_qdata(G_OBJECT(widget), app->quarks.ui)
   );
 
-  if ((gtk_stack_get_visible_child(handle->send_stack) == handle->send_text_box) &&
-      (3 == button))
+  if (gtk_stack_get_visible_child(handle->send_stack) == handle->send_text_box)
   {
-    handle->send_pressed_time = UI_CHAT_SEND_BUTTON_HOLD_INTERVAL;
-
     handle_send_record_button_click(GTK_MENU_BUTTON(widget), user_data);
     return;
   }
-  else if (1 != button)
-    return;
 
   GtkTextView *text_view = GTK_TEXT_VIEW(
     g_object_get_qdata(G_OBJECT(widget), app->quarks.widget)
   );
-
-  handle->send_pressed_time = g_get_monotonic_time() - handle->send_pressed_time;
 
   GtkTextBuffer *buffer = gtk_text_view_get_buffer(text_view);
 
@@ -926,7 +914,7 @@ handle_send_text_key_press (GtkEventControllerKey *controller,
     g_object_get_qdata(G_OBJECT(widget), app->quarks.ui)
   );
 
-  _send_text_from_view(app, handle, GTK_TEXT_VIEW(widget), 0);
+  _send_text_from_view(app, handle, GTK_TEXT_VIEW(widget));
   return TRUE;
 }
 
@@ -1463,6 +1451,8 @@ ui_chat_new(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder, "send_later_button")
   );
 
+  gtk_menu_button_set_popover(handle->send_record_button, NULL);
+
   GtkTextBuffer *send_text_buffer = gtk_text_view_get_buffer(
     handle->send_text_view
   );
@@ -1475,10 +1465,10 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   g_signal_connect(
-    handle->send_record_button,
-    "activate",
-    G_CALLBACK(handle_send_record_button_click),
-    app
+    handle->send_popover,
+    "closed",
+    G_CALLBACK(handle_send_popover_close),
+    handle->send_record_button
   );
 
   g_signal_connect(
@@ -1495,30 +1485,32 @@ ui_chat_new(MESSENGER_Application *app,
     app
   );
 
-  GtkGesture *send_record_gesture = gtk_gesture_click_new();
+  GtkGesture *popover_gesture = gtk_gesture_long_press_new();
+
+  gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(popover_gesture), 1);
 
   g_object_set_qdata(
-    G_OBJECT(send_record_gesture),
+    G_OBJECT(popover_gesture),
     app->quarks.widget,
     handle->send_record_button
   );
 
   gtk_widget_add_controller(
     GTK_WIDGET(handle->send_record_button),
-    GTK_EVENT_CONTROLLER(send_record_gesture)
+    GTK_EVENT_CONTROLLER(popover_gesture)
   );
 
   g_signal_connect(
-    send_record_gesture,
+    popover_gesture,
     "pressed",
     G_CALLBACK(handle_send_record_button_pressed),
     app
   );
 
   g_signal_connect(
-    send_record_gesture,
-    "released",
-    G_CALLBACK(handle_send_record_button_released),
+    popover_gesture,
+    "cancelled",
+    G_CALLBACK(handle_send_record_button_cancelled),
     app
   );
 
