@@ -818,27 +818,32 @@ _start_recording(UI_CHAT_Handle *handle)
 }
 
 static void
-_stop_recording(UI_CHAT_Handle *handle)
+_stop_recording(UI_CHAT_Handle *handle,
+                gboolean force_stop)
 {
   g_assert(handle);
 
   if ((handle->recorded) || (!(handle->record_pipeline)) ||
-      (!(handle->recording_filename[0])) || (!handle->recording) ||
+      (!(handle->recording_filename[0])) ||
       (gtk_revealer_get_child_revealed(handle->picker_revealer)) ||
       (handle->send_recording_box != gtk_stack_get_visible_child(
 	  handle->send_stack)))
     return;
-
-  gtk_widget_set_sensitive(GTK_WIDGET(handle->recording_play_button), TRUE);
-
-  gst_element_set_state(handle->record_pipeline, GST_STATE_NULL);
+  
   handle->recording = FALSE;
-  handle->recorded = TRUE;
 
-  gtk_menu_button_set_icon_name(
-    handle->send_record_button,
-    "mail-send-symbolic"
-  );
+  if (force_stop)
+  {
+    gtk_widget_set_sensitive(GTK_WIDGET(handle->recording_play_button), TRUE);
+
+    gst_element_set_state(handle->record_pipeline, GST_STATE_NULL);
+    handle->recorded = TRUE;
+
+    gtk_menu_button_set_icon_name(
+      handle->send_record_button,
+      "mail-send-symbolic"
+    );
+  }
 }
 
 static void
@@ -886,7 +891,7 @@ handle_send_record_button_pressed(GtkGestureLongPress *gesture,
   else if (gtk_stack_get_visible_child(handle->send_stack) == handle->send_recording_box)
   {
     if (handle->recording)
-      _stop_recording(handle);
+      _stop_recording(handle, TRUE);
     else if (!handle->recorded)
     {
       _start_recording(handle);
@@ -947,7 +952,7 @@ handle_send_record_button_cancelled(GtkGestureLongPress *gesture,
   {
     if (handle->recording)
     {
-      _stop_recording(handle);
+      _stop_recording(handle, FALSE);
       return;
     }
     else if (!handle->recorded)
@@ -1113,7 +1118,7 @@ _record_timer_func(gpointer user_data)
   gtk_progress_bar_set_text(handle->recording_progress_bar, time_string->str);
   g_string_free(time_string, TRUE);
 
-  if (!(handle->recorded))
+  if (handle->recording)
   {
     handle->record_time++;
     handle->record_timer = util_timeout_add_seconds(
@@ -1123,7 +1128,12 @@ _record_timer_func(gpointer user_data)
     );
   }
   else
+  {
+    if (!handle->recorded)
+      _stop_recording(handle, TRUE);
+
     handle->record_timer = 0;
+  }
 
   return FALSE;
 }
