@@ -35,7 +35,6 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                     <property name="hexpand">True</property>
                   </object>
                 </property>
-                <property name="show-close-button">True</property>
               </object>
             </child>
             <child>
@@ -74,6 +73,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                             <property name="spacing">4</property>
                             <child>
                               <object class="GtkButton" id="attach_file_button">
+                                <property name="has-frame">False</property>
                                 <property name="icon-name">mail-attachment-symbolic</property>
                                 <property name="valign">center</property>
                               </object>
@@ -102,8 +102,9 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                               </object>
                             </child>
                             <child>
-                              <object class="GtkButton" id="emoji_button">
-                                <property name="icon-name">face-smile-symbolic</property>
+                              <object class="GtkToggleButton" id="emoji_button">
+                                <property name="has-frame">False</property>
+                                <property name="icon-name">face-smile</property>
                                 <property name="valign">center</property>
                               </object>
                             </child>
@@ -161,6 +162,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                               <object class="GtkButton" id="send_later_button">
                                 <property name="has-frame">False</property>
                                 <property name="label">Send Later</property>
+                                <property name="sensitive">False</property>
                               </object>
                             </child>
                             <child>

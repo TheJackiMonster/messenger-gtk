@@ -90,8 +90,8 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                   </object>
                 </child>
                 <child>
-                  <object class="GtkButton" id="chat_search_button">
-                    <property name="icon-name">edit-find-symbolic</property>
+                  <object class="GtkToggleButton" id="chat_search_button">
+                    <property name="icon-name">system-search-symbolic</property>
                   </object>
                 </child>
                 <child>

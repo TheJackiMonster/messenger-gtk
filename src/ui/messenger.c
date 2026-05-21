@@ -467,7 +467,10 @@ handle_search_button_click(UNUSED GtkButton *button,
     gtk_editable_set_text(GTK_EDITABLE(handle->chats_search_entry), "");
   }
   else
+  {
     gtk_stack_set_visible_child_name(handle->chats_title_stack, "search_page");
+    gtk_widget_grab_focus(GTK_WIDGET(handle->chats_search_entry));
+  }
 }
 
 static void
@@ -742,18 +745,6 @@ ui_messenger_init(MESSENGER_Application *app,
 
   handle->chats_search_entry = GTK_SEARCH_ENTRY(
     ui_builder_get_widget(handle->builder, "chats_search_entry")
-  );
-
-  handle->search_icon_stack = GTK_STACK(
-    ui_builder_get_widget(handle->builder, "search_icon_stack")
-  );
-
-  g_object_bind_property(
-    handle->chats_title_stack,
-    "visible_child_name",
-    handle->search_icon_stack,
-    "visible_child_name",
-    G_BINDING_SYNC_CREATE
   );
 
   handle->chats_listbox = GTK_LIST_BOX(

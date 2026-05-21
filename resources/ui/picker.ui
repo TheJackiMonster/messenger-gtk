@@ -54,8 +54,8 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                         <property name="hexpand">True</property>
                       </object>
                     </property>
-                    <property name="search-mode-enabled">True</property>
-                    <property name="show-close-button">True</property>
+                    <property name="margin-end">4</property>
+                    <property name="margin-start">4</property>
                   </object>
                 </child>
                 <child>
@@ -300,9 +300,8 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
         <property name="css-classes">picker-switcher-box</property>
         <property name="spacing">4</property>
         <child>
-          <object class="GtkButton" id="search_button">
-            <property name="css-classes">
-</property>
+          <object class="GtkToggleButton" id="search_button">
+            <property name="has-frame">False</property>
             <property name="icon-name">system-search-symbolic</property>
             <property name="valign">center</property>
           </object>
@@ -318,6 +317,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
           <object class="GtkButton" id="settings_button">
             <property name="css-classes">
 </property>
+            <property name="has-frame">False</property>
             <property name="icon-name">preferences-other-symbolic</property>
             <property name="valign">center</property>
           </object>

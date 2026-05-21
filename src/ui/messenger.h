@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -74,7 +74,6 @@ typedef struct UI_MESSENGER_Handle
   GtkButton *chats_search_button;
   
   GtkSearchEntry *chats_search_entry;
-  GtkStack *search_icon_stack;
 
   GtkListBox *chats_listbox;
 

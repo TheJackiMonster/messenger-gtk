@@ -111,32 +111,8 @@ status</property>
                       </object>
                     </child>
                     <child type="end">
-                      <object class="GtkButton" id="chats_search_button">
-                        <property name="child">
-                          <object class="GtkStack" id="search_icon_stack">
-                            <child>
-                              <object class="GtkStackPage">
-                                <property name="child">
-                                  <object class="GtkImage">
-                                    <property name="icon-name">edit-find-symbolic</property>
-                                  </object>
-                                </property>
-                                <property name="name">search_page</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkStackPage">
-                                <property name="child">
-                                  <object class="GtkImage">
-                                    <property name="icon-name">window-close-symbolic</property>
-                                  </object>
-                                </property>
-                                <property name="name">close_search_page</property>
-                              </object>
-                            </child>
-                          </object>
-                        </property>
-                        <property name="has-frame">False</property>
+                      <object class="GtkToggleButton" id="chats_search_button">
+                        <property name="icon-name">system-search-symbolic</property>
                       </object>
                     </child>
                   </object>
