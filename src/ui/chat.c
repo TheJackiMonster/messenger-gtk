@@ -55,6 +55,78 @@ handle_chat_details_via_button_click(UNUSED GtkButton* button,
 }
 
 static void
+_adjust_auto_scrolling(UI_CHAT_Handle *handle,
+                       gboolean enabled)
+{
+  g_assert(handle);
+
+  if ((!enabled) && (handle->scroll_timer))
+  {
+    util_source_remove(handle->scroll_timer);
+    handle->scroll_timer = 0;
+  }
+
+  handle->auto_scrolling = enabled;
+}
+
+static void
+handle_chat_scrolled_window_edge_reached(GtkScrolledWindow *scrolled_window,
+                                         GtkPositionType position,
+                                         gpointer user_data)
+{
+  g_assert((scrolled_window) && (user_data));
+
+  UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
+
+  _adjust_auto_scrolling(handle, GTK_POS_BOTTOM == position);
+}
+
+static void
+handle_chat_scrolled_window_vadjustment_value_changed(GtkAdjustment* vadjustment,
+                                                      gpointer user_data)
+{
+  g_assert((vadjustment) && (user_data));
+
+  UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
+
+  double value = gtk_adjustment_get_value(vadjustment);
+  double upper = gtk_adjustment_get_upper(vadjustment);
+  double page_size = gtk_adjustment_get_page_size(vadjustment);
+
+  double edge_value = upper - page_size;
+
+  if ((handle->auto_scrolling) && (value < handle->edge_value))
+    _adjust_auto_scrolling(handle, FALSE);
+
+  handle->edge_value = edge_value;
+}
+
+static void
+_connect_handle_scroll_signal(UI_CHAT_Handle *handle,
+                              gboolean connected)
+{
+  if (((!connected) == (!handle->scroll_signal)))
+    return;
+
+  GtkAdjustment *vadjustment = gtk_scrolled_window_get_vadjustment(
+    handle->chat_scrolled_window
+  );
+
+  if (connected)
+    handle->scroll_signal = g_signal_connect(
+      vadjustment,
+      "value-changed",
+      G_CALLBACK(handle_chat_scrolled_window_vadjustment_value_changed),
+      handle
+    );
+  else
+  {
+    g_signal_handler_disconnect(vadjustment, handle->scroll_signal);
+    handle->scroll_signal = 0;
+  }
+}
+
+static void
 handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
                                            GtkListBoxRow *row,
                                            gpointer user_data)
@@ -109,30 +181,6 @@ handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
     &(app->ui.contact_info),
     GTK_WINDOW(app->ui.messenger.main_window)
   );
-}
-
-static void
-handle_chat_messages_listbox_realize(UNUSED GtkWidget *widget,
-                                     gpointer user_data)
-{
-  g_assert(user_data);
-
-  UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
-
-  GtkAdjustment *adjustment = gtk_scrolled_window_get_vadjustment(
-      handle->chat_scrolled_window
-  );
-
-  const gdouble value = gtk_adjustment_get_value(adjustment);
-  const gdouble upper = gtk_adjustment_get_upper(adjustment);
-  const gdouble page_size = gtk_adjustment_get_page_size(adjustment);
-
-  const gdouble edge_value = upper - page_size;
-
-  if (value >= handle->edge_value)
-    gtk_adjustment_set_value(adjustment, edge_value);
-
-  handle->edge_value = upper - page_size;
 }
 
 static void
@@ -1432,6 +1480,15 @@ ui_chat_new(MESSENGER_Application *app,
   );
 
   g_signal_connect(
+    handle->chat_scrolled_window,
+    "edge-reached",
+    G_CALLBACK(handle_chat_scrolled_window_edge_reached),
+    handle
+  );
+
+  _connect_handle_scroll_signal(handle, TRUE);
+
+  g_signal_connect(
     handle->chat_contacts_listbox,
     "row-activated",
     G_CALLBACK(handle_chat_contacts_listbox_row_activated),
@@ -1476,13 +1533,6 @@ ui_chat_new(MESSENGER_Application *app,
     "selected-rows-changed",
     G_CALLBACK(handle_chat_messages_selected_rows_changed),
     handle->title
-  );
-
-  g_signal_connect(
-    handle->messages_listbox,
-    "realize",
-    G_CALLBACK(handle_chat_messages_listbox_realize),
-    handle
   );
 
   handle->send_stack = GTK_STACK(
@@ -1714,6 +1764,8 @@ ui_chat_new(MESSENGER_Application *app,
     G_CALLBACK(handle_picker_button_click),
     handle
   );
+
+  _adjust_auto_scrolling(handle, TRUE);
 
   return handle;
 }
@@ -2061,6 +2113,8 @@ ui_chat_delete(UI_CHAT_Handle *handle)
 
   ui_chat_title_delete(handle->title);
 
+  _adjust_auto_scrolling(handle, FALSE);
+
   g_object_unref(handle->builder);
 
   if (handle->record_pipeline)
@@ -2087,6 +2141,45 @@ ui_chat_delete(UI_CHAT_Handle *handle)
   g_free(handle);
 }
 
+static gboolean
+_auto_scroll_func(gpointer user_data)
+{
+  g_assert(user_data);
+
+  UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
+
+  handle->scroll_timer = 0;
+
+  GtkAdjustment *vadjustment = gtk_scrolled_window_get_vadjustment(
+    handle->chat_scrolled_window
+  );
+
+  double upper = gtk_adjustment_get_upper(vadjustment);
+  double page_size = gtk_adjustment_get_page_size(vadjustment);
+
+  _connect_handle_scroll_signal(handle, FALSE);
+  gtk_adjustment_set_value(vadjustment, upper - page_size);
+  _connect_handle_scroll_signal(handle, TRUE);
+
+  return FALSE;
+}
+
+static void
+_auto_scroll(UI_CHAT_Handle *handle,
+             gboolean quick_scroll)
+{
+  g_assert(handle);
+
+  if (handle->scroll_timer)
+    util_source_remove(handle->scroll_timer);
+
+  handle->scroll_timer = util_timeout_add(
+    quick_scroll? 10 : 100,
+    _auto_scroll_func,
+    handle
+  );
+}
+
 void
 ui_chat_add_message(UI_CHAT_Handle *handle,
                     MESSENGER_Application *app,
@@ -2103,6 +2196,9 @@ ui_chat_add_message(UI_CHAT_Handle *handle,
   g_object_set_qdata(G_OBJECT(row), app->quarks.ui, message);
 
   gtk_list_box_invalidate_sort(handle->messages_listbox);
+
+  if (handle->auto_scrolling)
+    _auto_scroll(handle, FALSE);
 }
 
 void
@@ -2169,4 +2265,13 @@ ui_chat_is_overlay_revealed(UI_CHAT_Handle *handle)
   AdwOverlaySplitView* overlay = handle->chat_details_overlay;
 
   return adw_overlay_split_view_get_show_sidebar(overlay);
+}
+
+void
+ui_chat_focus(UI_CHAT_Handle *handle)
+{
+  g_assert(handle);
+
+  if (handle->auto_scrolling)
+    _auto_scroll(handle, TRUE);
 }

@@ -66,7 +66,10 @@ typedef struct UI_CHAT_Handle
   struct GNUNET_CHAT_Context *context;
 
   UI_CHAT_TITLE_Handle *title;
-  gdouble edge_value;
+  gboolean auto_scrolling;
+  double edge_value;
+  guint scroll_signal;
+  guint scroll_timer;
 
   GtkBuilder *builder;
   GtkWidget *chat_box;
@@ -213,5 +216,14 @@ ui_chat_set_overlay_revealed(UI_CHAT_Handle *handle,
  */
 gboolean
 ui_chat_is_overlay_revealed(UI_CHAT_Handle *handle);
+
+/**
+ * Focuses on the given chat handle causing it
+ * to scroll to its bottom of the messages list box.
+ *
+ * @param handle Chat handle
+ */
+void
+ui_chat_focus(UI_CHAT_Handle *handle);
 
 #endif /* UI_CHAT_H_ */

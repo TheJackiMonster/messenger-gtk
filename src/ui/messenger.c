@@ -369,6 +369,9 @@ handle_chats_listbox_row_activated(UNUSED GtkListBox* listbox,
     return;
 
   UI_MESSENGER_Handle *ui = &(app->ui.messenger);
+
+  if (gtk_stack_get_visible_child(ui->chats_stack) != entry->chat->chat_box)
+    ui_chat_focus(entry->chat);
   
   adw_navigation_split_view_set_show_content(ui->split_view, true);
 
