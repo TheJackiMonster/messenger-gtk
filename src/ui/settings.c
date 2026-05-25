@@ -175,15 +175,51 @@ handle_general_combo_box_notify(GObject* object,
   *duration = msg_delay_get_duration(delay);
 }
 
+static enum GNUNET_GenericReturnValue
+_iterate_unblocking_contacts(void *cls,
+                             UNUSED struct GNUNET_CHAT_Handle *handle,
+                             struct GNUNET_CHAT_Contact *contact)
+{
+  g_assert((cls) && (contact));
+
+  MESSENGER_Application *app = (MESSENGER_Application*) cls;
+
+  if ((GNUNET_YES == GNUNET_CHAT_contact_is_owned(contact)) ||
+      (GNUNET_YES != GNUNET_CHAT_contact_is_blocked(contact)))
+    return GNUNET_YES;
+  
+  application_chat_lock(app);
+  GNUNET_CHAT_contact_set_blocked(contact, GNUNET_NO);
+  application_chat_unlock(app);
+
+  return GNUNET_YES;
+}
+
+void
+reload_blocked_contacts(MESSENGER_Application *app,
+                        UI_SETTINGS_Handle *handle,
+                        gboolean forced_zero);
+
 static void
-handle_unblock_all_button_click(UNUSED GtkButton *button,
+handle_unblock_all_button_click(GtkButton *button,
                                 gpointer user_data)
 {
   g_assert(user_data);
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  // TODO
+  UI_SETTINGS_Handle *handle = (UI_SETTINGS_Handle*) g_object_get_qdata(
+    G_OBJECT(button),
+    app->quarks.ui
+  );
+
+  GNUNET_CHAT_iterate_contacts(
+    app->chat.messenger.handle,
+    _iterate_unblocking_contacts,
+    app
+  );
+
+  reload_blocked_contacts(app, handle, TRUE);
 }
 
 static void
@@ -365,6 +401,61 @@ _iterate_blocked_contacts(void *cls,
 }
 
 void
+reload_blocked_contacts(MESSENGER_Application *app,
+                        UI_SETTINGS_Handle *handle,
+                        gboolean forced_zero)
+{
+  g_assert((app) && (handle));
+
+  guint blocked_count = 0;
+
+  if (!forced_zero)
+    GNUNET_CHAT_iterate_contacts(
+      app->chat.messenger.handle,
+      _count_blocked_contacts,
+      &blocked_count
+    );
+
+  gtk_widget_set_size_request(
+    handle->blocked_scrolled_window,
+    0,
+    56 * (blocked_count > 3? 3 : blocked_count)
+  );
+
+  gtk_widget_set_visible(handle->blocked_scrolled_window, blocked_count > 0);
+
+  GString *blocked_text = g_string_new(NULL);
+  if (blocked_text)
+  {
+    g_string_printf(
+      blocked_text,
+      _("%u blocked contacts"),
+      blocked_count
+    );
+
+    gtk_label_set_text(
+      handle->blocked_label,
+      blocked_text->str
+    );
+
+    g_string_free(blocked_text, TRUE);
+  }
+
+  gtk_list_box_remove_all(handle->blocked_listbox);
+
+  if (blocked_count > 0)
+    GNUNET_CHAT_iterate_contacts(
+      app->chat.messenger.handle,
+      _iterate_blocked_contacts,
+      app
+    );
+
+  gtk_list_box_invalidate_filter(handle->blocked_listbox);
+
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->unblock_all_button), blocked_count > 0);
+}
+
+void
 ui_settings_dialog_init(MESSENGER_Application *app,
                         UI_SETTINGS_Handle *handle)
 {
@@ -476,49 +567,17 @@ ui_settings_dialog_init(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder, "blocked_listbox")
   );
 
-  guint blocked_count = 0;
-  GNUNET_CHAT_iterate_contacts(
-    app->chat.messenger.handle,
-    _count_blocked_contacts,
-    &blocked_count
-  );
-
-  gtk_widget_set_size_request(
-    handle->blocked_scrolled_window,
-    0,
-    56 * (blocked_count > 3? 3 : blocked_count)
-  );
-
-  gtk_widget_set_visible(handle->blocked_scrolled_window, blocked_count > 0);
-
-  GString *blocked_text = g_string_new(NULL);
-  if (blocked_text)
-  {
-    g_string_printf(
-      blocked_text,
-      _("%u blocked contacts"),
-      blocked_count
-    );
-
-    gtk_label_set_text(
-      handle->blocked_label,
-      blocked_text->str
-    );
-
-    g_string_free(blocked_text, TRUE);
-  }
-
-  GNUNET_CHAT_iterate_contacts(
-    app->chat.messenger.handle,
-    _iterate_blocked_contacts,
-    app
-  );
-
-  gtk_list_box_invalidate_filter(handle->blocked_listbox);
-
   handle->unblock_all_button = GTK_BUTTON(
     ui_builder_get_widget(handle->builder, "unblock_all_button")
   );
+
+  g_object_set_qdata(
+    G_OBJECT(handle->unblock_all_button),
+    app->quarks.ui,
+    handle
+  );
+
+  reload_blocked_contacts(app, handle, FALSE);
 
   g_signal_connect(
     handle->unblock_all_button,
@@ -526,8 +585,6 @@ ui_settings_dialog_init(MESSENGER_Application *app,
     G_CALLBACK(handle_unblock_all_button_click),
     app
   );
-
-  gtk_widget_set_sensitive(GTK_WIDGET(handle->unblock_all_button), blocked_count > 0);
 
   handle->read_receipts_switch = ADW_SWITCH_ROW(
     ui_builder_get_widget(handle->builder, "read_receipts_switch")

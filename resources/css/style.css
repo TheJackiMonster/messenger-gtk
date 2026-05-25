@@ -63,6 +63,19 @@
 	color: mix(black, @theme_selected_fg_color, 0.8);
 }
 
+.constructive-action {
+	background-color: mix(@success_color, @theme_bg_color, 0.85);
+	color: @success_color;
+}
+
+.constructive-action:hover {
+	background-color: mix(@success_color, @theme_bg_color, 0.8);
+}
+
+.constructive-action:active {
+	background-color: mix(@success_color, @theme_bg_color, 0.7);
+}
+
 .success-action {
 	background-color: @success_color;
 }
