@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024--2025 GNUnet e.V.
+   Copyright (C) 2024--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -69,7 +69,7 @@ _update_microphone_icon(UI_DISCOURSE_Handle *handle)
 
   gtk_button_set_icon_name(
     handle->microphone_button,
-    handle->muted? 
+    handle->muted?
       "microphone-sensitivity-muted-symbolic" :
       "microphone-sensitivity-high-symbolic"
   );
@@ -258,7 +258,7 @@ _update_call_button(UI_DISCOURSE_Handle *handle)
 {
   g_assert(handle);
 
-  if (((handle->voice_discourse) && 
+  if (((handle->voice_discourse) &&
       (GNUNET_YES == GNUNET_CHAT_discourse_is_open(handle->voice_discourse))) ||
       ((handle->video_discourse) &&
       (GNUNET_YES == GNUNET_CHAT_discourse_is_open(handle->video_discourse))))
@@ -304,7 +304,7 @@ handle_call_stop_button_click(UNUSED GtkButton *button,
     return;
 
   application_chat_lock(handle->app);
-  
+
   if (handle->voice_discourse)
   {
     GNUNET_CHAT_discourse_close(handle->voice_discourse);
@@ -617,7 +617,6 @@ iterate_ui_discourse_update_discourse_video(void *cls,
     (struct IterateDiscourseVideoClosure*) cls
   );
 
-  int c = 0;
   GtkWidget *child = closure->first_child;
   while (child)
   {
@@ -627,8 +626,6 @@ iterate_ui_discourse_update_discourse_video(void *cls,
         closure->app->quarks.ui
       )
     );
-
-    printf("panel: %d\n", ++c);
 
     if (contact != panel->contact)
       goto skip_child;
@@ -642,8 +639,6 @@ iterate_ui_discourse_update_discourse_video(void *cls,
       contact,
       picture
     );
-
-    printf("handle: %d %s\n", c, linked? "Y" : "N");
 
     gtk_stack_set_visible_child_name(
       panel->panel_stack,
@@ -711,7 +706,7 @@ _discourse_update_members(UI_DISCOURSE_Handle *handle)
 
   if (!first)
     return;
-  
+
   struct IterateDiscourseVideoClosure closure_video;
   closure_video.app = handle->app;
   closure_video.handle = handle;
@@ -777,7 +772,7 @@ _discourse_update_contacts(UI_DISCOURSE_Handle *handle,
       append_group_contacts,
       &list
     );
-  
+
   ui_clear_missing_qdata_in_children_of_widget(
     GTK_WIDGET(handle->contacts_listbox),
     (GFunc) _clear_from_listbox,

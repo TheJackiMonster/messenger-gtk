@@ -215,7 +215,7 @@ void
 application_run(MESSENGER_Application *app);
 
 /**
- * Initialize the pipewire core of the messenger 
+ * Initialize the pipewire core of the messenger
  * application if possible.
  *
  * @param app Messenger application
@@ -231,7 +231,7 @@ void
 application_pw_core_cleanup(MESSENGER_Application *app);
 
 /**
- * Run the pipewire main loop of the messenger 
+ * Run the pipewire main loop of the messenger
  * application if available.
  *
  * @param app Messenger application
@@ -241,7 +241,7 @@ application_pw_main_loop_run(MESSENGER_Application *app);
 
 #ifndef MESSENGER_APPLICATION_NO_PORTAL
 /**
- * Sets the active session for the messenger 
+ * Sets the active session for the messenger
  * application and frees the previous one
  * if any is still active.
  *
@@ -253,7 +253,7 @@ application_set_active_session(MESSENGER_Application *app,
                                XdpSession *session);
 
 /**
- * Returns the file descriptor to the pipewire 
+ * Returns the file descriptor to the pipewire
  * remote where the screencast streams of the
  * active session from the messenger application
  * are available.
@@ -338,6 +338,24 @@ application_chat_lock(MESSENGER_Application *app);
  */
 void
 application_chat_unlock(MESSENGER_Application *app);
+
+/**
+ * Lock the thread of the Glib scheduler
+ * until it gets unlocked again.
+ *
+ * @param app Messenger application
+ */
+void
+application_ui_lock(MESSENGER_Application *app);
+
+/**
+ * Unlock the thread of the Glib scheduler
+ * after being locked.
+ *
+ * @param app Messenger application
+ */
+void
+application_ui_unlock(MESSENGER_Application *app);
 
 /**
  * Signals the second thread to exit the application.

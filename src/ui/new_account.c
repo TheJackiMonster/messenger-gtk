@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -30,7 +30,7 @@
 #include "../ui.h"
 
 static void
-_open_new_account(GtkEntry *entry, 
+_open_new_account(GtkEntry *entry,
                   MESSENGER_Application *app)
 {
   g_assert((entry) && (app));
@@ -102,6 +102,8 @@ handle_account_avatar_dialog_selected(GObject* source,
 
   if (!texture)
     goto cleanup_file;
+
+  handle->filename = g_file_get_path(file);
 
   adw_avatar_set_custom_image(handle->account_avatar, GDK_PAINTABLE(texture));
   g_object_unref(G_OBJECT(texture));
@@ -269,11 +271,8 @@ ui_new_account_dialog_update(MESSENGER_Application *app,
 {
   g_assert((app) && (handle));
 
-  gtk_widget_set_sensitive(GTK_WIDGET(app->ui.new_account.dialog), TRUE);
-  ui_new_account_dialog_close(handle);
-
   if (!(handle->filename))
-    return;
+    goto skip_upload;
 
   GNUNET_CHAT_upload_file(
     app->chat.messenger.handle,
@@ -281,9 +280,13 @@ ui_new_account_dialog_update(MESSENGER_Application *app,
     _cb_file_upload,
     app
   );
-  
+
   g_free(handle->filename);
   handle->filename = NULL;
+
+skip_upload:
+  gtk_widget_set_sensitive(GTK_WIDGET(app->ui.new_account.dialog), TRUE);
+  ui_new_account_dialog_close(handle);
 }
 
 void

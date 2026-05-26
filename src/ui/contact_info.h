@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2025 GNUnet e.V.
+   Copyright (C) 2022--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -38,6 +38,8 @@ typedef struct UI_CONTACT_INFO_Handle
 
   struct GNUNET_CHAT_Account *account;
   struct GNUNET_CHAT_Contact *contact;
+
+  gboolean active_chat_thread;
 
   GtkBuilder *builder;
   AdwDialog *dialog;

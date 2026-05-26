@@ -486,7 +486,7 @@ _account_secret_transferred(MESSENGER_Application *app,
     const char *old_name;
 
     old_name = names;
-    
+
     if (old_name)
       secret_operation_delete(app, old_name, NULL, NULL);
   }
@@ -548,7 +548,7 @@ event_select_profile(MESSENGER_Application *app,
     case GNUNET_CHAT_KIND_CREATED_ACCOUNT:
     {
       const char *name;
-      
+
       application_chat_lock(app);
       name = GNUNET_CHAT_account_get_name(account);
       application_chat_unlock(app);
@@ -873,7 +873,7 @@ event_invitation(MESSENGER_Application *app,
     )? _("invited %s to a chat") : _("requested %s to chat");
 
     const char *recipient_name = (
-      (recipient) && 
+      (recipient) &&
       (GNUNET_YES != GNUNET_CHAT_contact_is_owned(recipient))
     )? GNUNET_CHAT_contact_get_name(recipient) : _("you");
 
@@ -920,7 +920,7 @@ event_receive_message(MESSENGER_Application *app,
 
   gulong deletion_delay = app->settings.auto_clear_history_delay;
 
-  if ((sent) && (app->settings.auto_delete_delay > 0) && 
+  if ((sent) && (app->settings.auto_delete_delay > 0) &&
       ((deletion_delay == 0) || (app->settings.auto_delete_delay < deletion_delay)))
     deletion_delay = app->settings.auto_delete_delay;
 

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2025 GNUnet e.V.
+   Copyright (C) 2022--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -174,6 +174,7 @@ _cb_file_upload(void *cls,
   GNUNET_CHAT_uri_destroy(uri);
 }
 
+// TODO: This needs to work and be fully implemented!
 static void
 handle_profile_dialog_selected(GObject* source,
                                GAsyncResult* result,
@@ -314,7 +315,7 @@ handle_unblock_button_click(UNUSED GtkButton *button,
   application_chat_unlock(handle->app);
 
   gtk_stack_set_visible_child_name(
-    handle->block_stack, 
+    handle->block_stack,
     "block_page"
   );
 }
@@ -523,6 +524,38 @@ handle_id_drawing_area_draw(GtkDrawingArea* drawing_area,
   g_free(pixels);
 }
 
+static void
+_update_list_store_attribute(GListStore *list_store,
+                             const char *name,
+                             const char *value,
+                             gboolean shared)
+{
+  g_assert((list_store) && (name) && (value));
+
+  const guint n_items = g_list_model_get_n_items(
+    G_LIST_MODEL(list_store)
+  );
+
+  for (guint i = 0; i < n_items; i++)
+  {
+    MsgAttribute *attribute = MSG_ATTRIBUTE(
+      g_list_model_get_item(G_LIST_MODEL(list_store), i)
+    );
+
+    if (0 == strcmp(msg_attribute_get_name(attribute), name))
+    {
+      msg_attribute_set_value(attribute, value);
+      msg_attribute_set_shared(attribute, shared);
+      return;
+    }
+  }
+
+  g_list_store_append(
+    list_store,
+    msg_attribute_new(name, value, shared)
+  );
+}
+
 static enum GNUNET_GenericReturnValue
 cb_contact_info_attributes(void *cls,
                            struct GNUNET_CHAT_Handle *chat,
@@ -533,28 +566,16 @@ cb_contact_info_attributes(void *cls,
 
   UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) cls;
 
-  const guint n_items = g_list_model_get_n_items(
-    G_LIST_MODEL(handle->attributes_list)
-  );
+  application_ui_lock(handle->app);
 
-  for (guint i = 0; i < n_items; i++)
-  {
-    MsgAttribute *attribute = MSG_ATTRIBUTE(
-      g_list_model_get_item(G_LIST_MODEL(handle->attributes_list), i)
-    );
-
-    if (0 == strcmp(msg_attribute_get_name(attribute), name))
-    {
-      msg_attribute_set_value(attribute, value);
-      return GNUNET_YES;
-    }
-  }
-
-  g_list_store_append(
+  _update_list_store_attribute(
     handle->attributes_list,
-    msg_attribute_new(name, value, false)
+    name,
+    value,
+    false
   );
 
+  application_ui_unlock(handle->app);
   return GNUNET_YES;
 }
 
@@ -568,28 +589,16 @@ cb_contact_info_contact_attributes(void *cls,
 
   UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) cls;
 
-  const guint n_items = g_list_model_get_n_items(
-    G_LIST_MODEL(handle->attributes_list)
-  );
+  application_ui_lock(handle->app);
 
-  for (guint i = 0; i < n_items; i++)
-  {
-    MsgAttribute *attribute = MSG_ATTRIBUTE(
-      g_list_model_get_item(G_LIST_MODEL(handle->attributes_list), i)
-    );
-
-    if (0 == strcmp(msg_attribute_get_name(attribute), name))
-    {
-      msg_attribute_set_value(attribute, value);
-      return GNUNET_YES;
-    }
-  }
-
-  g_list_store_append(
+  _update_list_store_attribute(
     handle->attributes_list,
-    msg_attribute_new(name, value, true)
+    name,
+    value,
+    true
   );
 
+  application_ui_unlock(handle->app);
   return GNUNET_YES;
 }
 
@@ -603,29 +612,16 @@ cb_contact_info_unshared_attributes(void *cls,
 
   UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) cls;
 
-  const guint n_items = g_list_model_get_n_items(
-    G_LIST_MODEL(handle->sharing_list)
-  );
+  application_ui_lock(handle->app);
 
-  for (guint i = 0; i < n_items; i++)
-  {
-    MsgAttribute *attribute = MSG_ATTRIBUTE(
-      g_list_model_get_item(G_LIST_MODEL(handle->sharing_list), i)
-    );
-
-    if (0 == strcmp(msg_attribute_get_name(attribute), name))
-    {
-      msg_attribute_set_value(attribute, value);
-      msg_attribute_set_shared(attribute, false);
-      return GNUNET_YES;
-    }
-  }
-
-  g_list_store_append(
+  _update_list_store_attribute(
     handle->sharing_list,
-    msg_attribute_new(name, value, false)
+    name,
+    value,
+    false
   );
 
+  application_ui_unlock(handle->app);
   return GNUNET_YES;
 }
 
@@ -638,30 +634,19 @@ cb_contact_info_shared_attributes(void *cls,
   g_assert((cls) && (contact) && (name) && (value));
 
   UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) cls;
-  
-  const guint n_items = g_list_model_get_n_items(
-    G_LIST_MODEL(handle->sharing_list)
-  );
 
-  for (guint i = 0; i < n_items; i++)
-  {
-    MsgAttribute *attribute = MSG_ATTRIBUTE(
-      g_list_model_get_item(G_LIST_MODEL(handle->sharing_list), i)
-    );
+  handle->active_chat_thread = TRUE;
+  application_ui_lock(handle->app);
 
-    if (0 == strcmp(msg_attribute_get_name(attribute), name))
-    {
-      msg_attribute_set_value(attribute, value);
-      msg_attribute_set_shared(attribute, true);
-      return GNUNET_YES;
-    }
-  }
-
-  g_list_store_append(
+  _update_list_store_attribute(
     handle->sharing_list,
-    msg_attribute_new(name, value, true)
+    name,
+    value,
+    true
   );
 
+  application_ui_unlock(handle->app);
+  handle->active_chat_thread = FALSE;
   return GNUNET_YES;
 }
 
@@ -715,7 +700,7 @@ handle_add_attribute_button_click(UNUSED GtkButton *button,
     GNUNET_CHAT_set_attribute(chat, name, value);
     application_chat_unlock(handle->app);
 
-    cb_contact_info_attributes(handle, chat, name, value);
+    _update_list_store_attribute(handle->attributes_list, name, value, FALSE);
   }
 
   gtk_editable_set_text(GTK_EDITABLE(handle->attribute_name_entry), "");
@@ -993,14 +978,16 @@ handle_shared_column_switch_state_set(GtkSwitch *switch_widget,
   MsgAttribute *attribute = MSG_ATTRIBUTE(gtk_list_item_get_item(item));
   const char *attribute_name = msg_attribute_get_name(attribute);
 
-  application_chat_lock(handle->app);
+  if (!(handle->active_chat_thread))
+    application_chat_lock(handle->app);
 
   if (state)
     GNUNET_CHAT_share_attribute_with(chat, handle->contact, attribute_name);
   else
     GNUNET_CHAT_unshare_attribute_from(chat, handle->contact, attribute_name);
 
-  application_chat_unlock(handle->app);
+  if (!(handle->active_chat_thread))
+    application_chat_unlock(handle->app);
 
   msg_attribute_set_shared(attribute, state);
 }
@@ -1453,6 +1440,8 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
 {
   g_assert(handle);
 
+  application_chat_lock(handle->app);
+
   if (!contact)
     contact = GNUNET_CHAT_get_own_contact(handle->app->chat.messenger.handle);
 
@@ -1475,6 +1464,8 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
     _account_info_update(handle, account);
   }
 
+  application_chat_unlock(handle->app);
+
   ui_entry_set_text(handle->contact_name_entry, name);
 
   g_object_set_qdata(
@@ -1489,7 +1480,7 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
   );
 
   gtk_widget_set_visible(
-    handle->new_attribute_box, 
+    handle->new_attribute_box,
     editable
   );
 
@@ -1585,6 +1576,8 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
     n_tags--;
   }
 
+  application_chat_lock(handle->app);
+
   if (editable)
     GNUNET_CHAT_get_attributes(
       handle->app->chat.messenger.handle,
@@ -1619,13 +1612,15 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
     );
   }
 
+  struct GNUNET_CHAT_Context *context = GNUNET_CHAT_contact_get_context(
+    contact
+  );
+
+  application_chat_unlock(handle->app);
+
   gtk_stack_set_visible_child_name(
     handle->open_chat_stack,
     editable? "open_notes_page" : "open_private_chat_page"
-  );
-
-  struct GNUNET_CHAT_Context *context = GNUNET_CHAT_contact_get_context(
-    contact
   );
 
   gtk_widget_set_sensitive(

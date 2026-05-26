@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024--2025 GNUnet e.V.
+   Copyright (C) 2024--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -257,7 +257,7 @@ discourse_subscription_destroy_info(MESSENGER_DiscourseSubscriptionInfo *info)
   if (info->buffers)
     g_list_free(info->buffers);
 
-  if ((info->audio_stream_source) || (info->audio_jitter_buffer) || 
+  if ((info->audio_stream_source) || (info->audio_jitter_buffer) ||
       (info->audio_depay) || (info->audio_converter))
     gst_element_set_state(info->discourse->audio_mix_pipeline, GST_STATE_NULL);
 
@@ -279,7 +279,7 @@ discourse_subscription_destroy_info(MESSENGER_DiscourseSubscriptionInfo *info)
     gst_object_unref(GST_OBJECT(info->audio_mix_pad));
   }
 
-  if ((info->audio_stream_source) || (info->audio_jitter_buffer) || 
+  if ((info->audio_stream_source) || (info->audio_jitter_buffer) ||
       (info->audio_depay) || (info->audio_converter))
   {
     gst_element_unlink_many(
@@ -388,7 +388,7 @@ discourse_subscription_stream_message(MESSENGER_DiscourseSubscriptionInfo *info,
 
   if (payload_len)
     info->buffers = g_list_append(info->buffers, buffer);
-  
+
   buffer = NULL;
 
   GDateTime *dt = g_date_time_new_now_local();
@@ -399,7 +399,7 @@ discourse_subscription_stream_message(MESSENGER_DiscourseSubscriptionInfo *info,
 
   if (info->buffers)
     buffer = gst_buffer_new();
-  
+
   GList *buf = info->buffers;
   while (buf)
   {
@@ -490,7 +490,7 @@ _discourse_video_heartbeat(gpointer user_data)
     return FALSE;
 
   GstFlowReturn ret = GST_FLOW_ERROR;
-  
+
   gst_rtp_buffer_allocate_data(
     buffer,
     0,
@@ -523,8 +523,6 @@ discourse_subscription_link_widget(MESSENGER_DiscourseSubscriptionInfo *info,
 {
   g_assert(info);
 
-  printf("subscription_link_widget\n");
-
   GdkPaintable *paintable;
 
   if (info->video_stream_sink)
@@ -540,7 +538,7 @@ discourse_subscription_link_widget(MESSENGER_DiscourseSubscriptionInfo *info,
   else
   {
     gtk_picture_set_paintable(picture, paintable);
-    
+
     if (paintable)
       gst_element_set_state(info->video_stream_pipeline, GST_STATE_PLAYING);
   }
@@ -892,7 +890,7 @@ discourse_update_subscriptions(struct GNUNET_CHAT_Discourse *discourse)
       info->subscriptions = g_list_append(
         info->subscriptions, sub_info
       );
-    
+
     sub = g_list_next(sub);
   }
 
@@ -1032,7 +1030,7 @@ discourse_is_mute(const struct GNUNET_CHAT_Discourse *discourse)
       NULL,
       GST_CLOCK_TIME_NONE
     );
-  
+
   if (info->video_record_pipeline)
     gst_element_get_state(
       info->video_record_pipeline,
@@ -1068,8 +1066,6 @@ discourse_link_widget(const struct GNUNET_CHAT_Discourse *discourse,
                       GtkPicture *picture)
 {
   MESSENGER_DiscourseInfo* info = GNUNET_CHAT_discourse_get_user_pointer(discourse);
-
-  printf("link_widget\n");
 
   if (!info)
     return FALSE;
@@ -1134,7 +1130,7 @@ discourse_is_active(const struct GNUNET_CHAT_Discourse *discourse,
       NULL,
       GST_CLOCK_TIME_NONE
     );
-  
+
   if (sub_info->video_stream_source)
     gst_element_get_state(
       sub_info->video_stream_source,

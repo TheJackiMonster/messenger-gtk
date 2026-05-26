@@ -56,6 +56,7 @@ handle_profile_button_click(UNUSED GtkButton* button,
 
   ui_contact_info_dialog_init(app, &(app->ui.contact_info));
   ui_contact_info_dialog_update(&(app->ui.contact_info), NULL, FALSE);
+
   ui_contact_info_dialog_open(
     &(app->ui.contact_info),
     GTK_WINDOW(app->ui.messenger.main_window)
@@ -372,7 +373,7 @@ handle_chats_listbox_row_activated(UNUSED GtkListBox* listbox,
 
   if (gtk_stack_get_visible_child(ui->chats_stack) != entry->chat->chat_box)
     ui_chat_focus(entry->chat);
-  
+
   adw_navigation_split_view_set_show_content(ui->split_view, true);
 
   gtk_stack_set_visible_child(ui->chats_stack, entry->chat->chat_box);
@@ -503,10 +504,10 @@ handle_main_window_close(GtkWindow *window,
 #endif
 
   ui_messenger_cleanup(&(app->ui.messenger));
-  
+
   if (window)
     gtk_window_destroy(window);
-  
+
   account_cleanup_infos();
 
   application_exit(app, MESSENGER_QUIT);
@@ -560,7 +561,7 @@ ui_messenger_init(MESSENGER_Application *app,
   GtkLabel* application_name_label = GTK_LABEL(
     ui_builder_get_widget(handle->builder, "application_name_label")
   );
-  
+
   GtkLabel* application_version_label = GTK_LABEL(
     ui_builder_get_widget(handle->builder, "application_version_label")
   );
@@ -569,12 +570,12 @@ ui_messenger_init(MESSENGER_Application *app,
     application_name_label,
     MESSENGER_APPLICATION_APPNAME
   );
-  
+
   gtk_label_set_text(
     application_version_label,
     MESSENGER_APPLICATION_VERSION
   );
-  
+
   handle->profile_button = GTK_BUTTON(
     ui_builder_get_widget(handle->builder, "profile_button")
   );
@@ -843,7 +844,7 @@ _close_messenger_missing_account(gpointer data)
 {
   g_assert(data);
 
-  UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) data;  
+  UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) data;
 
   gtk_window_close(GTK_WINDOW(handle->main_window));
   return FALSE;
@@ -877,7 +878,7 @@ ui_messenger_refresh(MESSENGER_Application *app,
 
   if (gtk_list_box_get_selected_row(handle->accounts_listbox))
     return;
-  
+
   gtk_widget_set_visible(GTK_WIDGET(handle->main_window), false);
 
   handle->account_refresh = util_idle_add(

@@ -170,12 +170,8 @@ handle_chat_contacts_listbox_row_activated(GtkListBox *listbox,
 
   ui_chat_set_overlay_revealed(handle, FALSE);
 
-  application_chat_lock(app);
-
   ui_contact_info_dialog_init(app, &(app->ui.contact_info));
   ui_contact_info_dialog_update(&(app->ui.contact_info), contact, FALSE);
-
-  application_chat_unlock(app);
 
   ui_contact_info_dialog_open(
     &(app->ui.contact_info),
@@ -201,17 +197,19 @@ handle_reveal_identity_button_click(GtkButton *button,
 
   ui_chat_set_overlay_revealed(handle, FALSE);
 
-  application_chat_lock(app);
-
+  printf("+0\n");
   ui_contact_info_dialog_init(app, &(app->ui.contact_info));
+
+  printf("+1\n");
   ui_contact_info_dialog_update(&(app->ui.contact_info), contact, TRUE);
 
-  application_chat_unlock(app);
-
+  printf("+2\n");
   ui_contact_info_dialog_open(
     &(app->ui.contact_info),
     GTK_WINDOW(app->ui.messenger.main_window)
   );
+
+  printf("+3\n");
 }
 
 static void
@@ -702,7 +700,7 @@ _send_recording_as_file(MESSENGER_Application *app,
       (!handle->recording_filename[0]) ||
       (gtk_revealer_get_child_revealed(handle->picker_revealer)))
     return;
-  
+
   UI_FILE_LOAD_ENTRY_Handle *file_load = ui_file_load_entry_new(app);
 
   ui_label_set_text(file_load->file_label, handle->recording_filename);
@@ -877,7 +875,7 @@ _stop_recording(UI_CHAT_Handle *handle,
       (handle->send_recording_box != gtk_stack_get_visible_child(
 	  handle->send_stack)))
     return;
-  
+
   handle->recording = FALSE;
 
   if (force_stop)
@@ -1029,11 +1027,11 @@ handle_send_text_key_press (GtkEventControllerKey *controller,
   if ((state & GDK_SHIFT_MASK) ||
       ((keyval != GDK_KEY_Return) && (keyval != GDK_KEY_KP_Enter)))
     return FALSE;
-  
+
   GtkWidget *widget = GTK_WIDGET(
     g_object_get_qdata(G_OBJECT(controller), app->quarks.widget)
   );
-  
+
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) (
     g_object_get_qdata(G_OBJECT(widget), app->quarks.ui)
   );

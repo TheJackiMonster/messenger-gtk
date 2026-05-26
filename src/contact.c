@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -202,7 +202,7 @@ contact_remove_visible_widget_to_info(const struct GNUNET_CHAT_Contact *contact,
 
   if (!info)
     return;
-  
+
   if (info->visible_widgets)
     info->visible_widgets = g_list_remove(info->visible_widgets, widget);
 }

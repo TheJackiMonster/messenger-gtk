@@ -73,6 +73,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                     </child>
                   </object>
                 </property>
+                <property name="sensitive">False</property>
               </object>
             </child>
             <child>

@@ -23,6 +23,7 @@
  */
 
 #include "application.h"
+#include "util.h"
 
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_common.h>
@@ -417,7 +418,7 @@ application_run(MESSENGER_Application *app)
 
     list = list->next;
   }
-  
+
   // Get rid of open requests
   list = app->requests;
 
@@ -431,7 +432,7 @@ application_run(MESSENGER_Application *app)
 
     list = list->next;
   }
-  
+
   // Get rid of open notifications
   list = app->notifications;
 
@@ -509,7 +510,7 @@ application_get_active_session_remote(MESSENGER_Application *app)
 
   if (XDP_SESSION_ACTIVE != state)
     return -1;
-  
+
   return xdp_session_open_pipewire_remote(app->session);
 }
 #endif
@@ -530,7 +531,7 @@ void
 application_show_window(MESSENGER_Application *app)
 {
   g_assert(app);
-  
+
   if (MESSENGER_STATE_MAIN_WINDOW != app->ui.state)
     return;
 
@@ -692,7 +693,7 @@ application_chat_lock(MESSENGER_Application *app)
     g_assert(!(app->chat.schedule.locked));
     return;
   }
-  
+
   schedule_sync_lock(&(app->chat.schedule));
 }
 
@@ -708,6 +709,34 @@ application_chat_unlock(MESSENGER_Application *app)
   }
 
   schedule_sync_unlock(&(app->chat.schedule));
+}
+
+void
+application_ui_lock(MESSENGER_Application *app)
+{
+  g_assert(app);
+
+  if (app->chat.schedule.function)
+  {
+    g_assert(!(app->ui.schedule.locked));
+    return;
+  }
+
+  schedule_sync_lock(&(app->ui.schedule));
+}
+
+void
+application_ui_unlock(MESSENGER_Application *app)
+{
+  g_assert(app);
+
+  if (app->chat.schedule.function)
+  {
+    g_assert(!(app->ui.schedule.locked));
+    return;
+  }
+
+  schedule_sync_unlock(&(app->ui.schedule));
 }
 
 static gboolean
@@ -772,7 +801,7 @@ int
 application_status(MESSENGER_Application *app)
 {
   g_assert(app);
-  
+
   if (EXIT_SUCCESS != app->chat.status)
     return app->chat.status;
 
