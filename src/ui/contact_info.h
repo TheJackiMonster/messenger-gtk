@@ -49,6 +49,7 @@ typedef struct UI_CONTACT_INFO_Handle
   AdwAvatar *contact_avatar;
   GtkEntry *contact_name_entry;
   GtkButton *contact_edit_button;
+  GtkButton *contact_avatar_button;
 
   GtkButton *reveal_identity_button;
   GtkButton *list_attributes_button;

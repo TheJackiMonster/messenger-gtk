@@ -97,6 +97,109 @@ skip_change_name:
 }
 
 static void
+_cb_file_upload(void *cls,
+                struct GNUNET_CHAT_File *file,
+                uint64_t completed,
+                uint64_t size)
+{
+  g_assert((cls) && (file));
+
+  MESSENGER_Application *app = (MESSENGER_Application*) cls;
+
+  file_update_upload_info(file, completed, size);
+
+  if (completed < size)
+    return;
+
+  struct GNUNET_CHAT_Uri *uri = GNUNET_CHAT_file_get_uri(file);
+
+  if (!uri)
+    return;
+
+  char *uri_string = GNUNET_CHAT_uri_to_string(uri);
+
+  if (uri_string)
+  {
+    GNUNET_CHAT_set_attribute(
+      app->chat.messenger.handle,
+      GNUNET_CHAT_ATTRIBUTE_AVATAR,
+      uri_string
+    );
+
+    GNUNET_free(uri_string);
+  }
+
+  GNUNET_CHAT_uri_destroy(uri);
+}
+
+static void
+handle_contact_avatar_dialog_selected(GObject* source,
+                                      GAsyncResult* result,
+                                      gpointer user_data)
+{
+  g_assert((source) && (result) && (user_data));
+
+  GtkFileDialog *file_dialog = GTK_FILE_DIALOG(source);
+  UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
+
+  GFile *file = gtk_file_dialog_open_finish(file_dialog, result, NULL);
+
+  if (!file)
+    return;
+
+  GdkTexture *texture = gdk_texture_new_from_file(file, NULL);
+
+  if (!texture)
+    goto cleanup_file;
+
+  char *filename = g_file_get_path(file);
+
+  if (filename)
+  {
+    MESSENGER_Application *app = handle->app;
+
+    application_chat_lock(app);
+    GNUNET_CHAT_upload_file(
+      app->chat.messenger.handle,
+      filename,
+      _cb_file_upload,
+      app
+    );
+    application_chat_unlock(app);
+
+    g_free(filename);
+  }
+
+  adw_avatar_set_custom_image(handle->contact_avatar, GDK_PAINTABLE(texture));
+  g_object_unref(G_OBJECT(texture));
+
+cleanup_file:
+  g_object_unref(file);
+}
+
+static void
+handle_contact_avatar_button_click(UNUSED GtkButton *button,
+                                   gpointer user_data)
+{
+  g_assert(user_data);
+
+  UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
+
+  GtkFileDialog *file_dialog = gtk_file_dialog_new();
+
+  if (!file_dialog)
+    return;
+
+  gtk_file_dialog_open(
+    file_dialog,
+    NULL,
+    NULL,
+    handle_contact_avatar_dialog_selected,
+    handle
+  );
+}
+
+static void
 handle_contact_name_entry_activate(UNUSED GtkEntry *entry,
                                    gpointer user_data)
 {
@@ -136,88 +239,6 @@ handle_contact_name_entry_changed(GtkEditable *editable,
     GTK_WIDGET(handle->contact_edit_button),
     0 != g_strcmp0(name, gtk_editable_get_text(editable))
   );
-}
-
-static void
-_cb_file_upload(void *cls,
-                struct GNUNET_CHAT_File *file,
-                uint64_t completed,
-                uint64_t size)
-{
-  g_assert((cls) && (file));
-
-  MESSENGER_Application *app = (MESSENGER_Application*) cls;
-
-  file_update_upload_info(file, completed, size);
-
-  if (completed < size)
-    return;
-
-  struct GNUNET_CHAT_Uri *uri = GNUNET_CHAT_file_get_uri(file);
-
-  if (!uri)
-    return;
-
-  char *uri_string = GNUNET_CHAT_uri_to_string(uri);
-
-  if (uri_string)
-  {
-    GNUNET_CHAT_set_attribute(
-      app->chat.messenger.handle,
-      GNUNET_CHAT_ATTRIBUTE_AVATAR,
-      uri_string
-    );
-
-    GNUNET_free(uri_string);
-  }
-
-  GNUNET_CHAT_uri_destroy(uri);
-}
-
-// TODO: This needs to work and be fully implemented!
-static void
-handle_profile_dialog_selected(GObject* source,
-                               GAsyncResult* result,
-                               gpointer user_data)
-{
-  g_assert((source) && (result) && (user_data));
-
-  GtkFileDialog *file_dialog = GTK_FILE_DIALOG(source);
-  UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
-
-  GFile *file = gtk_file_dialog_open_finish(file_dialog, result, NULL);
-
-  if (!file)
-    return;
-
-  GdkTexture *texture = gdk_texture_new_from_file(file, NULL);
-
-  if (texture)
-  {
-    adw_avatar_set_custom_image(handle->contact_avatar, GDK_PAINTABLE(texture));
-    g_object_unref(G_OBJECT(texture));
-  }
-
-  gchar *filename = g_file_get_path(file);
-
-  if (!filename)
-    goto cleanup_file;
-
-  application_chat_lock(handle->app);
-
-  GNUNET_CHAT_upload_file(
-    handle->app->chat.messenger.handle,
-    filename,
-    _cb_file_upload,
-    handle->app
-  );
-
-  application_chat_unlock(handle->app);
-
-  g_free(filename);
-
-cleanup_file:
-  g_object_unref(file);
 }
 
 static void
@@ -1072,6 +1093,10 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder, "contact_edit_button")
   );
 
+  handle->contact_avatar_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "contact_avatar_button")
+  );
+
   g_signal_connect(
     handle->contact_name_entry,
     "activate",
@@ -1090,6 +1115,13 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
     handle->contact_edit_button,
     "clicked",
     G_CALLBACK(handle_contact_edit_button_click),
+    handle
+  );
+
+  g_signal_connect(
+    handle->contact_avatar_button,
+    "clicked",
+    G_CALLBACK(handle_contact_avatar_button_click),
     handle
   );
 
@@ -1511,6 +1543,11 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
   ui_entry_set_text(handle->id_entry, key);
 
   gtk_widget_set_sensitive(
+    GTK_WIDGET(handle->contact_avatar_button),
+    editable
+  );
+
+  gtk_widget_set_sensitive(
     GTK_WIDGET(handle->reveal_identity_button),
     key? TRUE : FALSE
   );
@@ -1538,6 +1575,11 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
   gtk_widget_set_sensitive(
     GTK_WIDGET(handle->unblock_button),
     !editable
+  );
+
+  gtk_widget_set_visible(
+    GTK_WIDGET(handle->contact_avatar_button),
+    editable
   );
 
   gtk_widget_set_visible(

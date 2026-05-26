@@ -274,12 +274,14 @@ ui_new_account_dialog_update(MESSENGER_Application *app,
   if (!(handle->filename))
     goto skip_upload;
 
+  application_chat_lock(app);
   GNUNET_CHAT_upload_file(
     app->chat.messenger.handle,
     handle->filename,
     _cb_file_upload,
     app
   );
+  application_chat_unlock(app);
 
   g_free(handle->filename);
   handle->filename = NULL;
