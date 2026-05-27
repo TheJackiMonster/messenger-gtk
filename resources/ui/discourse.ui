@@ -211,6 +211,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                     </child>
                     <child>
                       <object class="GtkButton" id="close_details_button">
+                        <property name="has-frame">False</property>
                         <property name="icon-name">window-close-symbolic</property>
                         <property name="valign">center</property>
                       </object>

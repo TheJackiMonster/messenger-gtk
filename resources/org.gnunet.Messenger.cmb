@@ -11,9 +11,9 @@
   <ui filename="ui/chat_title.ui" sha256="bdfc3c77644a0257def1e59ad23c89b820b0f9fa961d9bb23130a9792760ba15"/>
   <ui filename="ui/contact_entry.ui" sha256="8f100d47c7d5c2e57ba56d17fff47173ba147a95f815bddd28a9065ae3ab22cc"/>
   <ui filename="ui/contacts.ui" sha256="af595c749c9f30a7de8758769a93838b4823dc0f50a81a039aaf6716d09dd4d1"/>
-  <ui filename="ui/contact_info.ui" sha256="9210fe67f715b9ea3e4109f806f4209b12d1f463d249c077fcd0f74013f2d8fa"/>
+  <ui filename="ui/contact_info.ui" sha256="58c9320bd14395e1b08546b96fdbd27fb7e3423a80e2e430a6168579a945fd7f"/>
   <ui filename="ui/delete_messages.ui" sha256="3cd215311c38b408cd070120ab77de5619798e1f0bc4377c4b91f3bc1c17d043"/>
-  <ui filename="ui/discourse.ui" sha256="715142daa18d034b2cd4eca8b4624d91aed57d0feb90f30217852ee0ea88e9f2"/>
+  <ui filename="ui/discourse.ui" sha256="902505c7f8898d8fb0df0e256184d49c56272e25bcabb9b18f6aded5b67b3961"/>
   <ui filename="ui/discourse_panel.ui" sha256="37bd5b356f7b0a8249cecb2723328d440bedc3f9c38fe64327d4533138e16eff"/>
   <ui filename="ui/file_entry.ui" sha256="54edc442af34f4b3163a3483e3ffbaef788afa491558dd62e64ab0dd273373e0"/>
   <ui filename="ui/file_load_entry.ui" sha256="bab1500c6e5ca63816e450410fd35192f8ab95b2c654a9018d08966708a37a5e"/>

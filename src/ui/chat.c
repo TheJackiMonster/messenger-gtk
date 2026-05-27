@@ -568,15 +568,20 @@ _update_send_record_button(GtkTextBuffer *buffer,
   gtk_text_buffer_get_end_iter(buffer, &end);
 
   gchar *text = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);
+  gboolean has_text = (0 < strlen(text));
+  g_free(text);
 
   gtk_menu_button_set_icon_name(
     button,
-    (0 < strlen(text)) || (picker_revealed)?
+    (has_text) || (picker_revealed)?
     "mail-send-symbolic" :
     "audio-input-microphone-symbolic"
   );
 
-  g_free(text);
+  gtk_widget_set_sensitive(
+    GTK_WIDGET(button),
+    (has_text) || (!picker_revealed)
+  );
 }
 
 static void
@@ -2079,7 +2084,15 @@ ui_chat_update(UI_CHAT_Handle *handle,
 
   gtk_widget_set_sensitive(GTK_WIDGET(handle->attach_file_button), activated);
   gtk_widget_set_sensitive(GTK_WIDGET(handle->emoji_button), activated);
-  gtk_widget_set_sensitive(GTK_WIDGET(handle->send_record_button), activated);
+
+  _update_send_record_button(
+    gtk_text_view_get_buffer(handle->send_text_view),
+    handle->send_record_button,
+    gtk_revealer_get_child_revealed(handle->picker_revealer)
+  );
+
+  if (!activated)
+    gtk_widget_set_sensitive(GTK_WIDGET(handle->send_record_button), FALSE);
 }
 
 void
