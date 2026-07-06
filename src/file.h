@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2024 GNUnet e.V.
+   Copyright (C) 2022--2024, 2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -28,18 +28,21 @@
 #include "application.h"
 #include "ui/message.h"
 
+#include <glycin-gtk4-2/glycin-gtk4.h>
+
 typedef struct MESSENGER_FileInfo
 {
   MESSENGER_Application *app;
-  
+
   guint update_task;
   GList *file_messages;
 
-  GdkPixbuf *preview_image;
-  GdkPixbufAnimation *preview_animation;
-  GdkPixbufAnimationIter *preview_animation_iter;
+  GlyLoader *preview_loader;
+  GlyImage *preview_image;
+  GlyFrame *preview_frame;
+  GdkPaintable *preview_paintable;
 
-  guint redraw_animation_task;
+  guint animation_task;
   GList *preview_widgets;
 } MESSENGER_FileInfo;
 
@@ -85,7 +88,7 @@ file_add_widget_to_preview(const struct GNUNET_CHAT_File *file,
 
 /**
  * Removes a widgets from the list of widgets which
- * get redrawn automatically when displaying an 
+ * get redrawn automatically when displaying an
  * animation.
  *
  * @param file Chat file
@@ -135,7 +138,7 @@ void
 file_load_preview_image(struct GNUNET_CHAT_File *file);
 
 /**
- * Unloads/Frees required image data of a given file from 
+ * Unloads/Frees required image data of a given file from
  * memory to displaying a preview image.
  *
  * @param file Chat file
@@ -144,12 +147,12 @@ void
 file_unload_preview_image(const struct GNUNET_CHAT_File *file);
 
 /**
- * Returns the current image data to preview a given file
+ * Returns the current paintable data to preview a given file
  * as animated or static image.
  *
  * @param file Chat file
  */
-GdkPixbuf*
-file_get_current_preview_image(const struct GNUNET_CHAT_File *file);
+GdkPaintable*
+file_get_current_preview_paintable(const struct GNUNET_CHAT_File *file);
 
 #endif /* FILE_H_ */

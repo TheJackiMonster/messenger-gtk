@@ -1920,9 +1920,9 @@ iterate_ui_chat_update_context_media(void *cls,
   UI_MEDIA_PREVIEW_Handle* handle = ui_media_preview_new(closure->app);
   ui_media_preview_update(handle, file);
 
-  GdkPixbuf *image = file_get_current_preview_image(file);
+  GdkPaintable *paintable = file_get_current_preview_paintable(file);
 
-  if (!image)
+  if (!paintable)
   {
     ui_media_preview_delete(handle);
     return GNUNET_YES;
@@ -1975,11 +1975,23 @@ _chat_update_media(UI_CHAT_Handle *handle,
   closure.app = app;
   closure.widget = GTK_WIDGET(handle->chat_media_flowbox);
 
-  const int count = context? GNUNET_CHAT_context_iterate_files(
+  int count = context? GNUNET_CHAT_context_iterate_files(
     context,
     iterate_ui_chat_update_context_media,
     &closure
   ) : 0;
+
+  while ((count > 0) && (!gtk_flow_box_get_child_at_index(handle->chat_media_flowbox, count - 1)))
+    count--;
+
+  const guint max = gtk_flow_box_get_max_children_per_line(
+    handle->chat_media_flowbox
+  );
+
+  gtk_flow_box_set_min_children_per_line(
+    handle->chat_media_flowbox,
+    count < max? count : max
+  );
 
   gtk_widget_set_visible(
     GTK_WIDGET(handle->chat_details_media_box),

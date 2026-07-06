@@ -27,8 +27,7 @@
 
 #include "messenger.h"
 
-#include <cairo/cairo.h>
-#include <gdk-pixbuf/gdk-pixbuf.h>
+#include <glycin-gtk4-2/glycin-gtk4.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <qrencode.h>
 
@@ -62,7 +61,7 @@ typedef struct UI_CONTACT_INFO_Handle
 
   GtkLabel *name_label;
 
-  GtkDrawingArea *id_drawing_area;
+  GtkPicture *id_picture;
   GtkEntry *id_entry;
   GtkButton *copy_id_button;
 

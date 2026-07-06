@@ -36,6 +36,7 @@
 
 #include <glib-2.0/glib-object.h>
 #include <glib-2.0/glib.h>
+#include <glycin-gtk4-2/glycin-gtk4.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
 #include <string.h>
@@ -447,102 +448,6 @@ handle_dialog_close(UNUSED AdwDialog *dialog,
   g_assert(user_data);
 
   ui_contact_info_dialog_cleanup((UI_CONTACT_INFO_Handle*) user_data);
-}
-
-static void
-handle_id_drawing_area_draw(GtkDrawingArea* drawing_area,
-                            cairo_t* cairo,
-                            int width,
-                            int height,
-                            gpointer user_data)
-{
-  g_assert((drawing_area) && (cairo) && (user_data));
-
-  UI_CONTACT_INFO_Handle *handle = (UI_CONTACT_INFO_Handle*) user_data;
-
-  GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(drawing_area));
-
-  if (!context)
-    return;
-
-  gtk_render_background(context, cairo, 0, 0, width, height);
-
-  if ((!(handle->qr)) || (handle->qr->width <= 0))
-    return;
-
-  const guint m = 3;
-  const guint w = handle->qr->width;
-  const guint w2 = w + m * 2;
-
-  guchar *pixels = (guchar*) g_malloc(sizeof(guchar) * w2 * w2 * 3);
-
-  guint x, y, z;
-  for (y = 0; y < w2; y++)
-    for (x = 0; x < w2; x++)
-    {
-      guchar value;
-
-      if ((x >= m) && (y >= m) && (x - m < w) && (y - m < w))
-	      value  = ((handle->qr->data[(y - m) * w + x - m]) & 1);
-      else
-	      value = 0;
-
-      for (z = 0; z < 3; z++)
-	      pixels[(y * w2 + x) * 3 + z] = value? 0x00 : 0xff;
-    }
-
-  GdkPixbuf *image = gdk_pixbuf_new_from_data(
-    pixels,
-    GDK_COLORSPACE_RGB,
-    FALSE,
-    8,
-    w2,
-    w2,
-    w2 * 3,
-    NULL,
-    NULL
-  );
-
-  if (!image)
-    return;
-
-  int dwidth = gdk_pixbuf_get_width(image);
-  int dheight = gdk_pixbuf_get_height(image);
-
-  double ratio_width = 1.0 * width / dwidth;
-  double ratio_height = 1.0 * height / dheight;
-
-  const double ratio = ratio_width < ratio_height? ratio_width : ratio_height;
-
-  dwidth = (int) (dwidth * ratio);
-  dheight = (int) (dheight * ratio);
-
-  double dx = (width - dwidth) * 0.5;
-  double dy = (height - dheight) * 0.5;
-
-  const int interp_type = (ratio >= 1.0?
-    GDK_INTERP_NEAREST :
-    GDK_INTERP_BILINEAR
-  );
-
-  GdkPixbuf* scaled = gdk_pixbuf_scale_simple(
-    image,
-    dwidth,
-    dheight,
-    interp_type
-  );
-
-  GdkTexture *texture = gdk_texture_new_for_pixbuf(scaled);
-
-  gtk_render_icon(context, cairo, texture, dx, dy);
-
-  cairo_fill(cairo);
-
-  g_object_unref(texture);
-  g_object_unref(scaled);
-  g_object_unref(image);
-
-  g_free(pixels);
 }
 
 static void
@@ -1210,15 +1115,8 @@ ui_contact_info_dialog_init(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder, "name_label")
   );
 
-  handle->id_drawing_area = GTK_DRAWING_AREA(
-    ui_builder_get_widget(handle->builder, "id_drawing_area")
-  );
-
-  gtk_drawing_area_set_draw_func(
-    handle->id_drawing_area,
-    handle_id_drawing_area_draw,
-    handle,
-    NULL
+  handle->id_picture = GTK_PICTURE(
+    ui_builder_get_widget(handle->builder, "id_picture")
   );
 
   handle->id_entry = GTK_ENTRY(
@@ -1537,8 +1435,8 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
 
   ui_label_set_text(handle->name_label, name);
 
-  if (handle->id_drawing_area)
-    gtk_widget_queue_draw(GTK_WIDGET(handle->id_drawing_area));
+  if (handle->id_picture)
+    ui_picture_set_qr_code(handle->id_picture, handle->qr);
 
   ui_entry_set_text(handle->id_entry, key);
 

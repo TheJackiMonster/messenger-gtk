@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -83,7 +83,7 @@ typedef struct UI_MESSAGE_Handle
   GtkProgressBar *file_progress_bar;
   GtkButton *file_button;
 
-  GtkDrawingArea *preview_drawing_area;
+  GtkPicture *preview_picture;
 
   GtkRevealer *media_revealer;
   GtkImage *media_type_image;

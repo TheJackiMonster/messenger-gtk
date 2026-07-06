@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!-- Created with Cambalache 1.0.2 -->
+<!-- Created with Cambalache 1.0.3 -->
 <!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
@@ -43,7 +43,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
             <property name="spacing">8</property>
             <property name="width-request">250</property>
             <child>
-              <object class="GtkDrawingArea" id="file_drawing_area">
+              <object class="GtkPicture" id="file_picture">
                 <property name="height-request">250</property>
                 <property name="width-request">250</property>
               </object>
@@ -56,7 +56,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                     <child>
                       <object class="GtkLabel">
                         <property name="hexpand">True</property>
-                        <property name="label">Choose avatar image</property>
+                        <property name="label">Choose file to send</property>
                       </object>
                     </child>
                     <child>

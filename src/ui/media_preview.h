@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024--2025 GNUnet e.V.
+   Copyright (C) 2024--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -36,8 +36,9 @@ typedef struct UI_MEDIA_PREVIEW_Handle
   GtkBuilder *builder;
 
   GtkWidget *media_box;
-  
-  GtkDrawingArea *preview_drawing_area;
+
+  GtkPicture *preview_picture;
+  GtkVideo *preview_video;
 
   MESSENGER_Application *app;
 } UI_MEDIA_PREVIEW_Handle;
@@ -65,7 +66,7 @@ ui_media_preview_update(UI_MEDIA_PREVIEW_Handle *handle,
                         struct GNUNET_CHAT_File *file);
 
 /**
- * Frees its resources and destroys a given media 
+ * Frees its resources and destroys a given media
  * preview handle.
  *
  * @param handle Media preview handle

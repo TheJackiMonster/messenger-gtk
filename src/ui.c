@@ -59,9 +59,6 @@ ui_builder_get_object(GtkBuilder *builder, const char *object_id)
 
   GObject *object = gtk_builder_get_object(builder, object_id);
 
-  if (!object)
-    g_assert_warning(G_LOG_DOMAIN, __FILE__, __LINE__, G_STRFUNC, object_id);
-
   g_assert(object);
 
   return object;
@@ -74,9 +71,6 @@ ui_builder_get_widget(GtkBuilder *builder, const char *object_id)
 
   GObject *object = ui_builder_get_object(builder, object_id);
   gboolean is_widget = GTK_IS_WIDGET(object);
-
-  if (!is_widget)
-    g_assert_warning(G_LOG_DOMAIN, __FILE__, __LINE__, G_STRFUNC, object_id);
 
   g_assert(is_widget);
 
@@ -175,7 +169,7 @@ ui_label_set_size(GtkLabel *label,
   g_assert(label);
 
   GString* string = g_string_new(NULL);
-  
+
   if (size < 100)
     g_string_printf(string, "%lu B", size);
   else
@@ -282,6 +276,130 @@ ui_avatar_set_texture(AdwAvatar *avatar,
     adw_avatar_set_custom_image(avatar, NULL);
   else
     adw_avatar_set_custom_image(avatar, GDK_PAINTABLE(texture));
+}
+
+void
+ui_picture_set_qr_code(GtkPicture *picture,
+                       const QRcode *qr)
+{
+  g_assert(picture);
+
+  if ((!qr) || (qr->width <= 0))
+  {
+    gtk_picture_set_paintable(picture, NULL);
+    return;
+  }
+
+  const guint m = 3;
+  const guint w = qr->width;
+  const guint w2 = w + m * 2;
+
+  guchar *pixels = (guchar*) g_malloc(sizeof(guchar) * w2 * w2 * 3);
+
+  guint x, y, z;
+  for (y = 0; y < w2; y++)
+    for (x = 0; x < w2; x++)
+    {
+      guchar value;
+
+      if ((x >= m) && (y >= m) && (x - m < w) && (y - m < w))
+	      value  = ((qr->data[(y - m) * w + x - m]) & 1);
+      else
+	      value = 0;
+
+      for (z = 0; z < 3; z++)
+	      pixels[(y * w2 + x) * 3 + z] = value? 0x00 : 0xff;
+    }
+
+  GdkPixbuf *image = gdk_pixbuf_new_from_data(
+    pixels,
+    GDK_COLORSPACE_RGB,
+    FALSE,
+    8,
+    w2,
+    w2,
+    w2 * 3,
+    NULL,
+    NULL
+  );
+
+  if (!image)
+    goto free_pixels;
+
+  gchar* buffer = NULL;
+  gsize buffer_size = 0;
+  GError *error = NULL;
+
+  if (!gdk_pixbuf_save_to_buffer(image, &buffer, &buffer_size, "png", &error, NULL))
+  {
+    if (error)
+    {
+      printf("error: %d %s\n", error->code, error->message);
+      g_error_free(error);
+    }
+
+    goto unref_image;
+  }
+
+  GBytes *bytes = g_bytes_new_take(buffer, buffer_size);
+
+  if (!bytes)
+  {
+    g_free(buffer);
+    goto unref_image;
+  }
+
+  GdkTexture *texture = gdk_texture_new_from_bytes(bytes, NULL);
+
+  if (texture)
+  {
+    int width;
+    int height;
+
+    gtk_widget_get_size_request(GTK_WIDGET(picture), &width, &height);
+
+    if ((width <= 0) || ((height > 0) && (height < width)))
+      width = height;
+    if ((height <= 0) || ((width > 0) && (width < height)))
+      height = width;
+
+    graphene_rect_t rect;
+
+    rect.origin.x = 0;
+    rect.origin.y = 0;
+    rect.size.width = width;
+    rect.size.height = height;
+
+    GtkSnapshot* snapshot = gtk_snapshot_new();
+
+    if (snapshot)
+    {
+      gtk_snapshot_append_scaled_texture(
+        snapshot,
+        texture,
+        GSK_SCALING_FILTER_NEAREST,
+        &rect
+      );
+
+      GdkPaintable *paintable = gtk_snapshot_free_to_paintable(snapshot, NULL);
+      gtk_picture_set_paintable(picture, paintable);
+      g_object_unref(paintable);
+    }
+    else
+      gtk_picture_set_paintable(picture, GDK_PAINTABLE(texture));
+
+    g_object_unref(texture);
+  }
+  else
+    gtk_picture_set_paintable(picture, NULL);
+
+  g_bytes_unref(bytes);
+
+unref_image:
+  g_object_unref(image);
+
+free_pixels:
+  g_free(pixels);
 }
 
 gboolean

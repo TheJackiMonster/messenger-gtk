@@ -55,6 +55,7 @@ messenger_gtk_deps = [
     dependency('libqrencode'),
     dependency('libpipewire-0.3'),
     dependency('libsecret-1'),
+    dependency('glycin-gtk4-2'),
     declare_dependency(link_args: '-lunistring'),
 ]
 
@@ -95,7 +96,7 @@ messenger_gtk_exec = executable(
     dependencies: messenger_gtk_deps,
     extra_files: submodules_headers,
     include_directories: [
-        src_resources, 
+        src_resources,
         submodules_includes,
     ],
 )

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2025 GNUnet e.V.
+   Copyright (C) 2022--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -27,6 +27,7 @@
 
 #include <gtk-4.0/gtk/gtk.h>
 #include <libadwaita-1/adwaita.h>
+#include <qrencode.h>
 #include <stdint.h>
 
 /**
@@ -91,7 +92,7 @@ ui_entry_set_text(GtkEntry *entry,
                   const char *text);
 
 /**
- * Returns the text from a GtkEntry applying automatic 
+ * Returns the text from a GtkEntry applying automatic
  * inverse utf8 conversion.
  *
  * @param entry Entry
@@ -119,6 +120,17 @@ ui_avatar_set_text(AdwAvatar *avatar,
 void
 ui_avatar_set_texture(AdwAvatar *avatar,
                       GdkTexture *texture);
+
+/**
+ * Sets the paintable of a GtkPicture as
+ * representation of a QR code.
+ *
+ * @param picture Picture
+ * @param qr QR Code
+ */
+void
+ui_picture_set_qr_code(GtkPicture *picture,
+                       const QRcode *qr);
 
 /**
  * Searches for a specific data set as qdata inside

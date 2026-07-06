@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -221,78 +221,6 @@ handle_media_button_click(GtkButton *button,
   g_string_free(uri, TRUE);
 }
 
-static void
-handle_preview_drawing_area_draw(GtkDrawingArea* drawing_area,
-                                 cairo_t* cairo,
-                                 int width,
-                                 int height,
-                                 gpointer user_data)
-{
-  g_assert((drawing_area) && (cairo) && (user_data));
-
-  UI_MESSAGE_Handle *handle = (UI_MESSAGE_Handle*) user_data;
-
-  GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(drawing_area));
-
-  gtk_render_background(context, cairo, 0, 0, width, height);
-
-  struct GNUNET_CHAT_File *file = (struct GNUNET_CHAT_File *) g_object_get_qdata(
-    G_OBJECT(handle->message_box),
-    handle->app->quarks.data
-  );
-
-  if (!file)
-    return;
-
-  GdkPixbuf *image = file_get_current_preview_image(file);
-
-  if (!image)
-    return;
-
-  int dwidth = gdk_pixbuf_get_width(image);
-  int dheight = gdk_pixbuf_get_height(image);
-
-  gint optimal_height = width * dheight / dwidth;
-
-  gtk_widget_set_size_request(
-    GTK_WIDGET(drawing_area),
-    width,
-    optimal_height
-  );
-
-  double ratio_width = 1.0 * width / dwidth;
-  double ratio_height = 1.0 * height / dheight;
-
-  const double ratio = ratio_width < ratio_height? ratio_width : ratio_height;
-
-  dwidth = (int) (dwidth * ratio);
-  dheight = (int) (dheight * ratio);
-
-  double dx = (width - dwidth) * 0.5;
-  double dy = (height - dheight) * 0.5;
-
-  const int interp_type = (ratio >= 1.0?
-    GDK_INTERP_NEAREST :
-    GDK_INTERP_BILINEAR
-  );
-
-  GdkPixbuf* scaled = gdk_pixbuf_scale_simple(
-    image,
-    dwidth,
-    dheight,
-    interp_type
-  );
-
-  GdkTexture *texture = gdk_texture_new_for_pixbuf(scaled);
-
-  gtk_render_icon(context, cairo, texture, dx, dy);
-
-  cairo_fill(cairo);
-
-  g_object_unref(texture);
-  g_object_unref(scaled);
-}
-
 UI_MESSAGE_Handle*
 ui_message_new(MESSENGER_Application *app,
                UI_MESSAGE_Type type)
@@ -442,15 +370,8 @@ ui_message_new(MESSENGER_Application *app,
 
   g_object_set_qdata(G_OBJECT(handle->file_button), app->quarks.ui, handle);
 
-  handle->preview_drawing_area = GTK_DRAWING_AREA(
-    ui_builder_get_widget(handle->builder[1], "preview_drawing_area")
-  );
-
-  gtk_drawing_area_set_draw_func(
-    handle->preview_drawing_area,
-    handle_preview_drawing_area_draw,
-    handle,
-    NULL
+  handle->preview_picture = GTK_PICTURE(
+    ui_builder_get_widget(handle->builder[1], "preview_picture")
   );
 
   handle->media_revealer = GTK_REVEALER(
@@ -581,13 +502,13 @@ _update_invitation_message(UI_MESSAGE_Handle *handle,
 
   if (handle->deny_button)
     gtk_widget_set_sensitive(
-      GTK_WIDGET(handle->deny_button), 
+      GTK_WIDGET(handle->deny_button),
       GNUNET_YES == accepted || GNUNET_YES == rejected? FALSE : TRUE
     );
 
   if (handle->accept_button)
     gtk_widget_set_sensitive(
-      GTK_WIDGET(handle->accept_button), 
+      GTK_WIDGET(handle->accept_button),
       GNUNET_YES == accepted || GNUNET_YES == rejected? FALSE : TRUE
     );
 
@@ -616,17 +537,17 @@ _update_message_with_file(UI_MESSAGE_Handle *handle,
   g_assert(handle);
 
   struct GNUNET_CHAT_File *prev = g_object_get_qdata(
-    G_OBJECT(handle->preview_drawing_area),
+    G_OBJECT(handle->preview_picture),
     app->quarks.data
   );
 
   if (prev)
-    file_remove_widget_from_preview(file, GTK_WIDGET(handle->preview_drawing_area));
+    file_remove_widget_from_preview(file, GTK_WIDGET(handle->preview_picture));
   if (file)
-    file_add_widget_to_preview(file, GTK_WIDGET(handle->preview_drawing_area));
+    file_add_widget_to_preview(file, GTK_WIDGET(handle->preview_picture));
 
   g_object_set_qdata(
-    G_OBJECT(handle->preview_drawing_area),
+    G_OBJECT(handle->preview_picture),
     app->quarks.data,
     file
   );
@@ -660,29 +581,46 @@ _update_file_message(UI_MESSAGE_Handle *handle,
     goto file_content;
   }
 
-  if ((!(handle->preview_drawing_area)) ||
+  if ((!(handle->preview_picture)) ||
       (GNUNET_CHAT_file_get_size(file) != GNUNET_CHAT_file_get_local_size(file)))
     goto file_progress;
 
   file_load_preview_image(file);
 
-  GdkPixbuf *image = file_get_current_preview_image(file);
+  GdkPaintable *paintable = file_get_current_preview_paintable(file);
 
-  if (image)
+  if (paintable)
   {
+    int width = gdk_paintable_get_intrinsic_width(paintable);
+    int height = gdk_paintable_get_intrinsic_height(paintable);
+    int value = 250 * height / width;
+
+    if (width > 250)
+      width = 250;
+    if (height > value)
+      height = value;
+
     gtk_widget_set_size_request(
-      GTK_WIDGET(handle->preview_drawing_area),
-      250,
-      -1
+      GTK_WIDGET(handle->preview_picture),
+      width,
+      height
     );
 
     gtk_stack_set_visible_child(
       handle->content_stack,
-      GTK_WIDGET(handle->preview_drawing_area)
+      GTK_WIDGET(handle->preview_picture)
     );
 
     _update_message_with_file(handle, app, file);
     return;
+  }
+  else
+  {
+    gtk_widget_set_size_request(
+      GTK_WIDGET(handle->preview_picture),
+      -1,
+      -1
+    );
   }
 
   if (_message_media_supports_file_extension(filename))
@@ -770,7 +708,7 @@ ui_message_update(UI_MESSAGE_Handle *handle,
   {
     if (GNUNET_YES == GNUNET_CHAT_message_is_private(msg))
       gtk_widget_set_visible(GTK_WIDGET(handle->private_image), true);
-    
+
     invitation = GNUNET_CHAT_message_get_invitation(msg);
     file = GNUNET_CHAT_message_get_file(msg);
 
@@ -894,7 +832,7 @@ ui_message_remove_tag(UI_MESSAGE_Handle *handle,
   if ((GNUNET_CHAT_KIND_TAG != GNUNET_CHAT_message_get_kind(tag_message)) ||
       (GNUNET_CHAT_message_get_target(tag_message) != handle->msg))
     return;
-  
+
   GtkWidget *widget = gtk_widget_get_first_child(GTK_WIDGET(handle->tag_flow_box));
   GtkWidget *removable = NULL;
 

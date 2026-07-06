@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -31,6 +31,7 @@
 #include "../application.h"
 #include "../file.h"
 #include "../ui.h"
+
 #include <glib-2.0/glib.h>
 
 static void
@@ -131,98 +132,44 @@ handle_dialog_close(UNUSED AdwDialog *dialog,
 }
 
 static int
-handle_file_redraw_animation(gpointer user_data)
+handle_file_animation(gpointer user_data)
 {
   g_assert(user_data);
 
   UI_SEND_FILE_Handle *handle = (UI_SEND_FILE_Handle*) user_data;
 
-  handle->redraw_animation = 0;
+  handle->animation_task = 0;
 
-  if ((handle->file_drawing_area) &&
-      ((handle->image) || (handle->animation) || (handle->animation_iter)))
-    gtk_widget_queue_draw(GTK_WIDGET(handle->file_drawing_area));
+  if (handle->image)
+  {
+    if (handle->frame)
+      g_object_unref(handle->frame);
+
+    handle->frame = gly_image_next_frame(handle->image, NULL);
+  }
+
+  if (handle->frame)
+  {
+    int64_t delay = gly_frame_get_delay(handle->frame);
+
+    if (handle->paintable)
+      g_object_unref(handle->paintable);
+
+    handle->paintable = GDK_PAINTABLE(
+      gly_gtk_frame_get_texture(handle->frame));
+
+    if (delay > 0)
+      handle->animation_task = util_timeout_add(
+        delay / 1000,
+        handle_file_animation,
+        handle
+      );
+  }
+
+  if (handle->paintable)
+    gtk_picture_set_paintable(handle->file_picture, handle->paintable);
 
   return FALSE;
-}
-
-static void
-handle_file_drawing_area_draw(GtkDrawingArea* drawing_area,
-                              cairo_t* cairo,
-                              int width,
-                              int height,
-                              gpointer user_data)
-{
-  g_assert((drawing_area) && (cairo) && (user_data));
-
-  UI_SEND_FILE_Handle *handle = (UI_SEND_FILE_Handle*) user_data;
-
-  GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(drawing_area));
-
-  gtk_render_background(context, cairo, 0, 0, width, height);
-
-  GdkPixbuf *image = handle->image;
-
-  if (!(handle->animation))
-    goto render_image;
-
-  if (handle->animation_iter)
-    gdk_pixbuf_animation_iter_advance(handle->animation_iter, NULL);
-  else
-    handle->animation_iter = gdk_pixbuf_animation_get_iter(
-	    handle->animation, NULL
-    );
-
-  image = gdk_pixbuf_animation_iter_get_pixbuf(handle->animation_iter);
-
-  const int delay = gdk_pixbuf_animation_iter_get_delay_time(
-    handle->animation_iter
-  );
-
-  handle->redraw_animation = util_timeout_add(
-    delay,
-    handle_file_redraw_animation,
-    handle
-  );
-
-render_image:
-  if (!image)
-    return;
-
-  int dwidth = gdk_pixbuf_get_width(image);
-  int dheight = gdk_pixbuf_get_height(image);
-
-  double ratio_width = 1.0 * width / dwidth;
-  double ratio_height = 1.0 * height / dheight;
-
-  const double ratio = ratio_width < ratio_height? ratio_width : ratio_height;
-
-  dwidth = (int) (dwidth * ratio);
-  dheight = (int) (dheight * ratio);
-
-  double dx = (width - dwidth) * 0.5;
-  double dy = (height - dheight) * 0.5;
-
-  const int interp_type = (ratio >= 1.0?
-    GDK_INTERP_NEAREST :
-    GDK_INTERP_BILINEAR
-  );
-
-  GdkPixbuf* scaled = gdk_pixbuf_scale_simple(
-    image,
-    dwidth,
-    dheight,
-    interp_type
-  );
-
-  GdkTexture *texture = gdk_texture_new_for_pixbuf(scaled);
-
-  gtk_render_icon(context, cairo, texture, dx, dy);
-
-  cairo_fill(cairo);
-
-  g_object_unref(texture);
-  g_object_unref(scaled);
 }
 
 static void
@@ -230,28 +177,34 @@ _clear_file_preview_data(UI_SEND_FILE_Handle *handle)
 {
   g_assert(handle);
 
+  if (handle->paintable)
+  {
+    g_object_unref(handle->paintable);
+    handle->paintable = NULL;
+  }
+
+  if (handle->animation_task)
+  {
+    util_source_remove(handle->animation_task);
+    handle->animation_task = 0;
+  }
+
+  if (handle->frame)
+  {
+    g_object_unref(handle->frame);
+    handle->frame = NULL;
+  }
+
   if (handle->image)
   {
     g_object_unref(handle->image);
     handle->image = NULL;
   }
 
-  if (handle->redraw_animation)
+  if (handle->loader)
   {
-    util_source_remove(handle->redraw_animation);
-    handle->redraw_animation = 0;
-  }
-
-  if (handle->animation_iter)
-  {
-    g_object_unref(handle->animation_iter);
-    handle->animation_iter = NULL;
-  }
-
-  if (handle->animation)
-  {
-    g_object_unref(handle->animation);
-    handle->animation = NULL;
+    g_object_unref(handle->loader);
+    handle->loader = NULL;
   }
 }
 
@@ -271,19 +224,12 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
     ui_builder_get_widget(handle->builder, "send_file_dialog")
   );
 
-  handle->file_drawing_area = GTK_DRAWING_AREA(
-    ui_builder_get_widget(handle->builder, "file_drawing_area")
+  handle->file_picture = GTK_PICTURE(
+    ui_builder_get_widget(handle->builder, "file_picture")
   );
 
   handle->file_button = GTK_BUTTON(
     ui_builder_get_widget(handle->builder, "file_button")
-  );
-
-  gtk_drawing_area_set_draw_func(
-    handle->file_drawing_area,
-    handle_file_drawing_area_draw,
-    handle,
-    NULL
   );
 
   handle->send_button = GTK_BUTTON(
@@ -304,11 +250,12 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
     handle
   );
 
+  handle->loader = NULL;
   handle->image = NULL;
-  handle->animation = NULL;
-  handle->animation_iter = NULL;
+  handle->frame = NULL;
+  handle->paintable = NULL;
 
-  handle->redraw_animation = 0;
+  handle->animation_task = 0;
 }
 
 void
@@ -325,16 +272,55 @@ ui_send_file_dialog_update(UI_SEND_FILE_Handle *handle,
   if (!(handle->filename))
     return;
 
-  handle->animation = gdk_pixbuf_animation_new_from_file(
-    handle->filename->str,
-    NULL
-  );
+  GFile *file_object = g_file_new_for_path(filename);
 
-  if (!(handle->animation))
-    handle->image = gdk_pixbuf_new_from_file(handle->filename->str, NULL);
+  if (file_object)
+  {
+    handle->loader = gly_loader_new(file_object);
+    g_object_unref(file_object);
+  }
 
-  if (handle->file_drawing_area)
-    gtk_widget_queue_draw(GTK_WIDGET(handle->file_drawing_area));
+  if (handle->loader)
+  {
+    handle->image = gly_loader_load(handle->loader, NULL);
+
+    g_object_unref(handle->loader);
+    handle->loader = NULL;
+  }
+
+  if (handle->image)
+  {
+    if (handle->frame)
+      g_object_unref(handle->frame);
+
+    handle->frame = gly_image_next_frame(handle->image, NULL);
+  }
+
+  if (handle->frame)
+  {
+    int64_t delay = gly_frame_get_delay(handle->frame);
+
+    if (handle->paintable)
+      g_object_unref(handle->paintable);
+
+    handle->paintable = GDK_PAINTABLE(
+      gly_gtk_frame_get_texture(handle->frame));
+
+    if (handle->animation_task)
+      util_source_remove(handle->animation_task);
+
+    if (delay > 0)
+      handle->animation_task = util_timeout_add(
+        delay / 1000,
+        handle_file_animation,
+        handle
+      );
+    else
+      handle->animation_task = 0;
+  }
+
+  if (handle->paintable)
+    gtk_picture_set_paintable(handle->file_picture, handle->paintable);
 }
 
 void

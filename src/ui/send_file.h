@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -27,6 +27,8 @@
 
 #include "messenger.h"
 
+#include <glycin-gtk4-2/glycin-gtk4.h>
+
 typedef struct UI_SEND_FILE_Handle
 {
   GString *filename;
@@ -34,15 +36,16 @@ typedef struct UI_SEND_FILE_Handle
   GtkBuilder *builder;
   AdwDialog *dialog;
 
-  GtkDrawingArea *file_drawing_area;
+  GtkPicture *file_picture;
   GtkButton *file_button;
   GtkButton *send_button;
 
-  GdkPixbuf *image;
-  GdkPixbufAnimation *animation;
-  GdkPixbufAnimationIter *animation_iter;
+  GlyLoader *loader;
+  GlyImage *image;
+  GlyFrame *frame;
+  GdkPaintable *paintable;
 
-  guint redraw_animation;
+  guint animation_task;
 } UI_SEND_FILE_Handle;
 
 /**
