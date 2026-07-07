@@ -197,19 +197,12 @@ handle_reveal_identity_button_click(GtkButton *button,
 
   ui_chat_set_overlay_revealed(handle, FALSE);
 
-  printf("+0\n");
   ui_contact_info_dialog_init(app, &(app->ui.contact_info));
-
-  printf("+1\n");
   ui_contact_info_dialog_update(&(app->ui.contact_info), contact, TRUE);
-
-  printf("+2\n");
   ui_contact_info_dialog_open(
     &(app->ui.contact_info),
     GTK_WINDOW(app->ui.messenger.main_window)
   );
-
-  printf("+3\n");
 }
 
 static void
