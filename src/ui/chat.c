@@ -715,6 +715,7 @@ _send_recording_as_file(MESSENGER_Application *app,
 
   if (file)
   {
+    file_load->file = file;
     file_create_info(file);
 
     ui_chat_title_add_file_load(handle->title, file_load);

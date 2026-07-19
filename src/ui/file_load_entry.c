@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2025 GNUnet e.V.
+   Copyright (C) 2022--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -35,12 +35,28 @@ handle_cancel_button_click(GNUNET_UNUSED GtkButton *button,
 {
   g_assert(user_data);
 
-  UI_FILE_LOAD_ENTRY_Handle* handle = (UI_FILE_LOAD_ENTRY_Handle*) user_data;
+  MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  if (handle->chat_title)
+  UI_FILE_LOAD_ENTRY_Handle* handle = (UI_FILE_LOAD_ENTRY_Handle*) (
+    g_object_get_qdata(G_OBJECT(button), app->quarks.ui)
+  );
+
+  struct GNUNET_CHAT_File *file = handle->file;
+  enum GNUNET_GenericReturnValue status;
+
+  if (file)
+  {
+    application_chat_lock(app);
+
+    status = GNUNET_CHAT_file_stop_upload(file);
+
+    application_chat_unlock(app);
+  }
+  else
+    status = GNUNET_OK;
+
+  if ((handle->chat_title) && (GNUNET_OK == status))
     ui_chat_title_remove_file_load(handle->chat_title, handle);
-
-  // TODO: cancel upload?
 }
 
 UI_FILE_LOAD_ENTRY_Handle*
@@ -51,6 +67,7 @@ ui_file_load_entry_new(MESSENGER_Application *app)
   UI_FILE_LOAD_ENTRY_Handle* handle = g_malloc(sizeof(UI_FILE_LOAD_ENTRY_Handle));
 
   handle->chat_title = NULL;
+  handle->file = NULL;
 
   handle->builder = ui_builder_from_resource(
     application_get_resource_path(app, "ui/file_load_entry.ui")
@@ -74,6 +91,12 @@ ui_file_load_entry_new(MESSENGER_Application *app)
 
   handle->cancel_button = GTK_BUTTON(
     ui_builder_get_widget(handle->builder, "cancel_button")
+  );
+
+  g_object_set_qdata(
+    G_OBJECT(handle->cancel_button),
+    app->quarks.ui,
+    handle
   );
 
   g_signal_connect(
