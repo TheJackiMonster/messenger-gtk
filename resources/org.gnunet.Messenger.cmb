@@ -36,4 +36,5 @@
   <ui filename="ui/new_lobby.ui" sha256="727f5896fe82ba15bc6b40b48b4558983aa91827d2c8ec8341339ee2674190b4"/>
   <ui filename="ui/messenger.ui" sha256="98b7d2cb57b5916597b8230a5518490d0d0ddac8a4f790d271171020cc4386e1"/>
   <ui filename="ui/play_media.ui" sha256="e030e9637ac9b660286f9102f27ae6ff28ade96bc1c6462bb8b408786f64f17c"/>
+  <ui filename="ui/send_delayed_message.ui" sha256="7cef48c2bbf094d5307fbd37553070804592d6b61b6321931774a891c6dc650a"/>
 </cambalache-project>

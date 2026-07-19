@@ -25,6 +25,7 @@
 #ifndef APPLICATION_H_
 #define APPLICATION_H_
 
+#include "ui/send_delayed_message.h"
 #ifndef MESSENGER_APPLICATION_NO_PORTAL
 #include <libportal/portal.h>
 #endif
@@ -53,6 +54,7 @@
 #include "ui/new_tag.h"
 #include "ui/play_media.h"
 #include "ui/send_file.h"
+#include "ui/send_delayed_message.h"
 #include "ui/settings.h"
 
 #include "media.h"
@@ -136,6 +138,7 @@ typedef struct MESSENGER_Application
     UI_DISCOURSE_Handle discourse;
     UI_INVITE_CONTACT_Handle invite_contact;
     UI_SEND_FILE_Handle send_file;
+    UI_SEND_DELAYED_MESSAGE_Handle send_message;
     UI_PLAY_MEDIA_Handle play_media;
 
     UI_NEW_ACCOUNT_Handle new_account;

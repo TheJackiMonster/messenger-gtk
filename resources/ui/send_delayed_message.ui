@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Cambalache 1.0.3 -->
+<!--GNUnet is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License,
+or (at your option) any later version.
+
+GNUnet is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+SPDX-License-Identifier: AGPL3.0-or-later-->
+<interface>
+  <!-- interface-copyright Copyright (C) 2026 GNUnet e.V. -->
+  <!-- interface-authors Tobias Frisch -->
+  <requires lib="gio" version="2.44"/>
+  <requires lib="gtk" version="4.12"/>
+  <requires lib="libadwaita" version="1.6"/>
+  <object class="AdwAlertDialog" id="send_delayed_message_dialog">
+    <property name="body">When do you want the message to be sent?</property>
+    <property name="close-response">cancel</property>
+    <property name="default-response">confirm</property>
+    <property name="extra-child">
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <property name="spacing">4</property>
+        <child>
+          <object class="GtkDropDown" id="delay_dropdown">
+            <property name="model">
+              <object class="GListStore" id="delay_store">
+                <property name="item-type">MsgDelay</property>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </property>
+    <property name="heading">Send message?</property>
+    <property name="title">Delete Messages</property>
+  </object>
+</interface>

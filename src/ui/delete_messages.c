@@ -24,9 +24,8 @@
 
 #include "delete_messages.h"
 
-#include "../data/delay.h"
-
 #include "../application.h"
+#include "../data/delay.h"
 #include "../ui.h"
 #include "../util.h"
 

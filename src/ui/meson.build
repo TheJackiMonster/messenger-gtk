@@ -46,6 +46,7 @@ messenger_gtk_ui_sources = files([
     'new_tag.c', 'new_tag.h',
     'picker.c', 'picker.h',
     'play_media.c', 'play_media.h',
+    'send_delayed_message.c', 'send_delayed_message.h',
     'send_file.c', 'send_file.h',
     'settings.c', 'settings.h',
     'tag.c', 'tag.h',

@@ -29,6 +29,7 @@
 #include <gnunet/gnunet_chat_lib.h>
 #include <stdlib.h>
 
+#include "account_entry.h"
 #include "chat_entry.h"
 #include "chat_title.h"
 #include "file_entry.h"
@@ -37,7 +38,7 @@
 #include "message.h"
 #include "messenger.h"
 #include "picker.h"
-#include "account_entry.h"
+#include "send_delayed_message.h"
 
 #include "../application.h"
 #include "../file.h"
@@ -608,6 +609,9 @@ _send_text_from_view(MESSENGER_Application *app,
 
   gchar *text = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);
 
+  if (!text)
+    return;
+
   if (0 == strlen(text))
   {
     g_free(text);
@@ -757,6 +761,22 @@ handle_send_record_button_click(GtkMenuButton *button,
 }
 
 static void
+_send_delayed_message_callback(MESSENGER_Application *app,
+                               gulong delay,
+                               gpointer user_data)
+{
+  g_assert((app) && (user_data));
+
+  UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
+
+  // TODO: Actually use `delay` for message sending!
+
+  GtkMenuButton *menu_button = GTK_MENU_BUTTON(handle->send_record_button);
+
+  handle_send_record_button_click(menu_button, app);
+}
+
+static void
 handle_send_later_button_click(GtkButton *button,
                                gpointer user_data)
 {
@@ -771,7 +791,18 @@ handle_send_later_button_click(GtkButton *button,
   if (gtk_widget_is_visible(GTK_WIDGET(handle->send_popover)))
     gtk_popover_popdown(handle->send_popover);
 
-  // TODO
+  ui_send_delayed_message_dialog_init(app, &(app->ui.send_message));
+
+  ui_send_delayed_message_dialog_link(
+    &(app->ui.send_message),
+    _send_delayed_message_callback,
+    handle
+  );
+
+  ui_send_delayed_message_dialog_open(
+    &(app->ui.send_message),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
