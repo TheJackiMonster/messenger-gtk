@@ -51,6 +51,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                     <child>
                       <object class="GtkLabel" id="chat_title">
                         <property name="ellipsize">end</property>
+                        <property name="single-line-mode">True</property>
                         <property name="xalign">0.0</property>
                         <attributes>
                           <attribute name="weight" value="bold"/>
@@ -62,6 +63,7 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                         <property name="css-classes">header-subtitle
 </property>
                         <property name="ellipsize">end</property>
+                        <property name="single-line-mode">True</property>
                         <property name="xalign">0.0</property>
                         <attributes>
                           <attribute name="weight" value="light"/>

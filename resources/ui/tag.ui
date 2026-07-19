@@ -22,5 +22,6 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
   <object class="GtkLabel" id="tag_label">
     <property name="css-classes">tag-label</property>
     <property name="ellipsize">end</property>
+    <property name="single-line-mode">True</property>
   </object>
 </interface>

@@ -43,7 +43,9 @@ SPDX-License-Identifier: AGPL3.0-or-later-->
                   </object>
                 </child>
                 <child>
-                  <object class="GtkLabel" id="panel_label"/>
+                  <object class="GtkLabel" id="panel_label">
+                    <property name="single-line-mode">True</property>
+                  </object>
                 </child>
               </object>
             </property>

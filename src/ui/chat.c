@@ -2042,6 +2042,8 @@ ui_chat_update(UI_CHAT_Handle *handle,
   contact = GNUNET_CHAT_context_get_contact(handle->context);
   group = GNUNET_CHAT_context_get_group(handle->context);
 
+  gboolean owned = (contact) && (GNUNET_YES == GNUNET_CHAT_contact_is_owned(contact));
+
   _chat_update_contacts(handle, app, group);
   _chat_update_files(handle, app, handle->context);
   _chat_update_media(handle, app, handle->context);
@@ -2074,7 +2076,7 @@ ui_chat_update(UI_CHAT_Handle *handle,
 
   gtk_widget_set_visible(
     GTK_WIDGET(handle->block_stack),
-    contact? TRUE : FALSE
+    (contact) && (!owned)? TRUE : FALSE
   );
 
   gtk_widget_set_sensitive(

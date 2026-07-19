@@ -40,6 +40,7 @@ status</property>
             </child>
             <child>
               <object class="GtkLabel" id="sender_label">
+                <property name="single-line-mode">True</property>
                 <property name="xalign">0.0</property>
                 <attributes>
                   <attribute name="weight" value="semibold"/>
