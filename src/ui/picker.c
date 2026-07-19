@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -57,7 +57,7 @@ _add_emoji_buttons(GtkFlowBox *flow_box,
   glong items_written;
   GError *error;
   gchar *utf8;
-  
+
   for (size_t i = 0; i < characters_count; i++) {
     utf8 = g_ucs4_to_utf8(characters + i, 1, NULL, &items_written, &error);
 
@@ -106,13 +106,13 @@ _filter_emoji_buttons(GtkWidget* widget,
 
   if (!child)
     return;
-  
+
   GtkButton *emoji_button = GTK_BUTTON(child);
   child = gtk_button_get_child(emoji_button);
 
   if (!child)
     return;
-  
+
   GtkLabel *label = GTK_LABEL(child);
 
   const gchar *text = gtk_label_get_text(label);
@@ -147,7 +147,7 @@ _filter_emoji_buttons(GtkWidget* widget,
     goto skip_emoji;
 
   gtk_widget_set_visible(
-    widget, 
+    widget,
     g_strrstr(buffer, search->str)? TRUE : FALSE
   );
 
@@ -220,13 +220,14 @@ handle_emoji_search_entry_search_changed(GtkSearchEntry *entry,
 }
 
 static void
-handle_search_button_click(UNUSED GtkButton *button,
+handle_search_button_click(GtkButton *button,
 			                     gpointer user_data)
 {
   g_assert(user_data);
 
   UI_PICKER_Handle *handle = (UI_PICKER_Handle*) user_data;
 
+  GtkToggleButton *toggle_button = GTK_TOGGLE_BUTTON(button);
   const gchar* picked = adw_view_stack_get_visible_child_name(handle->picker_stack);
 
   GtkSearchBar *search_bar = NULL;
@@ -234,11 +235,13 @@ handle_search_button_click(UNUSED GtkButton *button,
   if (0 == g_strcmp0(picked, "emoji_page"))
     search_bar = handle->emoji_search_bar;
 
-  if (search_bar)
-    gtk_search_bar_set_search_mode(
-	    search_bar,
-	    !gtk_search_bar_get_search_mode(search_bar)
-    );
+  if (!search_bar)
+    return;
+
+  gboolean mode = gtk_search_bar_get_search_mode(search_bar);
+
+  gtk_search_bar_set_search_mode(search_bar, !mode);
+  gtk_toggle_button_set_active(toggle_button, !mode);
 }
 
 static void

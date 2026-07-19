@@ -211,7 +211,7 @@ handle_chat_selection_delete_button_click(UNUSED GtkButton *button,
   if (app->settings.hide_delete_dialog)
   {
     _delete_messages_callback(app, selected, 0);
-    
+
     if (selected)
       g_list_free(selected);
   }
@@ -233,17 +233,18 @@ handle_chat_selection_delete_button_click(UNUSED GtkButton *button,
 }
 
 static void
-handle_search_button_click(UNUSED GtkButton *button,
+handle_search_button_click(GtkButton *button,
 			                     gpointer user_data)
 {
   g_assert(user_data);
 
   UI_CHAT_Handle *handle = (UI_CHAT_Handle*) user_data;
 
-  gtk_search_bar_set_search_mode(
-    handle->chat_search_bar,
-    !gtk_search_bar_get_search_mode(handle->chat_search_bar)
-  );
+  GtkToggleButton *toggle_button = GTK_TOGGLE_BUTTON(button);
+  gboolean mode = gtk_search_bar_get_search_mode(handle->chat_search_bar);
+
+  gtk_search_bar_set_search_mode(handle->chat_search_bar, !mode);
+  gtk_toggle_button_set_active(toggle_button, !mode);
 }
 
 UI_CHAT_TITLE_Handle*
@@ -406,7 +407,7 @@ _chat_update_contact(UI_CHAT_TITLE_Handle *handle,
     contact_remove_name_label_from_info(handle->contact, handle->chat->chat_details_label);
     contact_remove_name_avatar_from_info(handle->contact, handle->chat->chat_details_avatar);
   }
-  
+
   if (contact)
   {
     contact_add_name_label_to_info(contact, handle->chat_title);
@@ -459,7 +460,7 @@ ui_chat_title_update(UI_CHAT_TITLE_Handle *handle,
 
     ui_label_set_text(handle->chat_title, title);
     ui_avatar_set_text(handle->chat_avatar, title);
-    
+
     ui_label_set_text(handle->chat->chat_details_label, title);
     ui_avatar_set_text(handle->chat->chat_details_avatar, title);
   }

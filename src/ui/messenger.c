@@ -452,13 +452,14 @@ handle_chats_listbox_filter_func(GtkListBoxRow *row,
 }
 
 static void
-handle_search_button_click(UNUSED GtkButton *button,
+handle_search_button_click(GtkButton *button,
                            gpointer user_data)
 {
   g_assert(user_data);
 
   UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) user_data;
 
+  GtkToggleButton *toggle_button = GTK_TOGGLE_BUTTON(button);
   const char *stack_page = gtk_stack_get_visible_child_name(handle->chats_title_stack);
 
   if (0 == g_strcmp0(stack_page, "search_page"))
@@ -469,11 +470,13 @@ handle_search_button_click(UNUSED GtkButton *button,
 
     gtk_stack_set_visible_child(handle->chats_title_stack, default_page);
     gtk_editable_set_text(GTK_EDITABLE(handle->chats_search_entry), "");
+    gtk_toggle_button_set_active(toggle_button, FALSE);
   }
   else
   {
     gtk_stack_set_visible_child_name(handle->chats_title_stack, "search_page");
     gtk_widget_grab_focus(GTK_WIDGET(handle->chats_search_entry));
+    gtk_toggle_button_set_active(toggle_button, TRUE);
   }
 }
 
