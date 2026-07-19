@@ -339,6 +339,9 @@ application_get_resource_path(MESSENGER_Application *app,
     G_APPLICATION(app->application)
   );
 
+  if (!base_path)
+    return path;
+
   snprintf(resource_path, PATH_MAX, "%s/%s", base_path, path);
   return resource_path;
 }
