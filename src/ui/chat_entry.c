@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2024, 2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -102,7 +102,7 @@ _chat_entry_update_contact(UI_CHAT_ENTRY_Handle *handle,
     contact_remove_name_label_from_info(contact, handle->title_label);
     contact_remove_name_avatar_from_info(contact, handle->entry_avatar);
   }
-  
+
   if (contact)
   {
     contact_add_name_label_to_info(contact, handle->title_label);
@@ -133,7 +133,12 @@ ui_chat_entry_update(UI_CHAT_ENTRY_Handle *handle,
   _chat_entry_update_contact(handle, app, contact);
 
   if (contact)
-    icon = "avatar-default-symbolic";
+  {
+    if (GNUNET_YES == GNUNET_CHAT_contact_is_owned(contact))
+      icon = "accessories-text-editor-symbolic";
+    else
+      icon = "avatar-default-symbolic";
+  }
   else if (group)
   {
     const char *title = GNUNET_CHAT_group_get_name(group);
