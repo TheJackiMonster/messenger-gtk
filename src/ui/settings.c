@@ -24,23 +24,24 @@
 
 #include "settings.h"
 
-#include "../data/delay.h"
-
-#include "../application.h"
-#include "../request.h"
-#include "../ui.h"
-
-#include "contact_entry.h"
-#include "files.h"
-
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
 #include <libadwaita-1/adwaita.h>
 
 #ifndef MESSENGER_APPLICATION_NO_PORTAL
+#include <libportal/portal.h>
 #include <libportal/background.h>
 #endif
+
+#include "contact_entry.h"
+#include "files.h"
+
+#include "../application.h"
+#include "../data/delay.h"
+#include "../request.h"
+#include "../ui.h"
+#include "../util.h"
 
 static void
 handle_general_switch_state(UNUSED AdwSwitchRow *widget,
@@ -68,7 +69,7 @@ _request_background_callback(MESSENGER_Application *app,
     adw_switch_row_set_active(switch_widget, success);
     return;
   }
-  
+
   gboolean *setting = (gboolean*) (
     g_object_get_qdata(G_OBJECT(switch_widget), app->quarks.data)
   );
@@ -187,7 +188,7 @@ _iterate_unblocking_contacts(void *cls,
   if ((GNUNET_YES == GNUNET_CHAT_contact_is_owned(contact)) ||
       (GNUNET_YES != GNUNET_CHAT_contact_is_blocked(contact)))
     return GNUNET_YES;
-  
+
   application_chat_lock(app);
   GNUNET_CHAT_contact_set_blocked(contact, GNUNET_NO);
   application_chat_unlock(app);

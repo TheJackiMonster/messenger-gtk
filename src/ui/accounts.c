@@ -28,10 +28,10 @@
 
 #include "account_entry.h"
 
-#include "../account.h"
 #include "../application.h"
 #include "../secret.h"
 #include "../ui.h"
+#include "../util.h"
 
 static gboolean
 _open_new_account_dialog(gpointer user_data)
@@ -136,7 +136,7 @@ handle_window_close(GtkWindow *window,
   if ((app->ui.accounts.show_queued) ||
       (MESSENGER_STATE_MAIN_WINDOW == app->ui.state))
     return;
-  
+
   ui_messenger_close(&(app->ui.messenger));
 }
 

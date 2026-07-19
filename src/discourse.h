@@ -25,10 +25,9 @@
 #ifndef DISCOURSE_H_
 #define DISCOURSE_H_
 
-#include "application.h"
-
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
+#include <gstreamer-1.0/gst/gst.h>
 #include <gtk-4.0/gtk/gtk.h>
 #include <pthread.h>
 
@@ -75,7 +74,7 @@ typedef struct MESSENGER_DiscourseInfo
 
   pthread_mutex_t mutex;
   guint heartbeat;
-  
+
   GList *subscriptions;
 } MESSENGER_DiscourseInfo;
 
@@ -94,7 +93,7 @@ typedef struct MESSENGER_DiscourseSubscriptionInfo
   GstElement *video_stream_sink;
 
   GstPad *audio_mix_pad;
-  GList *buffers; 
+  GList *buffers;
 
   uint64_t position;
   uint64_t last_timestamp;
@@ -126,7 +125,7 @@ discourse_destroy_info(struct GNUNET_CHAT_Discourse *discourse);
 
 /**
  * Updates the connected UI elements for a given
- * discourse and its subscriptions depending on the 
+ * discourse and its subscriptions depending on the
  * current state.
  *
  * @param discourse Chat discourse
@@ -220,7 +219,7 @@ discourse_link_widget(const struct GNUNET_CHAT_Discourse *discourse,
                       GtkPicture *picture);
 
 /**
- * Returns whether the data stream of a selected chat contact in 
+ * Returns whether the data stream of a selected chat contact in
  * a given discourse is active or not.
  *
  * @param discourse Chat discourse

@@ -31,6 +31,7 @@
 
 #include "../contact.h"
 #include "../ui.h"
+#include "../util.h"
 
 static void
 handle_back_button_click(UNUSED GtkButton *button,

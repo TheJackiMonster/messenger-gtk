@@ -27,10 +27,10 @@
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_common.h>
 #include <gnunet/gnunet_chat_lib.h>
-#include <gstreamer-1.0/gst/gst.h>
 #include <gstreamer-1.0/gst/rtp/rtp.h>
 #include <pthread.h>
-#include <stdlib.h>
+
+#include "util.h"
 
 const struct GNUNET_CHAT_DiscourseId*
 get_voice_discourse_id()
@@ -356,6 +356,11 @@ discourse_subscription_stream_message(MESSENGER_DiscourseSubscriptionInfo *info,
   if (!buffer)
     return;
 
+  GDateTime *dt = g_date_time_new_now_local();
+
+  uint64_t timestamp = info->last_timestamp;
+  uint32_t payload_len = 0;
+
   GstMapInfo mapping;
   if (gst_buffer_map(buffer, &mapping, GST_MAP_WRITE))
   {
@@ -369,9 +374,6 @@ discourse_subscription_stream_message(MESSENGER_DiscourseSubscriptionInfo *info,
   }
   else
     goto skip_buffer;
-
-  uint64_t timestamp = info->last_timestamp;
-  uint32_t payload_len = 0;
 
   GstRTPBuffer rtp = GST_RTP_BUFFER_INIT;
   if (gst_rtp_buffer_map(buffer, GST_MAP_READ, &rtp))
@@ -390,8 +392,6 @@ discourse_subscription_stream_message(MESSENGER_DiscourseSubscriptionInfo *info,
     info->buffers = g_list_append(info->buffers, buffer);
 
   buffer = NULL;
-
-  GDateTime *dt = g_date_time_new_now_local();
 
   if ((!payload_len) || (info->last_timestamp == timestamp) ||
       ((!(info->last_timestamp)) && (!(info->position))))

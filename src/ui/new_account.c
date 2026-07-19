@@ -25,9 +25,9 @@
 #include "new_account.h"
 
 #include "../application.h"
-#include "../contact.h"
 #include "../file.h"
 #include "../ui.h"
+#include "../util.h"
 
 static void
 _open_new_account(GtkEntry *entry,

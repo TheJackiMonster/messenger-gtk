@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2024, 2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,8 +24,10 @@
 
 #include "messenger.h"
 
-#include "../event.h"
 #include <gnunet/gnunet_chat_lib.h>
+
+#include "../event.h"
+#include "../util.h"
 
 static int
 _chat_messenger_message(void *cls,
@@ -146,7 +148,7 @@ _chat_messenger_message(void *cls,
       struct GNUNET_CHAT_Message *target;
       target = GNUNET_CHAT_message_get_target(message);
 
-      if (target) 
+      if (target)
         application_call_message_event(
             app,
             event_delete_message,

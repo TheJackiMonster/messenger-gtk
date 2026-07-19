@@ -42,6 +42,7 @@
 #include "../application.h"
 #include "../file.h"
 #include "../ui.h"
+#include "../util.h"
 
 static void
 handle_chat_details_via_button_click(UNUSED GtkButton* button,

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2025 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,13 +24,14 @@
 
 #include "new_contact.h"
 
+#include <gnunet/gnunet_chat_lib.h>
+#include <pipewire/pipewire.h>
+
 #include "../data/camera.h"
 #include "../application.h"
 #include "../request.h"
 #include "../ui.h"
-
-#include <gnunet/gnunet_chat_lib.h>
-#include <pipewire/pipewire.h>
+#include "../util.h"
 
 static void
 handle_accept_button_click(UNUSED GtkButton *button,
@@ -83,7 +84,7 @@ handle_camera_dropdown_activate(GtkDropDown *dropdown,
   g_assert((dropdown) && (user_data));
 
   UI_NEW_CONTACT_Handle *handle = (UI_NEW_CONTACT_Handle*) user_data;
-  
+
   const MsgCamera *selected = MSG_CAMERA(
     gtk_drop_down_get_selected_item(dropdown)
   );

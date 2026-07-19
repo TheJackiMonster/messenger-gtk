@@ -57,7 +57,6 @@
 
 #include "media.h"
 #include "schedule.h"
-#include "util.h"
 
 #define MESSENGER_APPLICATION_APPNAME "GNUnet Messenger"
 #define MESSENGER_APPLICATION_NAME "Messenger-GTK"

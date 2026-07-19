@@ -23,7 +23,6 @@
  */
 
 #include "application.h"
-#include "util.h"
 
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_common.h>
@@ -42,6 +41,7 @@
 #include "request.h"
 #include "resources.h"
 #include "secret.h"
+#include "util.h"
 
 static void
 _load_ui_stylesheets(MESSENGER_Application *app)

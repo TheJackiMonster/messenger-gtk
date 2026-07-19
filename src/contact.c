@@ -24,11 +24,12 @@
 
 #include "contact.h"
 
-#include "ui.h"
-
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
 #include <string.h>
+
+#include "ui.h"
+#include "util.h"
 
 enum GNUNET_GenericReturnValue
 contact_create_info(struct GNUNET_CHAT_Contact *contact)

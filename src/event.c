@@ -27,7 +27,6 @@
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
-#include <stdio.h>
 #include <string.h>
 
 #include "account.h"
@@ -37,6 +36,7 @@
 #include "file.h"
 #include "secret.h"
 #include "ui.h"
+#include "util.h"
 
 #include "ui/chat_entry.h"
 #include "ui/chat_title.h"

@@ -24,10 +24,10 @@
 
 #include "new_lobby.h"
 
-#include "../data/delay.h"
-
 #include "../application.h"
+#include "../data/delay.h"
 #include "../ui.h"
+#include "../util.h"
 
 static void
 handle_warning_button_click(GtkButton *button,

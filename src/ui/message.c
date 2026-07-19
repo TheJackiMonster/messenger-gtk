@@ -33,6 +33,7 @@
 #include "../contact.h"
 #include "../file.h"
 #include "../ui.h"
+#include "../util.h"
 
 static void
 handle_downloading_file(void *cls,

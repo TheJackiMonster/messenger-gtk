@@ -24,6 +24,9 @@
 
 #include "chat_entry.h"
 
+#include <glib-2.0/glib.h>
+#include <gnunet/gnunet_chat_lib.h>
+
 #include "chat_title.h"
 #include "message.h"
 
@@ -31,9 +34,7 @@
 #include "../contact.h"
 #include "../discourse.h"
 #include "../ui.h"
-
-#include <glib-2.0/glib.h>
-#include <gnunet/gnunet_chat_lib.h>
+#include "../util.h"
 
 UI_CHAT_ENTRY_Handle*
 ui_chat_entry_new(MESSENGER_Application *app,

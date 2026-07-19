@@ -24,22 +24,22 @@
 
 #include "contact_info.h"
 
-#include "chat_entry.h"
-
-#include "../data/attribute.h"
-
-#include "../account.h"
-#include "../application.h"
-#include "../contact.h"
-#include "../file.h"
-#include "../ui.h"
-
 #include <glib-2.0/glib-object.h>
 #include <glib-2.0/glib.h>
 #include <glycin-gtk4-2/glycin-gtk4.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
 #include <string.h>
+
+#include "chat_entry.h"
+
+#include "../account.h"
+#include "../application.h"
+#include "../contact.h"
+#include "../data/attribute.h"
+#include "../file.h"
+#include "../ui.h"
+#include "../util.h"
 
 static void
 handle_contact_edit_button_click(UNUSED GtkButton *button,
@@ -355,7 +355,7 @@ _open_direct_chat(MESSENGER_Application *app,
   );
 
   if (!context)
-    return GNUNET_NO;
+    return NULL;
 
   void *user_pointer = NULL;;
   enum GNUNET_GenericReturnValue status = GNUNET_CHAT_context_get_status(

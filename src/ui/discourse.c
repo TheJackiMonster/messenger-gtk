@@ -26,6 +26,8 @@
 
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
+#include <libadwaita-1/adwaita.h>
+#include <string.h>
 
 #include "account_entry.h"
 #include "discourse_panel.h"
@@ -35,9 +37,6 @@
 #include "../request.h"
 #include "../ui.h"
 #include "../util.h"
-
-#include <libadwaita-1/adwaita.h>
-#include <string.h>
 
 static void
 handle_back_button_click(UNUSED GtkButton *button,

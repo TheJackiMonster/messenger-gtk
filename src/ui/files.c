@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024--2025 GNUnet e.V.
+   Copyright (C) 2024--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,12 +24,14 @@
 
 #include "files.h"
 
-#include "file_entry.h"
-#include "../application.h"
-#include "../ui.h"
-
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
+
+#include "file_entry.h"
+
+#include "../application.h"
+#include "../ui.h"
+#include "../util.h"
 
 static void
 handle_back_button_click(GtkButton *button,
@@ -38,7 +40,7 @@ handle_back_button_click(GtkButton *button,
   g_assert(user_data);
 
   UI_FILES_Handle *handle = (UI_FILES_Handle*) user_data;
-  
+
   gtk_stack_set_visible_child_name(handle->files_stack, "files_list_page");
   gtk_widget_set_visible(GTK_WIDGET(button), false);
 }

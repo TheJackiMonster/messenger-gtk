@@ -24,12 +24,13 @@
 
 #include "picker.h"
 
-#include "../application.h"
-#include "../ui.h"
-
 #include <emoji.h>
 #include <glib-2.0/glib.h>
 #include <uniname.h>
+
+#include "../application.h"
+#include "../ui.h"
+#include "../util.h"
 
 static void
 handle_emoji_button_click(GtkButton *button,

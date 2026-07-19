@@ -25,8 +25,10 @@
 #include "invite_contact.h"
 
 #include "contact_entry.h"
+
 #include "../application.h"
 #include "../ui.h"
+#include "../util.h"
 
 static void
 handle_contacts_listbox_row_activated(GtkListBox* listbox,

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2025 GNUnet e.V.
+   Copyright (C) 2025--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -23,6 +23,7 @@
  */
 
 #include "attribute.h"
+
 #include <glib-2.0/glib-object.h>
 
 struct _MsgAttribute
@@ -56,7 +57,7 @@ msg_attribute_get_property(GObject *object,
   g_assert((object) && (value) && (pspec));
 
   MsgAttribute *self = MSG_ATTRIBUTE(object);
-  
+
   switch (prop_id)
   {
     case PROP_NAME:
@@ -128,7 +129,7 @@ msg_attribute_class_init(MsgAttributeClass *klass)
   );
 
   props[PROP_SHARED] = g_param_spec_boolean(
-    "shared", "Shared", "Attribute shared status", false, G_PARAM_READWRITE
+    "shared", "Shared", "Attribute shared status", FALSE, G_PARAM_READWRITE
   );
 
   g_object_class_install_properties(oclass, N_PROPS, props);

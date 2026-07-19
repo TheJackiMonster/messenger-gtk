@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024--2025 GNUnet e.V.
+   Copyright (C) 2024--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,11 +24,12 @@
 
 #include "new_tag.h"
 
-#include "../application.h"
-#include "../ui.h"
-
 #include <gnunet/gnunet_common.h>
 #include <string.h>
+
+#include "../application.h"
+#include "../ui.h"
+#include "../util.h"
 
 static void
 _add_new_tag(MESSENGER_Application *app,
@@ -45,7 +46,7 @@ _add_new_tag(MESSENGER_Application *app,
       tag,
       handle->user_data
     );
-  
+
   if (tag)
     GNUNET_free(tag);
 }
@@ -81,7 +82,7 @@ handle_tag_entry_activate(GtkEntry *entry,
     handle->dialog,
     strlen(text) > 0? "confirm" : "cancel"
   );
-  
+
   if (strlen(text) > 0)
     ui_new_tag_dialog_close(handle);
 }
@@ -97,7 +98,7 @@ handle_dialog_response(UNUSED AdwAlertDialog* dialog,
 
   if (0 == strcmp(response, "confirm"))
     _add_new_tag(app, &(app->ui.new_tag));
-  
+
   ui_new_tag_dialog_cleanup(&(app->ui.new_tag));
 }
 

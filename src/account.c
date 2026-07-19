@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024--2025 GNUnet e.V.
+   Copyright (C) 2024--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,12 +24,12 @@
 
 #include "account.h"
 
-#include "contact.h"
-#include "ui.h"
-
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
 #include <string.h>
+
+#include "ui.h"
+#include "util.h"
 
 static GList *infos = NULL;
 
@@ -122,7 +122,7 @@ account_add_name_avatar_to_info(const struct GNUNET_CHAT_Account *account,
   ui_avatar_set_text(avatar, name);
   ui_avatar_set_texture(avatar, info->texture);
 
-  info->name_avatars = g_list_append(info->name_avatars, avatar);  
+  info->name_avatars = g_list_append(info->name_avatars, avatar);
 }
 
 void

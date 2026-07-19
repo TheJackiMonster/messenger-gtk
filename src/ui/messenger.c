@@ -42,6 +42,7 @@
 #include "../application.h"
 #include "../secret.h"
 #include "../ui.h"
+#include "../util.h"
 
 static void
 handle_profile_button_click(UNUSED GtkButton* button,

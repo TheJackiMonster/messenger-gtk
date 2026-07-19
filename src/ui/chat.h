@@ -29,7 +29,6 @@
 #include <gtk-4.0/gtk/gtk.h>
 #include <libadwaita-1/adwaita.h>
 #include <libnotify/notify.h>
-#include <stdio.h>
 
 #include <gnunet/gnunet_chat_lib.h>
 

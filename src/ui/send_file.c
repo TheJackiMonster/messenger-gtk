@@ -24,6 +24,8 @@
 
 #include "send_file.h"
 
+#include <glib-2.0/glib.h>
+
 #include "chat_entry.h"
 #include "chat_title.h"
 #include "file_load_entry.h"
@@ -31,8 +33,7 @@
 #include "../application.h"
 #include "../file.h"
 #include "../ui.h"
-
-#include <glib-2.0/glib.h>
+#include "../util.h"
 
 static void
 handle_sending_upload_file(UNUSED void *cls,

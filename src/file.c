@@ -23,8 +23,11 @@
  */
 
 #include "file.h"
+
 #include <glib-2.0/glib-object.h>
 #include <gnunet/gnunet_chat_lib.h>
+
+#include "util.h"
 
 void
 file_create_info(struct GNUNET_CHAT_File *file)

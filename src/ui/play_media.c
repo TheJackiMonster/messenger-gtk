@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2025 GNUnet e.V.
+   Copyright (C) 2022--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,10 +24,11 @@
 
 #include "play_media.h"
 
+#include <glib-2.0/glib.h>
+
 #include "../application.h"
 #include "../ui.h"
 #include "../util.h"
-#include <glib-2.0/glib.h>
 
 gboolean
 ui_play_media_window_supports_file_extension(const gchar *filename)
@@ -207,7 +208,7 @@ _set_timeout_callback_of_timeline(UI_PLAY_MEDIA_Handle *handle,
 				                          gboolean connected)
 {
   g_assert(handle);
-  
+
   if (handle->timeline)
     util_source_remove(handle->timeline);
 
@@ -222,7 +223,7 @@ _set_media_state(UI_PLAY_MEDIA_Handle *handle,
 		             gboolean playing)
 {
   g_assert(handle);
-  
+
   gtk_button_set_icon_name(
     handle->play_pause_button,
     playing?
@@ -400,7 +401,7 @@ handle_fullscreen_button_click(GtkButton *button,
     gtk_window_unfullscreen(GTK_WINDOW(handle->window));
   }
 
-  
+
 
   if (!fullscreen)
   {
@@ -413,7 +414,7 @@ handle_fullscreen_button_click(GtkButton *button,
   gtk_button_set_icon_name(
     button,
     fullscreen?
-    "view-restore-symbolic" : 
+    "view-restore-symbolic" :
     "view-fullscreen-symbolic"
   );
 }
