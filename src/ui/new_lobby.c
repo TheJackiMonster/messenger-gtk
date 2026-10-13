@@ -117,6 +117,7 @@ handle_generate_button_click(UNUSED GtkButton *button,
   application_chat_lock(app);
   GNUNET_CHAT_lobby_open(
     app->chat.messenger.handle,
+    GNUNET_CHAT_LOBBY_TYPE_UNKNOWN,
     delay,
     handle_lobby_opened_and_uri_generated,
     app
