@@ -443,7 +443,12 @@ ui_chat_title_update(UI_CHAT_TITLE_Handle *handle,
   _chat_update_contact(handle, contact);
 
   if (contact)
-    icon = "avatar-default-symbolic";
+  {
+    if (GNUNET_YES == GNUNET_CHAT_contact_is_owned(contact))
+      icon = "accessories-text-editor-symbolic";
+    else
+      icon = "avatar-default-symbolic";
+  }
   else if (group)
   {
     const char *title = GNUNET_CHAT_group_get_name(group);

@@ -2113,7 +2113,7 @@ ui_chat_update(UI_CHAT_Handle *handle,
 
   gtk_widget_set_sensitive(
     GTK_WIDGET(handle->discourse_button),
-    (contact) || (group)? TRUE : FALSE
+    ((contact) && (!owned)) || (group)? TRUE : FALSE
   );
 
   gtk_widget_set_sensitive(
