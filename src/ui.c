@@ -334,7 +334,7 @@ ui_picture_set_qr_code(GtkPicture *picture,
   {
     if (error)
     {
-      printf("error: %d %s\n", error->code, error->message);
+      fprintf(stderr, "error: %d %s\n", error->code, error->message);
       g_error_free(error);
     }
 

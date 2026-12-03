@@ -241,7 +241,8 @@ _cb_file_upload(void *cls,
 
   file_update_upload_info(file, completed, size);
 
-  if (completed < size)
+  if ((GNUNET_YES == GNUNET_CHAT_file_is_uploading(file)) ||
+      (completed < size))
     return;
 
   struct GNUNET_CHAT_Uri *uri = GNUNET_CHAT_file_get_uri(file);

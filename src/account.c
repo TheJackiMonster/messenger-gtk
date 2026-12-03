@@ -199,7 +199,8 @@ _info_profile_downloaded(void *cls,
 
   MESSENGER_AccountInfo *info = GNUNET_CHAT_account_get_user_pointer(account);
 
-  if ((!info) || (completed < size))
+  if ((!info) || (GNUNET_YES == GNUNET_CHAT_file_is_downloading(file)) ||
+      (completed < size))
     return;
 
   const char *preview = GNUNET_CHAT_file_open_preview(file);

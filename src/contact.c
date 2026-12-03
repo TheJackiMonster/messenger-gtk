@@ -260,7 +260,8 @@ _info_profile_downloaded(void *cls,
 
   MESSENGER_ContactInfo* info = (MESSENGER_ContactInfo*) cls;
 
-  if (completed < size)
+  if ((GNUNET_YES == GNUNET_CHAT_file_is_downloading(file)) ||
+      (completed < size))
     return;
 
   const char *preview = GNUNET_CHAT_file_open_preview(file);
