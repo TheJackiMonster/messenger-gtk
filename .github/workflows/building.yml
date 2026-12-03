@@ -1,4 +1,4 @@
-name: Linux Build
+name: Building
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Install tools
         run: |
@@ -16,7 +16,7 @@ jobs:
       - name: Download framework
         run: |
           git clone https://github.com/TheJackiMonster/gnunet.git
-      
+
       - name: Install dependencies (framework)
         run: |
           sudo apt-get -qq update
@@ -36,7 +36,7 @@ jobs:
       - name: Checkout library
         run: |
           git clone https://github.com/TheJackiMonster/libgnunetchat.git
-      
+
       - name: Install dependencies (application)
         run: |
           sudo apt-get -qq update

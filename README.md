@@ -5,6 +5,7 @@ A GTK based GUI for the Messenger service of GNUnet.
 [![messenger-gtk](https://snapcraft.io/messenger-gtk/badge.svg)](https://snapcraft.io/messenger-gtk)
 
 ![Overview of the application](screenshots/messenger.png "Overview of the application")
+[![Building](https://github.com/TheJackiMonster/messenger-gtk/actions/workflows/building.yml/badge.svg?branch=master)](https://github.com/TheJackiMonster/messenger-gtk/actions/workflows/building.yml)
 
 ## Features
 
