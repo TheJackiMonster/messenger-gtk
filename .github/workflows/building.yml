@@ -1,4 +1,4 @@
-name: Linux Build
+name: Building
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Install tools
         run: |
@@ -16,7 +16,7 @@ jobs:
       - name: Download framework
         run: |
           git clone https://github.com/TheJackiMonster/gnunet.git
-      
+
       - name: Install dependencies (framework)
         run: |
           sudo apt-get -qq update
@@ -36,7 +36,7 @@ jobs:
       - name: Checkout library
         run: |
           git clone https://github.com/TheJackiMonster/libgnunetchat.git
-      
+
       - name: Install dependencies (application)
         run: |
           sudo apt-get -qq update
@@ -62,7 +62,7 @@ jobs:
         run: |
           sudo apt-get -qq update
           sudo apt-get -qq install ninja-build meson gcc desktop-file-utils
-          sudo apt-get -qq install libqrencode-dev libzbar-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libpipewire-0.3-dev libportal-dev libportal-gtk3-dev libhandy-1-dev libnotify-dev libsecret-1-dev
+          sudo apt-get -qq install libqrencode-dev libzbar-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libpipewire-0.3-dev libportal-dev libportal-gtk4-dev libadwaita-1-dev libnotify-dev libsecret-1-dev
 
       - name: Build application
         run: |

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -32,25 +32,20 @@ typedef struct UI_NEW_GROUP_Handle
   GList *contact_entries;
 
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
-  GtkStack *stack;
-  GtkWidget *details_box;
-  GtkWidget *contacts_box;
+  GtkButton *back_button;
 
-  HdyAvatar *group_avatar;
-  GtkFileChooserButton *group_avatar_file;
+  GtkStack *group_stack;
 
+  AdwAvatar *group_avatar;
   GtkEntry *group_entry;
+  GtkButton *group_avatar_button;
+  GtkButton *select_contacts_button;
 
   GtkSearchEntry *contact_search_entry;
-
   GtkListBox *contacts_listbox;
-
-  GtkButton *cancel_button;
-  GtkButton *previous_button;
-  GtkButton *next_button;
-  GtkButton *confirm_button;
+  GtkButton *create_button;
 } UI_NEW_GROUP_Handle;
 
 /**
@@ -72,5 +67,12 @@ ui_new_group_dialog_init(MESSENGER_Application *app,
  */
 void
 ui_new_group_dialog_cleanup(UI_NEW_GROUP_Handle *handle);
+
+void
+ui_new_group_dialog_open(UI_NEW_GROUP_Handle *handle,
+                         GtkWindow *parent);
+
+void
+ui_new_group_dialog_close(UI_NEW_GROUP_Handle *handle);
 
 #endif /* UI_NEW_GROUP_H_ */

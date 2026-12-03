@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -27,16 +27,7 @@
 #include "contact_entry.h"
 #include "../application.h"
 #include "../ui.h"
-
-static void
-handle_close_button_click(UNUSED GtkButton *button,
-                          gpointer user_data)
-{
-  g_assert(user_data);
-
-  GtkDialog *dialog = GTK_DIALOG(user_data);
-  gtk_window_close(GTK_WINDOW(dialog));
-}
+#include "../util.h"
 
 static gboolean
 _open_new_contact_dialog(gpointer user_data)
@@ -46,8 +37,7 @@ _open_new_contact_dialog(gpointer user_data)
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
   ui_new_contact_dialog_init(app, &(app->ui.new_contact));
-
-  gtk_widget_show(GTK_WIDGET(app->ui.new_contact.dialog));
+  ui_new_contact_dialog_open(&(app->ui.new_contact), GTK_WINDOW(app->ui.messenger.main_window));
   return FALSE;
 }
 
@@ -98,7 +88,7 @@ handle_contacts_listbox_row_activated(UNUSED GtkListBox* listbox,
   application_chat_unlock(app);
 
 close_dialog:
-  gtk_window_close(GTK_WINDOW(app->ui.contacts.dialog));
+  ui_contacts_dialog_close(&(app->ui.contacts));
 }
 
 struct FilterTags
@@ -138,8 +128,8 @@ handle_contacts_listbox_filter_func(GtkListBoxRow *row,
   if (!gtk_list_box_row_get_selectable(row))
     return TRUE;
 
-  const gchar *filter = gtk_entry_get_text(
-    GTK_ENTRY(app->ui.contacts.contact_search_entry)
+  const gchar *filter = gtk_editable_get_text(
+    GTK_EDITABLE(app->ui.contacts.contact_search_entry)
   );
 
   if (!filter)
@@ -193,8 +183,8 @@ handle_contact_search_entry_search_changed(UNUSED GtkSearchEntry* search_entry,
 }
 
 static void
-handle_dialog_destroy(UNUSED GtkWidget *window,
-                      gpointer user_data)
+handle_dialog_close(UNUSED AdwDialog *dialog,
+                    gpointer user_data)
 {
   g_assert(user_data);
 
@@ -247,21 +237,16 @@ ui_contacts_dialog_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/contacts.ui")
   );
 
-  handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "contacts_dialog")
-  );
-
-  gtk_window_set_transient_for(
-    GTK_WINDOW(handle->dialog),
-    GTK_WINDOW(app->ui.messenger.main_window)
+  handle->dialog = ADW_DIALOG(
+    ui_builder_get_widget(handle->builder, "contacts_dialog")
   );
 
   handle->contact_search_entry = GTK_SEARCH_ENTRY(
-    gtk_builder_get_object(handle->builder, "contact_search_entry")
+    ui_builder_get_widget(handle->builder, "contact_search_entry")
   );
 
   handle->contacts_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "contacts_listbox")
+    ui_builder_get_widget(handle->builder, "contacts_listbox")
   );
 
   gtk_list_box_set_filter_func(
@@ -285,21 +270,10 @@ ui_contacts_dialog_init(MESSENGER_Application *app,
     app
   );
 
-  handle->close_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "close_button")
-  );
-
-  g_signal_connect(
-    handle->close_button,
-    "clicked",
-    G_CALLBACK(handle_close_button_click),
-    handle->dialog
-  );
-
   g_signal_connect(
     handle->dialog,
-    "destroy",
-    G_CALLBACK(handle_dialog_destroy),
+    "closed",
+    G_CALLBACK(handle_dialog_close),
     handle
   );
 
@@ -321,4 +295,21 @@ ui_contacts_dialog_cleanup(UI_CONTACTS_Handle *handle)
     g_object_unref(handle->builder);
 
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_contacts_dialog_open(UI_CONTACTS_Handle *handle,
+                        GtkWindow *parent)
+{
+  g_assert(handle);
+
+  adw_dialog_present(handle->dialog, GTK_WIDGET(parent));
+}
+
+void
+ui_contacts_dialog_close(UI_CONTACTS_Handle *handle)
+{
+  g_assert(handle);
+
+  adw_dialog_close(handle->dialog);
 }

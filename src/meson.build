@@ -19,6 +19,7 @@
 #
 
 subdir('chat')
+subdir('data')
 subdir('ui')
 
 messenger_gtk_sources = files([
@@ -36,4 +37,4 @@ messenger_gtk_sources = files([
     'ui.c', 'ui.h',
     'util.c', 'util.h',
     'messenger_gtk.c',
-]) + messenger_gtk_chat_sources + messenger_gtk_ui_sources
+]) + messenger_gtk_chat_sources + messenger_gtk_data_sources + messenger_gtk_ui_sources

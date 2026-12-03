@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,11 +24,12 @@
 
 #include "contact.h"
 
-#include "ui.h"
-
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
 #include <string.h>
+
+#include "ui.h"
+#include "util.h"
 
 enum GNUNET_GenericReturnValue
 contact_create_info(struct GNUNET_CHAT_Contact *contact)
@@ -39,8 +40,8 @@ contact_create_info(struct GNUNET_CHAT_Contact *contact)
   MESSENGER_ContactInfo* info = g_malloc(sizeof(MESSENGER_ContactInfo));
 
   info->last_message = NULL;
-  info->icon_file = NULL;
-  info->icon = NULL;
+  info->texture_file = NULL;
+  info->texture = NULL;
   info->task = 0;
 
   info->name_labels = NULL;
@@ -73,11 +74,11 @@ contact_destroy_info(struct GNUNET_CHAT_Contact *contact)
   if (info->task)
     util_source_remove(info->task);
 
-  if (info->icon)
-    g_object_unref(info->icon);
+  if (info->texture)
+    g_object_unref(info->texture);
 
-  if (info->icon_file)
-    g_object_unref(info->icon_file);
+  if (info->texture_file)
+    g_object_unref(info->texture_file);
 
   g_free(info);
 
@@ -142,7 +143,7 @@ contact_remove_name_label_from_info(const struct GNUNET_CHAT_Contact *contact,
 
 void
 contact_add_name_avatar_to_info(const struct GNUNET_CHAT_Contact *contact,
-			                          HdyAvatar *avatar)
+			                          AdwAvatar *avatar)
 {
   g_assert(avatar);
 
@@ -154,14 +155,14 @@ contact_add_name_avatar_to_info(const struct GNUNET_CHAT_Contact *contact,
   const char *name = GNUNET_CHAT_contact_get_name(contact);
 
   ui_avatar_set_text(avatar, name);
-  ui_avatar_set_icon(avatar, info->icon);
+  ui_avatar_set_texture(avatar, info->texture);
 
   info->name_avatars = g_list_append(info->name_avatars, avatar);
 }
 
 void
 contact_remove_name_avatar_from_info(const struct GNUNET_CHAT_Contact *contact,
-			                               HdyAvatar *avatar)
+			                               AdwAvatar *avatar)
 {
   g_assert(avatar);
 
@@ -202,7 +203,7 @@ contact_remove_visible_widget_to_info(const struct GNUNET_CHAT_Contact *contact,
 
   if (!info)
     return;
-  
+
   if (info->visible_widgets)
     info->visible_widgets = g_list_remove(info->visible_widgets, widget);
 }
@@ -224,10 +225,10 @@ contact_update_info(const struct GNUNET_CHAT_Contact *contact)
     ui_label_set_text(GTK_LABEL(list->data), name);
 
   for (list = info->name_avatars; list; list = list->next)
-    ui_avatar_set_text(HDY_AVATAR(list->data), name);
+    ui_avatar_set_text(ADW_AVATAR(list->data), name);
 
   for (list = info->name_avatars; list; list = list->next)
-    ui_avatar_set_icon(HDY_AVATAR(list->data), info->icon);
+    ui_avatar_set_texture(ADW_AVATAR(list->data), info->texture);
 
   for (list = info->visible_widgets; list; list = list->next)
     gtk_widget_set_visible(GTK_WIDGET(list->data), visible);
@@ -244,7 +245,7 @@ _task_update_avatars(gpointer data)
 
   GList* list;
   for (list = info->name_avatars; list; list = list->next)
-    ui_avatar_set_icon(HDY_AVATAR(list->data), info->icon);
+    ui_avatar_set_texture(ADW_AVATAR(list->data), info->texture);
 
   return FALSE;
 }
@@ -259,7 +260,8 @@ _info_profile_downloaded(void *cls,
 
   MESSENGER_ContactInfo* info = (MESSENGER_ContactInfo*) cls;
 
-  if (completed < size)
+  if ((GNUNET_YES == GNUNET_CHAT_file_is_downloading(file)) ||
+      (completed < size))
     return;
 
   const char *preview = GNUNET_CHAT_file_open_preview(file);
@@ -272,24 +274,24 @@ _info_profile_downloaded(void *cls,
   if (!file_object)
     return;
 
-  if (!(info->icon_file))
+  if (!(info->texture_file))
     goto skip_comparison;
 
-  if (g_file_equal(info->icon_file, file_object))
+  if (g_file_equal(info->texture_file, file_object))
   {
     g_object_unref(file_object);
     return;
   }
 
-  g_object_unref(info->icon_file);
+  g_object_unref(info->texture_file);
 
 skip_comparison:
-  info->icon_file = file_object;
+  info->texture_file = file_object;
 
-  if (info->icon)
-    g_object_unref(info->icon);
+  if (info->texture)
+    g_object_unref(info->texture);
 
-  info->icon = g_file_icon_new(file_object);
+  info->texture = gdk_texture_new_from_file(file_object, NULL);
 
   if (!(info->task))
     info->task = util_idle_add(G_SOURCE_FUNC(_task_update_avatars), info);

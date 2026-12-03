@@ -1,6 +1,6 @@
 #
 # This file is part of GNUnet.
-# Copyright (C) 2023--2024 GNUnet e.V.
+# Copyright (C) 2023--2025 GNUnet e.V.
 #
 # GNUnet is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License as published
@@ -47,14 +47,15 @@ messenger_gtk_deps = [
     dependency('gnunetchat'),
     dependency('gnunetutil'),
     dependency('glib-2.0'),
-    dependency('gtk+-3.0'),
-    dependency('libhandy-1'),
+    dependency('gtk4'),
+    dependency('libadwaita-1'),
     dependency('gstreamer-1.0'),
     dependency('gstreamer-rtp-1.0'),
     dependency('libnotify'),
     dependency('libqrencode'),
     dependency('libpipewire-0.3'),
     dependency('libsecret-1'),
+    dependency('glycin-gtk4-2'),
     declare_dependency(link_args: '-lunistring'),
 ]
 
@@ -68,7 +69,7 @@ messenger_gtk_args = [
 if use_libportal
     messenger_gtk_deps += [
         dependency('libportal'),
-        dependency('libportal-gtk3'),
+        dependency('libportal-gtk4'),
     ]
 else
     messenger_gtk_args += [
@@ -95,7 +96,7 @@ messenger_gtk_exec = executable(
     dependencies: messenger_gtk_deps,
     extra_files: submodules_headers,
     include_directories: [
-        src_resources, 
+        src_resources,
         submodules_includes,
     ],
 )

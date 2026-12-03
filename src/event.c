@@ -27,7 +27,6 @@
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
-#include <stdio.h>
 #include <string.h>
 
 #include "account.h"
@@ -37,6 +36,7 @@
 #include "file.h"
 #include "secret.h"
 #include "ui.h"
+#include "util.h"
 
 #include "ui/chat_entry.h"
 #include "ui/chat_title.h"
@@ -99,10 +99,7 @@ _show_notification(MESSENGER_Application *app,
   notify_notification_show(notification, NULL);
 
   if (app->settings.play_notification_sounds)
-  {
-    fprintf(stdout, "\a");
-    fflush(stdout);
-  }
+    util_play_notification_sound();
 }
 
 void
@@ -254,15 +251,15 @@ _add_new_chat_entry(MESSENGER_Application *app,
 
   enqueue_chat_entry_update(entry);
 
-  gtk_container_add(GTK_CONTAINER(ui->chats_listbox), entry->entry_box);
+  gtk_list_box_append(GTK_LIST_BOX(ui->chats_listbox), entry->entry_box);
 
-  gtk_container_add(
-    GTK_CONTAINER(ui->chats_stack),
+  gtk_stack_add_child(
+    GTK_STACK(ui->chats_stack),
     entry->chat->chat_box
   );
 
-  gtk_container_add(
-    GTK_CONTAINER(ui->chat_title_stack),
+  gtk_stack_add_child(
+    GTK_STACK(ui->chat_title_stack),
     entry->chat->title->chat_title_box
   );
 
@@ -355,14 +352,8 @@ event_update_profile(MESSENGER_Application *app)
 
   ui_label_set_text(ui->profile_key_label, key);
 
-  gtk_stack_set_visible_child(ui->chats_stack, ui->no_chat_box);
-  
-  GList *children = gtk_container_get_children(GTK_CONTAINER(ui->leaflet_chat));
-
-  if (children) {
-    hdy_leaflet_set_visible_child(ui->leaflet_chat, GTK_WIDGET(children->data));
-    g_list_free(children);
-  }
+  gtk_stack_set_visible_child_name(ui->chats_stack, "no_chat_page");
+  adw_navigation_split_view_set_show_content(ui->split_view, false);
 
   GNUNET_CHAT_iterate_contacts(chat->handle, _iterate_profile_contacts, app);
   GNUNET_CHAT_iterate_groups(chat->handle, _iterate_profile_groups, app);
@@ -425,12 +416,11 @@ event_cleanup_profile(MESSENGER_Application *app)
     ui->profile_avatar
   );
 
-  GList *entries = gtk_container_get_children(
-    GTK_CONTAINER(ui->chats_listbox)
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(ui->chats_listbox),
+    (GFunc) _clear_chat_entry,
+    app
   );
-
-  g_list_foreach(entries, (GFunc) _clear_chat_entry, app);
-  g_list_free(entries);
 
   GNUNET_CHAT_iterate_contacts(chat->handle, _cleanup_profile_contacts, NULL);
   GNUNET_CHAT_iterate_files(chat->handle, _cleanup_profile_files, NULL);
@@ -450,7 +440,7 @@ _account_secret_lookup(MESSENGER_Application *app,
 
   if (error)
   {
-    fprintf(stderr, "ERROR: Looking up secret failed\n");
+    util_print_err("Looking up secret failed");
   }
   else if ((success) && (secret) && (secret_len > 0))
   {
@@ -489,14 +479,14 @@ _account_secret_transferred(MESSENGER_Application *app,
 
   if (error)
   {
-    fprintf(stderr, "ERROR: Storing secret failed\n");
+    util_print_err("Storing secret failed");
   }
   else if ((success) && (secret) && (secret_len > 0))
   {
     const char *old_name;
 
     old_name = names;
-    
+
     if (old_name)
       secret_operation_delete(app, old_name, NULL, NULL);
   }
@@ -516,7 +506,7 @@ _account_secret_transfer(MESSENGER_Application *app,
 
   if (error)
   {
-    fprintf(stderr, "ERROR: Looking up secret failed\n");
+    util_print_err("Looking up secret failed");
   }
   else if ((success) && (secret) && (secret_len > 0))
   {
@@ -558,7 +548,7 @@ event_select_profile(MESSENGER_Application *app,
     case GNUNET_CHAT_KIND_CREATED_ACCOUNT:
     {
       const char *name;
-      
+
       application_chat_lock(app);
       name = GNUNET_CHAT_account_get_name(account);
       application_chat_unlock(app);
@@ -883,7 +873,7 @@ event_invitation(MESSENGER_Application *app,
     )? _("invited %s to a chat") : _("requested %s to chat");
 
     const char *recipient_name = (
-      (recipient) && 
+      (recipient) &&
       (GNUNET_YES != GNUNET_CHAT_contact_is_owned(recipient))
     )? GNUNET_CHAT_contact_get_name(recipient) : _("you");
 
@@ -928,11 +918,14 @@ event_receive_message(MESSENGER_Application *app,
 
   const int sent = GNUNET_CHAT_message_is_sent(msg);
 
-  if ((sent) && (app->settings.auto_delete_delay > 0))
-    GNUNET_CHAT_message_delete(
-      msg,
-      app->settings.auto_delete_delay
-    );
+  gulong deletion_delay = app->settings.auto_clear_history_delay;
+
+  if ((sent) && (app->settings.auto_delete_delay > 0) &&
+      ((deletion_delay == 0) || (app->settings.auto_delete_delay < deletion_delay)))
+    deletion_delay = app->settings.auto_delete_delay;
+
+  if (deletion_delay > 0)
+    GNUNET_CHAT_message_delete(msg, deletion_delay);
 
   const gchar *text = GNUNET_CHAT_message_get_text(msg);
 
@@ -1013,25 +1006,23 @@ _find_ui_message_handle(MESSENGER_Application *app,
   UI_MESSAGE_Handle *message = GNUNET_CHAT_message_get_user_pointer(msg);
 
   if (!message)
+    return NULL;
+
+  GtkWidget *child = gtk_widget_get_first_child(
+    GTK_WIDGET(handle->chat->messages_listbox)
+  );
+
+  while (child)
   {
-    GList *rows = gtk_container_get_children(
-      GTK_CONTAINER(handle->chat->messages_listbox)
+    message = (UI_MESSAGE_Handle*) g_object_get_qdata(
+      G_OBJECT(child), app->quarks.ui
     );
 
-    for (GList *row = rows; row; row = row->next)
-    {
-      message = (UI_MESSAGE_Handle*) g_object_get_qdata(
-        G_OBJECT(row->data), app->quarks.ui
-      );
+    if ((message) && (message->msg == msg))
+      break;
 
-      if ((message) && (message->msg == msg))
-        break;
-
-      message = NULL;
-    }
-
-    if (rows)
-      g_list_free(rows);
+    message = NULL;
+    child = gtk_widget_get_next_sibling(child);
   }
 
   return message;

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,34 +24,26 @@
 
 #include "new_contact.h"
 
+#include <gnunet/gnunet_chat_lib.h>
+#include <pipewire/pipewire.h>
+
+#include "../data/camera.h"
 #include "../application.h"
 #include "../request.h"
 #include "../ui.h"
-
-#include <pipewire/pipewire.h>
+#include "../util.h"
 
 static void
-handle_cancel_button_click(UNUSED GtkButton *button,
+handle_accept_button_click(UNUSED GtkButton *button,
 			                     gpointer user_data)
-{
-  g_assert(user_data);
-  
-  GtkDialog *dialog = GTK_DIALOG(user_data);
-  gtk_window_close(GTK_WINDOW(dialog));
-}
-
-static void
-handle_confirm_button_click(UNUSED GtkButton *button,
-			                      gpointer user_data)
 {
   g_assert(user_data);
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  const gint id_length = gtk_entry_get_text_length(app->ui.new_contact.id_entry);
-  const gchar *id_text = gtk_entry_get_text(app->ui.new_contact.id_entry);
+  const gchar *id_text = gtk_label_get_text(app->ui.new_contact.id_label);
 
-  if (id_length <= 0)
+  if (strlen(id_text) <= 0)
     goto close_dialog;
 
   gchar *emsg = NULL;
@@ -72,14 +64,13 @@ handle_confirm_button_click(UNUSED GtkButton *button,
 
   GNUNET_CHAT_uri_destroy(uri);
 
-
 close_dialog:
-  gtk_window_close(GTK_WINDOW(app->ui.new_contact.dialog));
+  ui_new_contact_dialog_close(&(app->ui.new_contact));
 }
 
 static void
-handle_dialog_destroy(UNUSED GtkWidget *window,
-		                  gpointer user_data)
+handle_dialog_close(UNUSED AdwDialog *dialog,
+		                gpointer user_data)
 {
   g_assert(user_data);
 
@@ -87,23 +78,22 @@ handle_dialog_destroy(UNUSED GtkWidget *window,
 }
 
 static void
-handle_camera_combo_box_change(GtkComboBox *widget,
-			                         gpointer user_data)
+handle_camera_dropdown_activate(GtkDropDown *dropdown,
+			                          gpointer user_data)
 {
-  g_assert((widget) && (user_data));
+  g_assert((dropdown) && (user_data));
 
   UI_NEW_CONTACT_Handle *handle = (UI_NEW_CONTACT_Handle*) user_data;
-  gchar *name = NULL;
 
-  GtkTreeIter iter;
-  if (gtk_combo_box_get_active_iter(widget, &iter))
-    gtk_tree_model_get(
-      GTK_TREE_MODEL(handle->camera_list_store),
-      &iter,
-      0, &name,
-      -1
-    );
-  
+  const MsgCamera *selected = MSG_CAMERA(
+    gtk_drop_down_get_selected_item(dropdown)
+  );
+
+  if (!selected)
+    return;
+
+  const char *name = msg_camera_get_name(selected);
+
   if (!name)
     return;
 
@@ -114,12 +104,10 @@ handle_camera_combo_box_change(GtkComboBox *widget,
     NULL
   );
 
-  g_free(name);
-
   if (!handle->pipeline)
     return;
 
-  gtk_stack_set_visible_child(handle->preview_stack, handle->loading_box);
+  gtk_stack_set_visible_child_name(handle->preview_stack, "loading_page");
 
   gst_element_set_state(handle->pipeline, GST_STATE_NULL);
   gst_element_set_state(handle->pipeline, GST_STATE_PLAYING);
@@ -135,11 +123,11 @@ _disable_video_processing(UI_NEW_CONTACT_Handle *handle,
     goto skip_stack;
 
   if (handle->camera_count)
-    gtk_stack_set_visible_child(handle->preview_stack, handle->fail_box);
+    gtk_stack_set_visible_child_name(handle->preview_stack, "error_page");
   else if (drop_pipeline)
-    gtk_stack_set_visible_child(handle->preview_stack, handle->no_camera_box);
+    gtk_stack_set_visible_child_name(handle->preview_stack, "no_camera_page");
   else
-    gtk_stack_set_visible_child(handle->preview_stack, handle->loading_box);
+    gtk_stack_set_visible_child_name(handle->preview_stack, "loading_page");
 
 skip_stack:
   if ((!(handle->pipeline)) || (!drop_pipeline))
@@ -159,13 +147,7 @@ msg_error_cb(UNUSED GstBus *bus,
 
   GError* error;
   gst_message_parse_error(msg, &error, NULL);
-
-  if (!error)
-    fprintf(stderr, "ERROR: Unknown error\n");
-  else if (error->message)
-    fprintf(stderr, "ERROR: %s (%d)\n", error->message, error->code);
-  else
-    fprintf(stderr, "ERROR: Unknown error (%d)\n", error->code);
+  util_print_error(error);
 
   _disable_video_processing(handle, TRUE);
 }
@@ -202,9 +184,9 @@ msg_state_changed_cb(UNUSED GstBus *bus,
   if ((GST_STATE_PAUSED == new_state) || (!(handle->sink)))
     _disable_video_processing(handle, FALSE);
   else if (GST_STATE_PLAYING == new_state)
-    gtk_stack_set_visible_child(
+    gtk_stack_set_visible_child_name(
       handle->preview_stack,
-      handle->video_box
+      "camera_page"
     );
 }
 
@@ -233,8 +215,26 @@ msg_barcode_cb(UNUSED GstBus *bus,
   if ((!type) || (!symbol) || (0 != g_strcmp0(type, "QR-Code")))
     return;
 
-  if (handle->id_entry)
-    gtk_entry_set_text(handle->id_entry, symbol);
+  struct GNUNET_CHAT_Uri *uri = GNUNET_CHAT_uri_parse(symbol, NULL);
+
+  if (!uri)
+  {
+    gtk_label_set_text(handle->id_label, _("No valid ID found yet"));
+    return;
+  }
+
+  const enum GNUNET_CHAT_UriType uri_type = GNUNET_CHAT_uri_get_type(uri);
+
+  GNUNET_CHAT_uri_destroy(uri);
+
+  if (GNUNET_CHAT_URI_TYPE_CHAT != uri_type)
+  {
+    gtk_label_set_text(handle->id_label, _("No valid ID found yet"));
+    return;
+  }
+
+  gtk_label_set_text(handle->id_label, symbol);
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->accept_button), true);
 }
 
 static void
@@ -246,7 +246,7 @@ _setup_gst_pipeline(UI_NEW_CONTACT_Handle *handle)
     "pipewiresrc name=source ! videoconvert ! zbar name=scanner"
     " ! videoconvert ! aspectratiocrop aspect-ratio=1/1"
     " ! videoconvert ! video/x-raw,format=RGB"
-    " ! videoconvert ! gtksink name=sink",
+    " ! videoconvert ! gtk4paintablesink name=sink",
     NULL
   );
 
@@ -343,14 +343,9 @@ iterate_cameras(void *cls,
   if (0 != g_strcmp0(media_role, "Camera"))
     return;
 
-  GtkTreeIter iter;
-  gtk_list_store_append(handle->camera_list_store, &iter);
-  gtk_list_store_set(
+  g_list_store_append(
     handle->camera_list_store,
-    &iter,
-    0, name,
-    1, description,
-    -1
+    msg_camera_new(name, description)
   );
 
   handle->camera_count++;
@@ -373,11 +368,11 @@ _init_camera_pipeline(MESSENGER_Application *app,
     media_pw_iterate_nodes(&(app->media.camera), iterate_cameras, handle);
 
     if (handle->camera_count)
-      gtk_combo_box_set_active(handle->camera_combo_box, 0);
+      gtk_drop_down_set_selected(handle->camera_dropdown, 0);
   }
 
   gtk_revealer_set_reveal_child(
-    handle->camera_combo_box_revealer,
+    handle->camera_revealer,
     handle->camera_count > 1
   );
 
@@ -416,108 +411,78 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/new_contact.ui")
   );
 
-  handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "new_contact_dialog")
+  handle->dialog = ADW_DIALOG(
+    ui_builder_get_widget(handle->builder, "new_contact_dialog")
   );
 
-  gtk_window_set_transient_for(
-    GTK_WINDOW(handle->dialog),
-    GTK_WINDOW(app->ui.messenger.main_window)
+  handle->camera_revealer = GTK_REVEALER(
+    ui_builder_get_widget(handle->builder, "camera_revealer")
   );
 
-  handle->camera_combo_box_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder, "camera_combo_box_revealer")
+  handle->camera_dropdown = GTK_DROP_DOWN(
+    ui_builder_get_widget(handle->builder, "camera_dropdown")
   );
 
-  handle->camera_combo_box = GTK_COMBO_BOX(
-    gtk_builder_get_object(handle->builder, "camera_combo_box")
+  gtk_drop_down_set_expression(
+    handle->camera_dropdown,
+    gtk_property_expression_new(
+      TYPE_MSG_CAMERA,
+      NULL,
+      "description"
+    )
   );
 
-  handle->camera_list_store = GTK_LIST_STORE(
-    gtk_builder_get_object(handle->builder, "camera_list_store")
+  handle->camera_list_store = G_LIST_STORE(
+    ui_builder_get_object(handle->builder, "camera_list_store")
   );
 
   g_signal_connect(
-    handle->camera_combo_box,
-    "changed",
-    G_CALLBACK(handle_camera_combo_box_change),
+    handle->camera_dropdown,
+    "activate",
+    G_CALLBACK(handle_camera_dropdown_activate),
     handle
   );
 
   handle->preview_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "preview_stack")
+    ui_builder_get_widget(handle->builder, "preview_stack")
   );
 
-  handle->loading_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "loading_box")
+  gtk_stack_set_visible_child_name(handle->preview_stack, "loading_page");
+
+  handle->camera_picture = GTK_PICTURE(
+    ui_builder_get_widget(handle->builder, "camera_picture")
   );
 
-  handle->fail_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "fail_box")
-  );
+  GdkPaintable *paintable;
 
-  handle->no_camera_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "no_camera_box")
-  );
-
-  handle->video_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "video_box")
-  );
-
-  gtk_stack_set_visible_child(handle->preview_stack, handle->loading_box);
-
-  GtkWidget *widget;
   if (handle->sink)
-    g_object_get(handle->sink, "widget", &widget, NULL);
+    g_object_get(handle->sink, "paintable", &paintable, NULL);
   else
-    widget = NULL;
+    paintable = NULL;
 
-  if (widget)
-  {
-    gtk_box_pack_start(
-      GTK_BOX(handle->video_box),
-      widget,
-      true,
-      true,
-      0
-    );
+  gtk_picture_set_paintable(handle->camera_picture, paintable);
 
-    g_object_unref(widget);
-    gtk_widget_realize(widget);
-
-    gtk_widget_show_all(handle->video_box);
-  }
-
-  handle->id_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "id_entry")
+  handle->id_label = GTK_LABEL(
+    ui_builder_get_widget(handle->builder, "id_label")
   );
 
-  handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+  handle->accept_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "accept_button")
   );
+
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->accept_button), false);
 
   g_signal_connect(
-    handle->cancel_button,
+    handle->accept_button,
     "clicked",
-    G_CALLBACK(handle_cancel_button_click),
-    handle->dialog
-  );
-
-  handle->confirm_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "confirm_button")
-  );
-
-  g_signal_connect(
-    handle->confirm_button,
-    "clicked",
-    G_CALLBACK(handle_confirm_button_click),
+    G_CALLBACK(handle_accept_button_click),
     app
   );
 
   g_signal_connect(
     handle->dialog,
-    "destroy",
-    G_CALLBACK(handle_dialog_destroy),
+    "closed",
+    G_CALLBACK(handle_dialog_close),
     handle
   );
 
@@ -555,4 +520,21 @@ ui_new_contact_dialog_cleanup(UI_NEW_CONTACT_Handle *handle)
   }
 
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_new_contact_dialog_open(UI_NEW_CONTACT_Handle *handle,
+                           GtkWindow *parent)
+{
+  g_assert(handle);
+
+  adw_dialog_present(handle->dialog, GTK_WIDGET(parent));
+}
+
+void
+ui_new_contact_dialog_close(UI_NEW_CONTACT_Handle *handle)
+{
+  g_assert(handle);
+
+  adw_dialog_close(handle->dialog);
 }

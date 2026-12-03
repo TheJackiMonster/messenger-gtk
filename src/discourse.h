@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -25,11 +25,10 @@
 #ifndef DISCOURSE_H_
 #define DISCOURSE_H_
 
-#include "application.h"
-
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
-#include <gtk-3.0/gtk/gtk.h>
+#include <gstreamer-1.0/gst/gst.h>
+#include <gtk-4.0/gtk/gtk.h>
 #include <pthread.h>
 
 /**
@@ -75,7 +74,7 @@ typedef struct MESSENGER_DiscourseInfo
 
   pthread_mutex_t mutex;
   guint heartbeat;
-  
+
   GList *subscriptions;
 } MESSENGER_DiscourseInfo;
 
@@ -94,7 +93,7 @@ typedef struct MESSENGER_DiscourseSubscriptionInfo
   GstElement *video_stream_sink;
 
   GstPad *audio_mix_pad;
-  GList *buffers; 
+  GList *buffers;
 
   uint64_t position;
   uint64_t last_timestamp;
@@ -126,7 +125,7 @@ discourse_destroy_info(struct GNUNET_CHAT_Discourse *discourse);
 
 /**
  * Updates the connected UI elements for a given
- * discourse and its subscriptions depending on the 
+ * discourse and its subscriptions depending on the
  * current state.
  *
  * @param discourse Chat discourse
@@ -206,23 +205,21 @@ discourse_set_target(struct GNUNET_CHAT_Discourse *discourse,
                      const char *name);
 
 /**
- * Links/Unlinks a widget from the video pipeline of a discourse
- * for a given chat contact to a selected container as
- * child.
+ * Links/Unlinks the video pipeline of a discourse
+ * for a given chat contact to a selected picture.
  *
  * @param discourse Chat discourse
  * @param contact Chat contact
- * @param container Container
- * @param linked Linking flag
+ * @param picture Picture
  * @return #TRUE if successful, #FALSE otherwise
  */
 gboolean
 discourse_link_widget(const struct GNUNET_CHAT_Discourse *discourse,
                       const struct GNUNET_CHAT_Contact *contact,
-                      GtkContainer *container);
+                      GtkPicture *picture);
 
 /**
- * Returns whether the data stream of a selected chat contact in 
+ * Returns whether the data stream of a selected chat contact in
  * a given discourse is active or not.
  *
  * @param discourse Chat discourse

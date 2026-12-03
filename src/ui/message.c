@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -33,6 +33,7 @@
 #include "../contact.h"
 #include "../file.h"
 #include "../ui.h"
+#include "../util.h"
 
 static void
 handle_downloading_file(void *cls,
@@ -92,10 +93,9 @@ handle_file_button_click(GtkButton *button,
     GNUNET_CHAT_file_stop_download(file);
     application_chat_unlock(app);
 
-    gtk_image_set_from_icon_name(
-      handle->file_status_image,
-      "folder-download-symbolic",
-      GTK_ICON_SIZE_BUTTON
+    gtk_button_set_icon_name(
+      handle->file_button,
+      "folder-download-symbolic"
     );
   }
   else if (local_size < size)
@@ -108,10 +108,9 @@ handle_file_button_click(GtkButton *button,
     );
     application_chat_unlock(app);
 
-    gtk_image_set_from_icon_name(
-    	handle->file_status_image,
-    	"process-stop-symbolic",
-    	GTK_ICON_SIZE_BUTTON
+    gtk_button_set_icon_name(
+    	handle->file_button,
+    	"process-stop-symbolic"
     );
   }
   else if (size > 0)
@@ -126,12 +125,18 @@ handle_file_button_click(GtkButton *button,
     GString* uri = g_string_new("file://");
     g_string_append(uri, preview);
 
-    if (!g_app_info_launch_default_for_uri(uri->str, NULL, NULL))
+    GdkDisplay *display = gdk_display_get_default();
+    GdkAppLaunchContext *context = gdk_display_get_app_launch_context(display);
+
+    if (!g_app_info_launch_default_for_uri(uri->str, G_APP_LAUNCH_CONTEXT(context), NULL))
     {
       application_chat_lock(app);
       GNUNET_CHAT_file_close_preview(file);
       application_chat_unlock(app);
     }
+
+    if (context)
+      g_object_unref(context);
 
     g_string_free(uri, TRUE);
   }
@@ -213,79 +218,8 @@ handle_media_button_click(GtkButton *button,
       file
   );
 
-  gtk_widget_show(GTK_WIDGET(app->ui.play_media.window));
+  gtk_window_present(GTK_WINDOW(app->ui.play_media.window));
   g_string_free(uri, TRUE);
-}
-
-static gboolean
-handle_preview_drawing_area_draw(GtkWidget* drawing_area,
-                                 cairo_t* cairo,
-                                 gpointer user_data)
-{
-  g_assert((drawing_area) && (cairo) && (user_data));
-
-  UI_MESSAGE_Handle *handle = (UI_MESSAGE_Handle*) user_data;
-
-  GtkStyleContext* context = gtk_widget_get_style_context(drawing_area);
-
-  const guint width = gtk_widget_get_allocated_width(drawing_area);
-  const guint height = gtk_widget_get_allocated_height(drawing_area);
-
-  gtk_render_background(context, cairo, 0, 0, width, height);
-
-  struct GNUNET_CHAT_File *file = (struct GNUNET_CHAT_File *) g_object_get_qdata(
-    G_OBJECT(handle->message_box),
-    handle->app->quarks.data
-  );
-
-  if (!file)
-    return FALSE;
-
-  GdkPixbuf *image = file_get_current_preview_image(file);
-
-  if (!image)
-    return FALSE;
-
-  int dwidth = gdk_pixbuf_get_width(image);
-  int dheight = gdk_pixbuf_get_height(image);
-
-  gint optimal_height = width * dheight / dwidth;
-
-  gtk_widget_set_size_request(
-    GTK_WIDGET(drawing_area),
-    width,
-    optimal_height
-  );
-
-  double ratio_width = 1.0 * width / dwidth;
-  double ratio_height = 1.0 * height / dheight;
-
-  const double ratio = ratio_width < ratio_height? ratio_width : ratio_height;
-
-  dwidth = (int) (dwidth * ratio);
-  dheight = (int) (dheight * ratio);
-
-  double dx = (width - dwidth) * 0.5;
-  double dy = (height - dheight) * 0.5;
-
-  const int interp_type = (ratio >= 1.0?
-    GDK_INTERP_NEAREST :
-    GDK_INTERP_BILINEAR
-  );
-
-  GdkPixbuf* scaled = gdk_pixbuf_scale_simple(
-    image,
-    dwidth,
-    dheight,
-    interp_type
-  );
-
-  gtk_render_icon(context, cairo, scaled, dx, dy);
-
-  cairo_fill(cairo);
-
-  g_object_unref(scaled);
-  return FALSE;
 }
 
 UI_MESSAGE_Handle*
@@ -325,37 +259,37 @@ ui_message_new(MESSENGER_Application *app,
   );
 
   handle->message_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder[0], "message_box")
+    ui_builder_get_widget(handle->builder[0], "message_box")
   );
 
-  handle->sender_avatar = HDY_AVATAR(
-    gtk_builder_get_object(handle->builder[0], "sender_avatar")
+  handle->sender_avatar = ADW_AVATAR(
+    ui_builder_get_widget(handle->builder[0], "sender_avatar")
   );
 
   handle->sender_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[0], "sender_label")
+    ui_builder_get_widget(handle->builder[0], "sender_label")
   );
 
   handle->private_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder[0], "private_image")
+    ui_builder_get_widget(handle->builder[0], "private_image")
   );
 
   if (UI_MESSAGE_STATUS == handle->type)
   {
     handle->deny_revealer = GTK_REVEALER(
-	    gtk_builder_get_object(handle->builder[0], "deny_revealer")
+	    ui_builder_get_widget(handle->builder[0], "deny_revealer")
     );
 
     handle->accept_revealer = GTK_REVEALER(
-    	gtk_builder_get_object(handle->builder[0], "accept_revealer")
+    	ui_builder_get_widget(handle->builder[0], "accept_revealer")
     );
 
     handle->deny_button = GTK_BUTTON(
-	    gtk_builder_get_object(handle->builder[0], "deny_button")
+	    ui_builder_get_widget(handle->builder[0], "deny_button")
     );
 
     handle->accept_button = GTK_BUTTON(
-	    gtk_builder_get_object(handle->builder[0], "accept_button")
+	    ui_builder_get_widget(handle->builder[0], "accept_button")
     );
 
     g_object_set_qdata(G_OBJECT(handle->accept_button), app->quarks.ui, handle);
@@ -384,12 +318,12 @@ ui_message_new(MESSENGER_Application *app,
     handle->accept_button = NULL;
   }
 
-  GtkContainer *content_box = GTK_CONTAINER(
-    gtk_builder_get_object(handle->builder[0], "content_box")
+  GtkBox *content_box = GTK_BOX(
+    ui_builder_get_widget(handle->builder[0], "content_box")
   );
 
   handle->tag_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder[0], "tag_flow_box")
+    ui_builder_get_widget(handle->builder[0], "tag_flow_box")
   );
 
   handle->builder[1] = ui_builder_from_resource(
@@ -397,35 +331,35 @@ ui_message_new(MESSENGER_Application *app,
   );
 
   handle->timestamp_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[1], "timestamp_label")
+    ui_builder_get_widget(handle->builder[1], "timestamp_label")
   );
 
   handle->read_receipt_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder[1], "read_receipt_image")
+    ui_builder_get_widget(handle->builder[1], "read_receipt_image")
   );
 
   handle->content_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder[1], "content_stack")
+    ui_builder_get_widget(handle->builder[1], "content_stack")
   );
 
   handle->text_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[1], "text_label")
+    ui_builder_get_widget(handle->builder[1], "text_label")
   );
 
   handle->file_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder[1], "file_revealer")
+    ui_builder_get_widget(handle->builder[1], "file_revealer")
   );
 
   handle->filename_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[1], "filename_label")
+    ui_builder_get_widget(handle->builder[1], "filename_label")
   );
 
   handle->file_progress_bar = GTK_PROGRESS_BAR(
-    gtk_builder_get_object(handle->builder[1], "file_progress_bar")
+    ui_builder_get_widget(handle->builder[1], "file_progress_bar")
   );
 
   handle->file_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder[1], "file_button")
+    ui_builder_get_widget(handle->builder[1], "file_button")
   );
 
   g_signal_connect(
@@ -435,42 +369,34 @@ ui_message_new(MESSENGER_Application *app,
     app
   );
 
-  handle->file_status_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder[1], "file_status_image")
-  );
-
   g_object_set_qdata(G_OBJECT(handle->file_button), app->quarks.ui, handle);
 
-  handle->preview_drawing_area = GTK_DRAWING_AREA(
-    gtk_builder_get_object(handle->builder[1], "preview_drawing_area")
-  );
-
-  g_signal_connect(
-    handle->preview_drawing_area,
-    "draw",
-    G_CALLBACK(handle_preview_drawing_area_draw),
-    handle
+  handle->preview_picture = GTK_PICTURE(
+    ui_builder_get_widget(handle->builder[1], "preview_picture")
   );
 
   handle->media_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder[1], "media_revealer")
+    ui_builder_get_widget(handle->builder[1], "media_revealer")
   );
 
   handle->media_type_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder[1], "media_type_image")
+    ui_builder_get_widget(handle->builder[1], "media_type_image")
   );
 
   handle->media_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder[1], "media_label")
+    ui_builder_get_widget(handle->builder[1], "media_label")
   );
 
   handle->media_progress_bar = GTK_PROGRESS_BAR(
-    gtk_builder_get_object(handle->builder[1], "media_progress_bar")
+    ui_builder_get_widget(handle->builder[1], "media_progress_bar")
   );
 
   handle->media_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder[1], "media_button")
+    ui_builder_get_widget(handle->builder[1], "media_button")
   );
+
+  gtk_widget_set_visible(GTK_WIDGET(handle->file_revealer), FALSE);
+  gtk_widget_set_visible(GTK_WIDGET(handle->media_revealer), FALSE);
 
   handle->app = app;
 
@@ -492,8 +418,8 @@ ui_message_new(MESSENGER_Application *app,
       break;
   }
 
-  gtk_container_add(content_box, GTK_WIDGET(
-    gtk_builder_get_object(handle->builder[1], "message_content_box")
+  gtk_box_prepend(content_box, GTK_WIDGET(
+    ui_builder_get_widget(handle->builder[1], "message_content_box")
   ));
 
   return handle;
@@ -529,11 +455,16 @@ ui_message_refresh(UI_MESSAGE_Handle *handle)
     return;
 
   int count = 0;
-  if ((0 < GNUNET_CHAT_message_get_read_receipt(handle->msg, _iterate_read_receipts, &count)) &&
-      (0 < count))
-    gtk_widget_show(GTK_WIDGET(handle->read_receipt_image));
-  else
-    gtk_widget_hide(GTK_WIDGET(handle->read_receipt_image));
+  int result = GNUNET_CHAT_message_get_read_receipt(
+    handle->msg,
+    _iterate_read_receipts,
+    &count
+  );
+
+  gtk_widget_set_visible(
+    GTK_WIDGET(handle->read_receipt_image),
+    (0 < result) && (0 < count)
+  );
 }
 
 gboolean
@@ -553,6 +484,8 @@ _message_media_supports_file_extension(const gchar *filename)
     return TRUE;
   if (0 == g_strcmp0(extension, ".wav"))
     return TRUE;
+  if (0 == g_strcmp0(extension, ".opus"))
+    return TRUE;
 
   return FALSE;
 }
@@ -570,13 +503,13 @@ _update_invitation_message(UI_MESSAGE_Handle *handle,
 
   if (handle->deny_button)
     gtk_widget_set_sensitive(
-      GTK_WIDGET(handle->deny_button), 
+      GTK_WIDGET(handle->deny_button),
       GNUNET_YES == accepted || GNUNET_YES == rejected? FALSE : TRUE
     );
 
   if (handle->accept_button)
     gtk_widget_set_sensitive(
-      GTK_WIDGET(handle->accept_button), 
+      GTK_WIDGET(handle->accept_button),
       GNUNET_YES == accepted || GNUNET_YES == rejected? FALSE : TRUE
     );
 
@@ -594,7 +527,7 @@ _update_invitation_message(UI_MESSAGE_Handle *handle,
 
   if ((app->settings.accept_all_invitations) &&
       (GNUNET_NO == accepted) && (handle->accept_button))
-    gtk_button_clicked(handle->accept_button);
+    g_signal_emit_by_name(G_OBJECT(handle->accept_button), "clicked");
 }
 
 static void
@@ -605,17 +538,17 @@ _update_message_with_file(UI_MESSAGE_Handle *handle,
   g_assert(handle);
 
   struct GNUNET_CHAT_File *prev = g_object_get_qdata(
-    G_OBJECT(handle->preview_drawing_area),
+    G_OBJECT(handle->preview_picture),
     app->quarks.data
   );
 
   if (prev)
-    file_remove_widget_from_preview(file, GTK_WIDGET(handle->preview_drawing_area));
+    file_remove_widget_from_preview(file, GTK_WIDGET(handle->preview_picture));
   if (file)
-    file_add_widget_to_preview(file, GTK_WIDGET(handle->preview_drawing_area));
+    file_add_widget_to_preview(file, GTK_WIDGET(handle->preview_picture));
 
   g_object_set_qdata(
-    G_OBJECT(handle->preview_drawing_area),
+    G_OBJECT(handle->preview_picture),
     app->quarks.data,
     file
   );
@@ -637,10 +570,9 @@ _update_file_message(UI_MESSAGE_Handle *handle,
 
   if ((size <= 0) || (size > local_size))
   {
-    gtk_image_set_from_icon_name(
-      handle->file_status_image,
-      "folder-download-symbolic",
-      GTK_ICON_SIZE_BUTTON
+    gtk_button_set_icon_name(
+      handle->file_button,
+      "folder-download-symbolic"
     );
 
     if ((app->settings.accept_all_files) &&
@@ -650,37 +582,53 @@ _update_file_message(UI_MESSAGE_Handle *handle,
     goto file_content;
   }
 
-  if ((!(handle->preview_drawing_area)) ||
+  if ((!(handle->preview_picture)) ||
       (GNUNET_CHAT_file_get_size(file) != GNUNET_CHAT_file_get_local_size(file)))
     goto file_progress;
 
   file_load_preview_image(file);
 
-  GdkPixbuf *image = file_get_current_preview_image(file);
+  GdkPaintable *paintable = file_get_current_preview_paintable(file);
 
-  if (image)
+  if (paintable)
   {
+    int width = gdk_paintable_get_intrinsic_width(paintable);
+    int height = gdk_paintable_get_intrinsic_height(paintable);
+    int value = 250 * height / width;
+
+    if (width > 250)
+      width = 250;
+    if (height > value)
+      height = value;
+
     gtk_widget_set_size_request(
-      GTK_WIDGET(handle->preview_drawing_area),
-      250,
-      -1
+      GTK_WIDGET(handle->preview_picture),
+      width,
+      height
     );
 
     gtk_stack_set_visible_child(
       handle->content_stack,
-      GTK_WIDGET(handle->preview_drawing_area)
+      GTK_WIDGET(handle->preview_picture)
     );
 
     _update_message_with_file(handle, app, file);
     return;
+  }
+  else
+  {
+    gtk_widget_set_size_request(
+      GTK_WIDGET(handle->preview_picture),
+      -1,
+      -1
+    );
   }
 
   if (_message_media_supports_file_extension(filename))
   {
     gtk_image_set_from_icon_name(
       handle->media_type_image,
-      "audio-x-generic-symbolic",
-      GTK_ICON_SIZE_DND
+      "audio-x-generic-symbolic"
     );
 
     goto media_content;
@@ -692,6 +640,7 @@ _update_file_message(UI_MESSAGE_Handle *handle,
 media_content:
   ui_label_set_text(handle->media_label, filename);
 
+  gtk_widget_set_visible(GTK_WIDGET(handle->media_revealer), TRUE);
   gtk_stack_set_visible_child(
     handle->content_stack,
     GTK_WIDGET(handle->media_revealer)
@@ -710,15 +659,15 @@ media_content:
 file_progress:
   gtk_progress_bar_set_fraction(handle->file_progress_bar, 1.0);
 
-  gtk_image_set_from_icon_name(
-    handle->file_status_image,
-    "document-open-symbolic",
-    GTK_ICON_SIZE_BUTTON
+  gtk_button_set_icon_name(
+    handle->file_button,
+    "document-open-symbolic"
   );
 
 file_content:
   ui_label_set_text(handle->filename_label, filename);
 
+  gtk_widget_set_visible(GTK_WIDGET(handle->file_revealer), TRUE);
   gtk_stack_set_visible_child(
     handle->content_stack,
     GTK_WIDGET(handle->file_revealer)
@@ -733,7 +682,7 @@ file_content:
   );
 
   if (autostart_download)
-    gtk_button_clicked(handle->file_button);
+    g_signal_emit_by_name(G_OBJECT(handle->file_button), "clicked");
 }
 
 void
@@ -759,8 +708,8 @@ ui_message_update(UI_MESSAGE_Handle *handle,
   if (msg)
   {
     if (GNUNET_YES == GNUNET_CHAT_message_is_private(msg))
-      gtk_widget_show(GTK_WIDGET(handle->private_image));
-    
+      gtk_widget_set_visible(GTK_WIDGET(handle->private_image), true);
+
     invitation = GNUNET_CHAT_message_get_invitation(msg);
     file = GNUNET_CHAT_message_get_file(msg);
 
@@ -843,36 +792,35 @@ ui_message_add_tag(UI_MESSAGE_Handle *handle,
   UI_TAG_Handle *tag = ui_tag_new(app);
   ui_tag_set_message(tag, app, tag_message);
 
-  gtk_container_add(GTK_CONTAINER(handle->tag_flow_box), GTK_WIDGET(tag->tag_label));
-  gtk_widget_show_all(GTK_WIDGET(tag->tag_label));
+  gtk_flow_box_append(handle->tag_flow_box, GTK_WIDGET(tag->tag_label));
+  gtk_widget_set_visible(GTK_WIDGET(tag->tag_label), true);
 }
 
 static void
 _remove_tag_from_message(UI_MESSAGE_Handle *handle,
                          MESSENGER_Application *app,
-                         GtkWidget *child)
+                         GtkWidget *widget)
 {
-  g_assert((handle) && (app) && (child));
+  g_assert((handle) && (app) && (widget));
 
-  GList *items = gtk_container_get_children(GTK_CONTAINER(child));
+  GtkWidget *child = gtk_flow_box_child_get_child(
+    GTK_FLOW_BOX_CHILD(widget)
+  );
+
   UI_TAG_Handle *tag = NULL;
 
-  if (items)
+  if (child)
   {
-    GtkLabel *tag_label = GTK_LABEL(items->data);
+    GtkLabel *tag_label = GTK_LABEL(child);
 
     tag = g_object_get_qdata(
       G_OBJECT(tag_label),
       app->quarks.ui
     );
-
-    g_list_free(items);
   }
 
-  gtk_container_remove(GTK_CONTAINER(handle->tag_flow_box), child);
-
+  gtk_flow_box_remove(handle->tag_flow_box, widget);
   ui_tag_delete(tag);
-  gtk_widget_destroy(child);
 }
 
 void
@@ -885,23 +833,19 @@ ui_message_remove_tag(UI_MESSAGE_Handle *handle,
   if ((GNUNET_CHAT_KIND_TAG != GNUNET_CHAT_message_get_kind(tag_message)) ||
       (GNUNET_CHAT_message_get_target(tag_message) != handle->msg))
     return;
-  
-  GList *children = gtk_container_get_children(GTK_CONTAINER(handle->tag_flow_box));
 
-  if (!children)
-    return;
-
+  GtkWidget *widget = gtk_widget_get_first_child(GTK_WIDGET(handle->tag_flow_box));
   GtkWidget *removable = NULL;
 
-  GList *list = children;
-  while (list)
+  while (widget)
   {
-    GtkFlowBoxChild *child = GTK_FLOW_BOX_CHILD(list->data);
-    GList *items = gtk_container_get_children(GTK_CONTAINER(child));
+    GtkWidget *child = gtk_flow_box_child_get_child(
+      GTK_FLOW_BOX_CHILD(widget)
+    );
 
-    if (items)
+    if (child)
     {
-      GtkLabel *tag_label = GTK_LABEL(items->data);
+      GtkLabel *tag_label = GTK_LABEL(child);
 
       const struct GNUNET_CHAT_Message *msg = g_object_get_qdata(
         G_OBJECT(tag_label),
@@ -910,18 +854,13 @@ ui_message_remove_tag(UI_MESSAGE_Handle *handle,
 
       if (tag_message == msg)
         removable = GTK_WIDGET(child);
-
-      g_list_free(items);
     }
-
-    list = list->next;
 
     if (removable)
       break;
-  }
 
-  if (children)
-    g_list_free(children);
+    widget = gtk_widget_get_next_sibling(widget);
+  }
 
   if (!removable)
     return;
@@ -938,21 +877,18 @@ ui_message_delete(UI_MESSAGE_Handle *handle,
   _update_message_with_file(handle, app, NULL);
   ui_message_set_contact(handle, NULL);
 
-  GList *children = gtk_container_get_children(GTK_CONTAINER(handle->tag_flow_box));
+  GtkWidget *child = gtk_widget_get_first_child(
+    GTK_WIDGET(handle->tag_flow_box)
+  );
 
-  GList *list = children;
-  while (list)
+  GtkWidget *removable;
+  while (child)
   {
-    GtkWidget *child = GTK_WIDGET(list->data);
+    removable = child;
+    child = gtk_widget_get_next_sibling(child);
 
-    if (child)
-      _remove_tag_from_message(handle, app, child);
-
-    list = list->next;
+    _remove_tag_from_message(handle, app, removable);
   }
-
-  if (children)
-    g_list_free(children);
 
   g_object_unref(handle->builder[1]);
   g_object_unref(handle->builder[0]);

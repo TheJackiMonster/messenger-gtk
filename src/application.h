@@ -25,6 +25,7 @@
 #ifndef APPLICATION_H_
 #define APPLICATION_H_
 
+#include "ui/send_delayed_message.h"
 #ifndef MESSENGER_APPLICATION_NO_PORTAL
 #include <libportal/portal.h>
 #endif
@@ -53,11 +54,11 @@
 #include "ui/new_tag.h"
 #include "ui/play_media.h"
 #include "ui/send_file.h"
+#include "ui/send_delayed_message.h"
 #include "ui/settings.h"
 
 #include "media.h"
 #include "schedule.h"
-#include "util.h"
 
 #define MESSENGER_APPLICATION_APPNAME "GNUnet Messenger"
 #define MESSENGER_APPLICATION_NAME "Messenger-GTK"
@@ -86,7 +87,7 @@ typedef struct MESSENGER_Application
   char **argv;
   int argc;
 
-  GtkApplication *application;
+  AdwApplication *application;
   GList *notifications;
   GList *requests;
   GList *secrets;
@@ -137,6 +138,7 @@ typedef struct MESSENGER_Application
     UI_DISCOURSE_Handle discourse;
     UI_INVITE_CONTACT_Handle invite_contact;
     UI_SEND_FILE_Handle send_file;
+    UI_SEND_DELAYED_MESSAGE_Handle send_message;
     UI_PLAY_MEDIA_Handle play_media;
 
     UI_NEW_ACCOUNT_Handle new_account;
@@ -166,6 +168,7 @@ typedef struct MESSENGER_Application
     gboolean send_read_receipts;
 
     gulong auto_delete_delay;
+    gulong auto_clear_history_delay;
 
     gboolean accept_all_invitations;
     gulong delete_invitations_delay;
@@ -214,7 +217,7 @@ void
 application_run(MESSENGER_Application *app);
 
 /**
- * Initialize the pipewire core of the messenger 
+ * Initialize the pipewire core of the messenger
  * application if possible.
  *
  * @param app Messenger application
@@ -230,7 +233,7 @@ void
 application_pw_core_cleanup(MESSENGER_Application *app);
 
 /**
- * Run the pipewire main loop of the messenger 
+ * Run the pipewire main loop of the messenger
  * application if available.
  *
  * @param app Messenger application
@@ -240,7 +243,7 @@ application_pw_main_loop_run(MESSENGER_Application *app);
 
 #ifndef MESSENGER_APPLICATION_NO_PORTAL
 /**
- * Sets the active session for the messenger 
+ * Sets the active session for the messenger
  * application and frees the previous one
  * if any is still active.
  *
@@ -252,7 +255,7 @@ application_set_active_session(MESSENGER_Application *app,
                                XdpSession *session);
 
 /**
- * Returns the file descriptor to the pipewire 
+ * Returns the file descriptor to the pipewire
  * remote where the screencast streams of the
  * active session from the messenger application
  * are available.
@@ -337,6 +340,24 @@ application_chat_lock(MESSENGER_Application *app);
  */
 void
 application_chat_unlock(MESSENGER_Application *app);
+
+/**
+ * Lock the thread of the Glib scheduler
+ * until it gets unlocked again.
+ *
+ * @param app Messenger application
+ */
+void
+application_ui_lock(MESSENGER_Application *app);
+
+/**
+ * Unlock the thread of the Glib scheduler
+ * after being locked.
+ *
+ * @param app Messenger application
+ */
+void
+application_ui_unlock(MESSENGER_Application *app);
 
 /**
  * Signals the second thread to exit the application.

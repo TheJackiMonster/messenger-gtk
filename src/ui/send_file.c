@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,6 +24,8 @@
 
 #include "send_file.h"
 
+#include <glib-2.0/glib.h>
+
 #include "chat_entry.h"
 #include "chat_title.h"
 #include "file_load_entry.h"
@@ -31,16 +33,7 @@
 #include "../application.h"
 #include "../file.h"
 #include "../ui.h"
-
-static void
-handle_cancel_button_click(UNUSED GtkButton *button,
-                           gpointer user_data)
-{
-  g_assert(user_data);
-
-  GtkDialog *dialog = GTK_DIALOG(user_data);
-  gtk_window_close(GTK_WINDOW(dialog));
-}
+#include "../util.h"
 
 static void
 handle_sending_upload_file(UNUSED void *cls,
@@ -78,8 +71,8 @@ handle_send_button_click(GtkButton *button,
   if (!text_view)
     return;
 
-  gchar *filename = gtk_file_chooser_get_filename(
-    GTK_FILE_CHOOSER(app->ui.send_file.file_chooser_button)
+  GString *filename = (GString*) (
+    g_object_get_qdata(G_OBJECT(button), app->quarks.data)
   );
 
   if (!filename)
@@ -99,14 +92,14 @@ handle_send_button_click(GtkButton *button,
   {
     file_load = ui_file_load_entry_new(app);
 
-    gtk_label_set_text(file_load->file_label, filename);
+    gtk_label_set_text(file_load->file_label, filename->str);
     gtk_progress_bar_set_fraction(file_load->load_progress_bar, 0.0);
 
     application_chat_lock(app);
 
     file = GNUNET_CHAT_context_send_file(
       context,
-      filename,
+      filename->str,
       handle_sending_upload_file,
       file_load
     );
@@ -114,9 +107,8 @@ handle_send_button_click(GtkButton *button,
     application_chat_unlock(app);
   }
 
-  g_free(filename);
-
-  gtk_window_close(GTK_WINDOW(app->ui.send_file.dialog));
+  g_object_set_qdata(G_OBJECT(button), app->quarks.data, NULL);
+  ui_send_file_dialog_close(&(app->ui.send_file));
 
   if (!file)
   {
@@ -132,8 +124,8 @@ handle_send_button_click(GtkButton *button,
 }
 
 static void
-handle_dialog_destroy(UNUSED GtkWidget *window,
-                      gpointer user_data)
+handle_dialog_close(UNUSED AdwDialog *dialog,
+                    gpointer user_data)
 {
   g_assert(user_data);
 
@@ -141,96 +133,43 @@ handle_dialog_destroy(UNUSED GtkWidget *window,
 }
 
 static int
-handle_file_redraw_animation(gpointer user_data)
+handle_file_animation(gpointer user_data)
 {
   g_assert(user_data);
 
   UI_SEND_FILE_Handle *handle = (UI_SEND_FILE_Handle*) user_data;
 
-  handle->redraw_animation = 0;
+  handle->animation_task = 0;
 
-  if ((handle->file_drawing_area) &&
-      ((handle->image) || (handle->animation) || (handle->animation_iter)))
-    gtk_widget_queue_draw(GTK_WIDGET(handle->file_drawing_area));
+  if (handle->image)
+  {
+    if (handle->frame)
+      g_object_unref(handle->frame);
 
-  return FALSE;
-}
+    handle->frame = gly_image_next_frame(handle->image, NULL);
+  }
 
-static gboolean
-handle_file_drawing_area_draw(GtkWidget* drawing_area,
-                              cairo_t* cairo,
-                              gpointer user_data)
-{
-  g_assert((drawing_area) && (cairo) && (user_data));
+  if (handle->frame)
+  {
+    int64_t delay = gly_frame_get_delay(handle->frame);
 
-  UI_SEND_FILE_Handle *handle = (UI_SEND_FILE_Handle*) user_data;
+    if (handle->paintable)
+      g_object_unref(handle->paintable);
 
-  GtkStyleContext* context = gtk_widget_get_style_context(drawing_area);
+    handle->paintable = GDK_PAINTABLE(
+      gly_gtk_frame_get_texture(handle->frame));
 
-  const guint width = gtk_widget_get_allocated_width(drawing_area);
-  const guint height = gtk_widget_get_allocated_height(drawing_area);
+    if (delay > 0)
+      handle->animation_task = util_timeout_add(
+        delay / 1000,
+        handle_file_animation,
+        handle
+      );
+  }
 
-  gtk_render_background(context, cairo, 0, 0, width, height);
+  if (handle->paintable)
+    gtk_picture_set_paintable(handle->file_picture, handle->paintable);
 
-  GdkPixbuf *image = handle->image;
-
-  if (!(handle->animation))
-    goto render_image;
-
-  if (handle->animation_iter)
-    gdk_pixbuf_animation_iter_advance(handle->animation_iter, NULL);
-  else
-    handle->animation_iter = gdk_pixbuf_animation_get_iter(
-	    handle->animation, NULL
-    );
-
-  image = gdk_pixbuf_animation_iter_get_pixbuf(handle->animation_iter);
-
-  const int delay = gdk_pixbuf_animation_iter_get_delay_time(
-    handle->animation_iter
-  );
-
-  handle->redraw_animation = util_timeout_add(
-    delay,
-    handle_file_redraw_animation,
-    handle
-  );
-
-render_image:
-  if (!image)
-    return FALSE;
-
-  int dwidth = gdk_pixbuf_get_width(image);
-  int dheight = gdk_pixbuf_get_height(image);
-
-  double ratio_width = 1.0 * width / dwidth;
-  double ratio_height = 1.0 * height / dheight;
-
-  const double ratio = ratio_width < ratio_height? ratio_width : ratio_height;
-
-  dwidth = (int) (dwidth * ratio);
-  dheight = (int) (dheight * ratio);
-
-  double dx = (width - dwidth) * 0.5;
-  double dy = (height - dheight) * 0.5;
-
-  const int interp_type = (ratio >= 1.0?
-    GDK_INTERP_NEAREST :
-    GDK_INTERP_BILINEAR
-  );
-
-  GdkPixbuf* scaled = gdk_pixbuf_scale_simple(
-    image,
-    dwidth,
-    dheight,
-    interp_type
-  );
-
-  gtk_render_icon(context, cairo, scaled, dx, dy);
-
-  cairo_fill(cairo);
-
-  g_object_unref(scaled);
   return FALSE;
 }
 
@@ -239,57 +178,35 @@ _clear_file_preview_data(UI_SEND_FILE_Handle *handle)
 {
   g_assert(handle);
 
+  if (handle->paintable)
+  {
+    g_object_unref(handle->paintable);
+    handle->paintable = NULL;
+  }
+
+  if (handle->animation_task)
+  {
+    util_source_remove(handle->animation_task);
+    handle->animation_task = 0;
+  }
+
+  if (handle->frame)
+  {
+    g_object_unref(handle->frame);
+    handle->frame = NULL;
+  }
+
   if (handle->image)
   {
     g_object_unref(handle->image);
     handle->image = NULL;
   }
 
-  if (handle->redraw_animation)
+  if (handle->loader)
   {
-    util_source_remove(handle->redraw_animation);
-    handle->redraw_animation = 0;
+    g_object_unref(handle->loader);
+    handle->loader = NULL;
   }
-
-  if (handle->animation_iter)
-  {
-    g_object_unref(handle->animation_iter);
-    handle->animation_iter = NULL;
-  }
-
-  if (handle->animation)
-  {
-    g_object_unref(handle->animation);
-    handle->animation = NULL;
-  }
-}
-
-static void
-handle_file_chooser_button_file_set(GtkFileChooserButton *file_chooser_button,
-                                    gpointer user_data)
-{
-  g_assert((file_chooser_button) && (user_data));
-
-  UI_SEND_FILE_Handle *handle = (UI_SEND_FILE_Handle*) user_data;
-
-  _clear_file_preview_data(handle);
-
-  char *filename = gtk_file_chooser_get_filename(
-      GTK_FILE_CHOOSER(file_chooser_button)
-  );
-
-  if (filename)
-  {
-    handle->animation = gdk_pixbuf_animation_new_from_file(filename, NULL);
-
-    if (!(handle->animation))
-      handle->image = gdk_pixbuf_new_from_file(filename, NULL);
-
-    g_free(filename);
-  }
-
-  if (handle->file_drawing_area)
-    gtk_widget_queue_draw(GTK_WIDGET(handle->file_drawing_area));
 }
 
 void
@@ -298,59 +215,26 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
 {
   g_assert((app) && (handle));
 
+  handle->filename = NULL;
+
   handle->builder = ui_builder_from_resource(
     application_get_resource_path(app, "ui/send_file.ui")
   );
 
-  handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "send_file_dialog")
+  handle->dialog = ADW_DIALOG(
+    ui_builder_get_widget(handle->builder, "send_file_dialog")
   );
 
-  gtk_window_set_title(
-    GTK_WINDOW(handle->dialog),
-    _("Send File")
+  handle->file_picture = GTK_PICTURE(
+    ui_builder_get_widget(handle->builder, "file_picture")
   );
 
-  gtk_window_set_transient_for(
-    GTK_WINDOW(handle->dialog),
-    GTK_WINDOW(app->ui.messenger.main_window)
-  );
-
-  handle->file_drawing_area = GTK_DRAWING_AREA(
-    gtk_builder_get_object(handle->builder, "file_drawing_area")
-  );
-
-  handle->file_chooser_button = GTK_FILE_CHOOSER_BUTTON(
-    gtk_builder_get_object(handle->builder, "file_chooser_button")
-  );
-
-  handle->file_draw_signal = g_signal_connect(
-    handle->file_drawing_area,
-    "draw",
-    G_CALLBACK(handle_file_drawing_area_draw),
-    handle
-  );
-
-  g_signal_connect(
-    handle->file_chooser_button,
-    "file-set",
-    G_CALLBACK(handle_file_chooser_button_file_set),
-    handle
-  );
-
-  handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
-  );
-
-  g_signal_connect(
-    handle->cancel_button,
-    "clicked",
-    G_CALLBACK(handle_cancel_button_click),
-    handle->dialog
+  handle->file_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "file_button")
   );
 
   handle->send_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "send_button")
+    ui_builder_get_widget(handle->builder, "send_button")
   );
 
   g_signal_connect(
@@ -362,16 +246,17 @@ ui_send_file_dialog_init(MESSENGER_Application *app,
 
   g_signal_connect(
     handle->dialog,
-    "destroy",
-    G_CALLBACK(handle_dialog_destroy),
+    "closed",
+    G_CALLBACK(handle_dialog_close),
     handle
   );
 
+  handle->loader = NULL;
   handle->image = NULL;
-  handle->animation = NULL;
-  handle->animation_iter = NULL;
+  handle->frame = NULL;
+  handle->paintable = NULL;
 
-  handle->redraw_animation = 0;
+  handle->animation_task = 0;
 }
 
 void
@@ -380,18 +265,63 @@ ui_send_file_dialog_update(UI_SEND_FILE_Handle *handle,
 {
   g_assert((handle) && (filename));
 
-  if (!(handle->file_chooser_button))
+  if (handle->filename)
+    handle->filename = g_string_assign(handle->filename, filename);
+  else
+    handle->filename = g_string_new(filename);
+
+  if (!(handle->filename))
     return;
 
-  gtk_file_chooser_set_filename(
-    GTK_FILE_CHOOSER(handle->file_chooser_button),
-    filename
-  );
+  GFile *file_object = g_file_new_for_path(filename);
 
-  handle_file_chooser_button_file_set(
-    handle->file_chooser_button,
-    handle
-  );
+  if (file_object)
+  {
+    handle->loader = gly_loader_new(file_object);
+    g_object_unref(file_object);
+  }
+
+  if (handle->loader)
+  {
+    handle->image = gly_loader_load(handle->loader, NULL);
+
+    g_object_unref(handle->loader);
+    handle->loader = NULL;
+  }
+
+  if (handle->image)
+  {
+    if (handle->frame)
+      g_object_unref(handle->frame);
+
+    handle->frame = gly_image_next_frame(handle->image, NULL);
+  }
+
+  if (handle->frame)
+  {
+    int64_t delay = gly_frame_get_delay(handle->frame);
+
+    if (handle->paintable)
+      g_object_unref(handle->paintable);
+
+    handle->paintable = GDK_PAINTABLE(
+      gly_gtk_frame_get_texture(handle->frame));
+
+    if (handle->animation_task)
+      util_source_remove(handle->animation_task);
+
+    if (delay > 0)
+      handle->animation_task = util_timeout_add(
+        delay / 1000,
+        handle_file_animation,
+        handle
+      );
+    else
+      handle->animation_task = 0;
+  }
+
+  if (handle->paintable)
+    gtk_picture_set_paintable(handle->file_picture, handle->paintable);
 }
 
 void
@@ -401,12 +331,30 @@ ui_send_file_dialog_cleanup(UI_SEND_FILE_Handle *handle)
 
   _clear_file_preview_data(handle);
 
-  g_signal_handler_disconnect(
-      handle->file_drawing_area,
-      handle->file_draw_signal
-  );
-
   g_object_unref(handle->builder);
 
+  if (handle->filename)
+    g_string_free(handle->filename, TRUE);
+
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_send_file_dialog_open(UI_SEND_FILE_Handle *handle,
+                         GtkWindow *parent)
+{
+  g_assert(handle);
+
+  adw_dialog_present(
+    handle->dialog,
+    GTK_WIDGET(parent)
+  );
+}
+
+void
+ui_send_file_dialog_close(UI_SEND_FILE_Handle *handle)
+{
+  g_assert(handle);
+
+  adw_dialog_close(handle->dialog);
 }

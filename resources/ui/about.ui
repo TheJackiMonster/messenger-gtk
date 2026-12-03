@@ -1,9 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated with glade 3.40.0 
-
-Copyright (C) 2022‑‑2025 GNUnet e.V.
-
-GNUnet is free software: you can redistribute it and/or modify it
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Cambalache 1.0.3 -->
+<!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
 or (at your option) any later version.
@@ -16,69 +13,30 @@ Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-SPDX-License-Identifier: AGPL3.0-or-later
-Author: Tobias Frisch
-
--->
+SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
-  <requires lib="gtk+" version="3.24"/>
-  <object class="GtkAboutDialog" id="about_dialog">
-    <property name="modal">1</property>
-    <property name="program-name">GNUnet Messenger</property>
-    <property name="version">0.0.0</property>
-    <property name="copyright" translatable="yes">This application is part of GNUnet.
-Copyright (C) 2021--2024 GNUnet e.V.</property>
-    <property name="website">https://www.gnunet.org</property>
-    <property name="authors">Tobias Frisch</property>
+  <!-- interface-name about.ui -->
+  <!-- interface-copyright Copyright (C) 2022‑‑2026 GNUnet e.V. -->
+  <!-- interface-authors Tobias Frisch -->
+  <requires lib="libadwaita" version="1.6"/>
+  <object class="AdwAboutDialog" id="about_dialog">
+    <property name="application-icon">org.gnunet.Messenger</property>
+    <property name="application-name">GNUnet Messenger</property>
+    <property name="artists">Tobias Frisch</property>
+    <property name="content-height">500</property>
+    <property name="content-width">320</property>
+    <property name="copyright">This application is part of GNUnet.
+Copyright (C) 2021--2026 GNUnet e.V.</property>
+    <property name="designers">Tobias Frisch</property>
+    <property name="developer-name">GNUnet e.V.</property>
+    <property name="developers">Tobias Frisch</property>
     <property name="documenters">Tobias Frisch
 Marcos Marado</property>
-    <property name="translator-credits" translatable="yes">Translators</property>
-    <property name="artists">Tobias Frisch</property>
-    <property name="logo-icon-name">org.gnunet.Messenger</property>
+    <property name="issue-url">https://bugs.gnunet.org/my_view_page.php</property>
     <property name="license-type">agpl-3-0</property>
-    <child internal-child="vbox">
-      <object class="GtkBox">
-        <property name="orientation">vertical</property>
-        <property name="spacing">2</property>
-        <child internal-child="action_area">
-          <object class="GtkButtonBox">
-            <property name="layout-style">end</property>
-          </object>
-          <packing>
-            <property name="fill">0</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkButtonBox">
-            <property name="visible">1</property>
-            <property name="layout-style">end</property>
-            <child>
-              <object class="GtkButton" id="close_button">
-                <property name="label" translatable="yes">Close</property>
-                <property name="visible">1</property>
-                <property name="can-focus">1</property>
-                <property name="receives-default">1</property>
-              </object>
-              <packing>
-                <property name="expand">1</property>
-              </packing>
-            </child>
-          </object>
-          <packing>
-            <property name="pack-type">end</property>
-            <property name="position">1</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkSeparator">
-            <property name="visible">1</property>
-          </object>
-          <packing>
-            <property name="pack-type">end</property>
-            <property name="position">2</property>
-          </packing>
-        </child>
-      </object>
-    </child>
+    <property name="support-url">https://www.gnunet.org/en/faq.html</property>
+    <property name="translator-credits">Translators</property>
+    <property name="version">0.0.0</property>
+    <property name="website">https://www.gnunet.org</property>
   </object>
 </interface>

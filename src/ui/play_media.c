@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2025 GNUnet e.V.
+   Copyright (C) 2022--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,10 +24,11 @@
 
 #include "play_media.h"
 
+#include <glib-2.0/glib.h>
+
 #include "../application.h"
 #include "../ui.h"
 #include "../util.h"
-#include <glib-2.0/glib.h>
 
 gboolean
 ui_play_media_window_supports_file_extension(const gchar *filename)
@@ -151,12 +152,6 @@ _set_media_position(UI_PLAY_MEDIA_Handle *handle,
     g_string_free(str, TRUE);
   }
 
-  if (handle->timeline_progress_bar)
-    gtk_progress_bar_set_fraction(
-      handle->timeline_progress_bar,
-      1.0 * position
-    );
-
   if ((!(handle->timeline_scale)) || (!include_scale))
     return;
 
@@ -213,7 +208,7 @@ _set_timeout_callback_of_timeline(UI_PLAY_MEDIA_Handle *handle,
 				                          gboolean connected)
 {
   g_assert(handle);
-  
+
   if (handle->timeline)
     util_source_remove(handle->timeline);
 
@@ -228,12 +223,13 @@ _set_media_state(UI_PLAY_MEDIA_Handle *handle,
 		             gboolean playing)
 {
   g_assert(handle);
-  
-  if (handle->play_symbol_stack)
-    gtk_stack_set_visible_child_name(
-        handle->play_symbol_stack,
-	playing? "pause_page" : "play_page"
-    );
+
+  gtk_button_set_icon_name(
+    handle->play_pause_button,
+    playing?
+    "media-playback-pause-symbolic" :
+    "media-playback-play-symbolic"
+  );
 
   _set_timeout_callback_of_timeline(handle, playing);
 }
@@ -244,8 +240,7 @@ _disable_video_processing(UI_PLAY_MEDIA_Handle *handle,
 {
   g_assert(handle);
 
-  if (handle->preview_stack)
-    gtk_stack_set_visible_child(handle->preview_stack, handle->fail_box);
+  gtk_stack_set_visible_child_name(handle->media_stack, "fail_page");
 
   _set_media_controls_sensivity(handle, FALSE);
   _set_media_position(handle, 0, 0, TRUE);
@@ -262,11 +257,7 @@ _adjust_playing_media_state(UI_PLAY_MEDIA_Handle *handle, gboolean playing)
 {
   _set_media_state(handle, playing);
 
-  if (handle->preview_stack)
-    gtk_stack_set_visible_child(
-      handle->preview_stack,
-      handle->video_box
-    );
+  gtk_stack_set_visible_child_name(handle->media_stack, "media_page");
 }
 
 static void
@@ -307,28 +298,27 @@ _continue_playing_media(UI_PLAY_MEDIA_Handle *handle)
 
 static void
 handle_play_pause_button_click(GtkButton *button,
-			       gpointer user_data)
+                               gpointer user_data)
 {
+  g_assert((button) && (user_data));
+
   UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
 
-  if (!(handle->play_symbol_stack))
-    return;
+  const char *icon_name = gtk_button_get_icon_name(button);
 
-  const gchar *page = gtk_stack_get_visible_child_name(
-      handle->play_symbol_stack
-  );
-
-  if (0 == g_strcmp0(page, "pause_page"))
+  if (0 == g_strcmp0(icon_name, "media-playback-pause-symbolic"))
     _pause_playing_media(handle);
   else
     _continue_playing_media(handle);
 }
 
 static void
-handle_volume_button_value_changed(GtkScaleButton *button,
-				   double value,
-				   gpointer user_data)
+handle_volume_button_value_changed(UNUSED GtkScaleButton *button,
+                                   double value,
+                                   gpointer user_data)
 {
+  g_assert(user_data);
+
   UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
 
   if (!(handle->pipeline))
@@ -351,8 +341,10 @@ handle_volume_button_value_changed(GtkScaleButton *button,
 
 static void
 handle_timeline_scale_value_changed(GtkRange *range,
-				    gpointer user_data)
+                                    gpointer user_data)
 {
+  g_assert((range) && (user_data));
+
   UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
   gint64 pos, len;
 
@@ -373,45 +365,45 @@ handle_timeline_scale_value_changed(GtkRange *range,
 
 static void
 handle_fullscreen_button_click(GtkButton *button,
-			       gpointer user_data)
+                               gpointer user_data)
 {
+  g_assert((button) && (user_data));
+
   UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
 
-  gtk_revealer_set_reveal_child(handle->header_revealer, handle->fullscreen);
-  hdy_flap_set_reveal_flap(handle->controls_flap, handle->fullscreen);
+  gboolean fullscreen = gtk_window_is_fullscreen(GTK_WINDOW(handle->window));
 
-  handle->fullscreen = !(handle->fullscreen);
+  gtk_revealer_set_reveal_child(handle->header_revealer, fullscreen);
+  gtk_revealer_set_reveal_child(handle->controls_revealer, fullscreen);
 
-  if (!(handle->fullscreen))
-    gtk_window_unfullscreen(GTK_WINDOW(handle->window));
+  fullscreen = !fullscreen;
 
-  gtk_widget_hide(GTK_WIDGET(handle->window));
+  if (fullscreen)
+  {
+    gtk_window_set_modal(GTK_WINDOW(handle->window), false);
 
-  gtk_window_set_type_hint(
+    gtk_window_set_transient_for(
       GTK_WINDOW(handle->window),
-      handle->fullscreen?
-	  GDK_WINDOW_TYPE_HINT_NORMAL :
-	  GDK_WINDOW_TYPE_HINT_DIALOG
-  );
+      NULL
+    );
 
-  gtk_window_set_modal(GTK_WINDOW(handle->window), !(handle->fullscreen));
-
-  gtk_window_set_position(
-      GTK_WINDOW(handle->window),
-      handle->fullscreen? GTK_WIN_POS_NONE : GTK_WIN_POS_CENTER_ON_PARENT
-  );
-
-  gtk_window_set_transient_for(
-      GTK_WINDOW(handle->window),
-      handle->fullscreen? NULL : handle->parent
-  );
-
-  gtk_widget_show_all(GTK_WIDGET(handle->window));
-  hdy_flap_set_reveal_flap(handle->controls_flap, !(handle->fullscreen));
-
-  if (handle->fullscreen)
     gtk_window_fullscreen(GTK_WINDOW(handle->window));
+  }
   else
+  {
+    gtk_window_set_transient_for(
+      GTK_WINDOW(handle->window),
+      handle->parent
+    );
+
+    gtk_window_set_modal(GTK_WINDOW(handle->window), true);
+
+    gtk_window_unfullscreen(GTK_WINDOW(handle->window));
+  }
+
+
+
+  if (!fullscreen)
   {
     if (handle->motion_lost)
       util_source_remove(handle->motion_lost);
@@ -419,9 +411,11 @@ handle_fullscreen_button_click(GtkButton *button,
     handle->motion_lost = 0;
   }
 
-  gtk_stack_set_visible_child_name(
-      handle->fullscreen_symbol_stack,
-      handle->fullscreen? "scale_down_page" : "scale_up_page"
+  gtk_button_set_icon_name(
+    button,
+    fullscreen?
+    "view-restore-symbolic" :
+    "view-fullscreen-symbolic"
   );
 }
 
@@ -434,49 +428,60 @@ handle_media_motion_lost(gpointer user_data)
 
   handle->motion_lost = 0;
 
-  if (!(hdy_flap_get_reveal_flap(handle->controls_flap)))
+  if (!(gtk_revealer_get_reveal_child(handle->controls_revealer)))
     return G_SOURCE_REMOVE;
 
-  hdy_flap_set_reveal_flap(handle->controls_flap, FALSE);
+  gtk_revealer_set_reveal_child(handle->controls_revealer, FALSE);
   return G_SOURCE_REMOVE;
 }
 
-static gboolean
-handle_media_motion_notify(GtkWidget *widget,
-			   GdkEvent *event,
-			   gpointer user_data)
+static void
+handle_window_motion(GtkEventControllerMotion* self,
+                     gdouble x,
+                     gdouble y,
+                     gpointer user_data)
 {
   g_assert(user_data);
 
   UI_PLAY_MEDIA_Handle *handle = (UI_PLAY_MEDIA_Handle*) user_data;
 
-  if (hdy_flap_get_reveal_flap(handle->controls_flap))
-    return G_SOURCE_REMOVE;
+  const gdouble d = (
+    (handle->last_x - x) * (handle->last_x - x) +
+    (handle->last_y - y) * (handle->last_y - y)
+  );
+
+  handle->last_x = x;
+  handle->last_y = y;
+
+  if (d < 0.1)
+    return;
+
+  if (gtk_revealer_get_reveal_child(handle->controls_revealer))
+    return;
 
   if (handle->motion_lost)
     util_source_remove(handle->motion_lost);
 
-  hdy_flap_set_reveal_flap(handle->controls_flap, TRUE);
+  gtk_revealer_set_reveal_child(handle->controls_revealer, TRUE);
 
-  if (!(handle->fullscreen))
-    return G_SOURCE_REMOVE;
+  if (!gtk_window_is_fullscreen(GTK_WINDOW(handle->window)))
+    return;
 
   handle->motion_lost = util_timeout_add_seconds(
-      3,
-      G_SOURCE_FUNC(handle_media_motion_lost),
-      handle
+    5,
+    G_SOURCE_FUNC(handle_media_motion_lost),
+    handle
   );
-
-  return G_SOURCE_REMOVE;
 }
 
 static void
-handle_window_destroy(UNUSED GtkWidget *window,
-		                  gpointer user_data)
+handle_window_close(GtkWindow *window,
+		                gpointer user_data)
 {
   g_assert(user_data);
 
   ui_play_media_window_cleanup((UI_PLAY_MEDIA_Handle*) user_data);
+  gtk_window_destroy(window);
 }
 
 static void
@@ -490,13 +495,7 @@ msg_error_cb(UNUSED GstBus *bus,
 
   GError* error;
   gst_message_parse_error(msg, &error, NULL);
-
-  if (!error)
-    fprintf(stderr, "ERROR: Unknown error\n");
-  else if (error->message)
-    fprintf(stderr, "ERROR: %s (%d)\n", error->message, error->code);
-  else
-    fprintf(stderr, "ERROR: Unknown error (%d)\n", error->code);
+  util_print_error(error);
 
   _disable_video_processing(handle, TRUE);
 }
@@ -580,7 +579,7 @@ _setup_gst_pipeline(UI_PLAY_MEDIA_Handle *handle)
   if (!(handle->pipeline))
     return;
 
-  handle->sink = gst_element_factory_make("gtksink", "vsink");
+  handle->sink = gst_element_factory_make("gtk4paintablesink", "vsink");
 
   if (!(handle->sink))
     return;
@@ -654,13 +653,8 @@ ui_play_media_window_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/play_media.ui")
   );
 
-  handle->window = HDY_WINDOW(
-    gtk_builder_get_object(handle->builder, "play_media_window")
-  );
-
-  gtk_window_set_position(
-    GTK_WINDOW(handle->window),
-    GTK_WIN_POS_CENTER_ON_PARENT
+  handle->window = ADW_WINDOW(
+    ui_builder_get_widget(handle->builder, "play_media_window")
   );
 
   gtk_window_set_transient_for(
@@ -669,15 +663,11 @@ ui_play_media_window_init(MESSENGER_Application *app,
   );
 
   handle->header_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder, "header_revealer")
-  );
-
-  handle->title_bar = HDY_HEADER_BAR(
-    gtk_builder_get_object(handle->builder, "title_bar")
+    ui_builder_get_widget(handle->builder, "header_revealer")
   );
 
   handle->back_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "back_button")
+    ui_builder_get_widget(handle->builder, "back_button")
   );
 
   g_signal_connect(
@@ -687,50 +677,29 @@ ui_play_media_window_init(MESSENGER_Application *app,
     handle->window
   );
 
-  handle->controls_flap = HDY_FLAP(
-    gtk_builder_get_object(handle->builder, "controls_flap")
+  handle->media_stack = GTK_STACK(
+    ui_builder_get_widget(handle->builder, "media_stack")
   );
 
-  handle->preview_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "preview_stack")
+  handle->media_picture = GTK_PICTURE(
+    ui_builder_get_widget(handle->builder, "media_picture")
   );
 
-  handle->fail_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "fail_box")
-  );
+  GdkPaintable *paintable;
 
-  handle->video_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "video_box")
-  );
-
-  GtkWidget *widget;
   if (handle->sink)
-    g_object_get(handle->sink, "widget", &widget, NULL);
+    g_object_get(handle->sink, "paintable", &paintable, NULL);
   else
-    widget = NULL;
+    paintable = NULL;
 
-  if (widget)
-  {
-    gtk_box_pack_start(
-      GTK_BOX(handle->video_box),
-      widget,
-      true,
-      true,
-      0
-    );
+  gtk_picture_set_paintable(handle->media_picture, paintable);
 
-    g_object_unref(widget);
-    gtk_widget_realize(widget);
-
-    gtk_widget_show_all(handle->video_box);
-  }
+  handle->controls_revealer = GTK_REVEALER(
+    ui_builder_get_widget(handle->builder, "controls_revealer")
+  );
 
   handle->play_pause_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "play_pause_button")
-  );
-
-  handle->play_symbol_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "play_symbol_stack")
+    ui_builder_get_widget(handle->builder, "play_pause_button")
   );
 
   g_signal_connect(
@@ -741,7 +710,7 @@ ui_play_media_window_init(MESSENGER_Application *app,
   );
 
   handle->volume_button = GTK_VOLUME_BUTTON(
-    gtk_builder_get_object(handle->builder, "volume_button")
+    ui_builder_get_widget(handle->builder, "volume_button")
   );
 
   g_signal_connect(
@@ -752,29 +721,17 @@ ui_play_media_window_init(MESSENGER_Application *app,
   );
 
   handle->timeline_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "timeline_label")
-  );
-
-  handle->timeline_progress_bar = GTK_PROGRESS_BAR(
-    gtk_builder_get_object(handle->builder, "timeline_progress_bar")
+    ui_builder_get_widget(handle->builder, "timeline_label")
   );
 
   handle->timeline_scale = GTK_SCALE(
-    gtk_builder_get_object(handle->builder, "timeline_scale")
+    ui_builder_get_widget(handle->builder, "timeline_scale")
   );
 
   _set_signal_connection_of_timeline(handle, handle->sink? TRUE : FALSE);
 
-  handle->settings_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "settings_button")
-  );
-
   handle->fullscreen_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "fullscreen_button")
-  );
-
-  handle->fullscreen_symbol_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "fullscreen_symbol_stack")
+    ui_builder_get_widget(handle->builder, "fullscreen_button")
   );
 
   g_signal_connect(
@@ -784,23 +741,20 @@ ui_play_media_window_init(MESSENGER_Application *app,
     handle
   );
 
+  GtkEventController *controller = gtk_event_controller_motion_new();
+  gtk_widget_add_controller(GTK_WIDGET(handle->window), controller);
+
   g_signal_connect(
-    handle->window,
-    "motion-notify-event",
-    G_CALLBACK(handle_media_motion_notify),
+    controller,
+    "motion",
+    G_CALLBACK(handle_window_motion),
     handle
   );
 
-  gtk_widget_add_events(
-    GTK_WIDGET(handle->window),
-    GDK_POINTER_MOTION_HINT_MASK |
-    GDK_POINTER_MOTION_MASK
-  );
-
   g_signal_connect(
     handle->window,
-    "destroy",
-    G_CALLBACK(handle_window_destroy),
+    "close-request",
+    G_CALLBACK(handle_window_close),
     handle
   );
 
@@ -808,8 +762,6 @@ ui_play_media_window_init(MESSENGER_Application *app,
     GTK_SCALE_BUTTON(handle->volume_button),
     1.0
   );
-
-  gtk_widget_show_all(GTK_WIDGET(handle->window));
 }
 
 void
@@ -835,10 +787,7 @@ ui_play_media_window_update(UI_PLAY_MEDIA_Handle *handle,
   else
     filename = uri;
 
-  hdy_header_bar_set_subtitle(
-    handle->title_bar,
-    filename? filename : ""
-  );
+  gtk_window_set_title(GTK_WINDOW(handle->window), filename);
 
   pthread_create(
     &(handle->video_tid),

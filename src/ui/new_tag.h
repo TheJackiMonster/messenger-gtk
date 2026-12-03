@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -43,13 +43,9 @@ typedef struct UI_NEW_TAG_Handle
   UI_NEW_TAG_Callback callback;
 
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwAlertDialog *dialog;
 
-  HdyAvatar *tag_avatar;
   GtkEntry *tag_entry;
-
-  GtkButton *cancel_button;
-  GtkButton *confirm_button;
 } UI_NEW_TAG_Handle;
 
 /**
@@ -87,5 +83,12 @@ ui_new_tag_dialog_link(UI_NEW_TAG_Handle *handle,
  */
 void
 ui_new_tag_dialog_cleanup(UI_NEW_TAG_Handle *handle);
+
+void
+ui_new_tag_dialog_open(UI_NEW_TAG_Handle *handle,
+                       GtkWindow *parent);
+
+void
+ui_new_tag_dialog_close(UI_NEW_TAG_Handle *handle);
 
 #endif /* UI_NEW_TAG_H_ */

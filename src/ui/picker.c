@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,12 +24,13 @@
 
 #include "picker.h"
 
-#include "../application.h"
-#include "../ui.h"
-
 #include <emoji.h>
 #include <glib-2.0/glib.h>
 #include <uniname.h>
+
+#include "../application.h"
+#include "../ui.h"
+#include "../util.h"
 
 static void
 handle_emoji_button_click(GtkButton *button,
@@ -57,13 +58,13 @@ _add_emoji_buttons(GtkFlowBox *flow_box,
   glong items_written;
   GError *error;
   gchar *utf8;
-  
+
   for (size_t i = 0; i < characters_count; i++) {
     utf8 = g_ucs4_to_utf8(characters + i, 1, NULL, &items_written, &error);
 
     if (!utf8)
     {
-      fprintf(stderr, "ERROR: %s\n", error->message);
+      util_print_error(error);
       g_error_free(error);
       continue;
     }
@@ -74,7 +75,7 @@ _add_emoji_buttons(GtkFlowBox *flow_box,
 
     g_free(utf8);
 
-    gtk_button_set_relief(emoji_button, GTK_RELIEF_NONE);
+    gtk_button_set_has_frame(emoji_button, false);
 
     g_signal_connect(
       emoji_button,
@@ -84,7 +85,7 @@ _add_emoji_buttons(GtkFlowBox *flow_box,
     );
 
     gtk_flow_box_insert(flow_box, GTK_WIDGET(emoji_button), -1);
-    gtk_widget_show(GTK_WIDGET(emoji_button));
+    gtk_widget_set_visible(GTK_WIDGET(emoji_button), true);
   }
 }
 
@@ -96,23 +97,24 @@ _filter_emoji_buttons(GtkWidget* widget,
 
   GtkSearchEntry *entry = GTK_SEARCH_ENTRY(user_data);
 
-  const gchar *filter = gtk_entry_get_text(GTK_ENTRY(entry));
+  const gchar *filter = gtk_editable_get_text(
+    GTK_EDITABLE(entry)
+  );
 
-  GList *list = gtk_container_get_children(GTK_CONTAINER(widget));
+  GtkWidget *child = gtk_flow_box_child_get_child(
+    GTK_FLOW_BOX_CHILD(widget)
+  );
 
-  if (!list)
+  if (!child)
     return;
-  
-  GtkButton *emoji_button = GTK_BUTTON(list->data);
-  g_list_free(list);
 
-  list = gtk_container_get_children(GTK_CONTAINER(emoji_button));
+  GtkButton *emoji_button = GTK_BUTTON(child);
+  child = gtk_button_get_child(emoji_button);
 
-  if (!list)
+  if (!child)
     return;
-  
-  GtkLabel *label = GTK_LABEL(list->data);
-  g_list_free(list);
+
+  GtkLabel *label = GTK_LABEL(child);
 
   const gchar *text = gtk_label_get_text(label);
 
@@ -133,7 +135,7 @@ _filter_emoji_buttons(GtkWidget* widget,
 
   if (!characters)
   {
-    fprintf(stderr, "ERROR: %s\n", error->message);
+    util_print_error(error);
     g_error_free(error);
     return;
   }
@@ -146,7 +148,7 @@ _filter_emoji_buttons(GtkWidget* widget,
     goto skip_emoji;
 
   gtk_widget_set_visible(
-    widget, 
+    widget,
     g_strrstr(buffer, search->str)? TRUE : FALSE
   );
 
@@ -163,81 +165,84 @@ handle_emoji_search_entry_search_changed(GtkSearchEntry *entry,
 
   UI_PICKER_Handle *handle = (UI_PICKER_Handle*) user_data;
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->recent_flow_box),
-    _filter_emoji_buttons,
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(handle->recent_flow_box),
+    (GFunc) _filter_emoji_buttons,
     entry
   );
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->people_flow_box),
-    _filter_emoji_buttons,
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(handle->people_flow_box),
+    (GFunc) _filter_emoji_buttons,
     entry
   );
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->nature_flow_box),
-    _filter_emoji_buttons,
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(handle->nature_flow_box),
+    (GFunc) _filter_emoji_buttons,
     entry
   );
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->food_flow_box),
-    _filter_emoji_buttons,
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(handle->food_flow_box),
+    (GFunc) _filter_emoji_buttons,
     entry
   );
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->activities_flow_box),
-    _filter_emoji_buttons,
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(handle->activities_flow_box),
+    (GFunc) _filter_emoji_buttons,
     entry
   );
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->travel_flow_box),
-    _filter_emoji_buttons,
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(handle->travel_flow_box),
+    (GFunc) _filter_emoji_buttons,
     entry
   );
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->objects_flow_box),
-    _filter_emoji_buttons,
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(handle->objects_flow_box),
+    (GFunc) _filter_emoji_buttons,
     entry
   );
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->symbols_flow_box),
-    _filter_emoji_buttons,
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(handle->symbols_flow_box),
+    (GFunc) _filter_emoji_buttons,
     entry
   );
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->flags_flow_box),
-    _filter_emoji_buttons,
+  ui_foreach_children_of_widget(
+    GTK_WIDGET(handle->flags_flow_box),
+    (GFunc) _filter_emoji_buttons,
     entry
   );
 }
 
 static void
-handle_search_button_click(UNUSED GtkButton *button,
+handle_search_button_click(GtkButton *button,
 			                     gpointer user_data)
 {
   g_assert(user_data);
 
   UI_PICKER_Handle *handle = (UI_PICKER_Handle*) user_data;
 
-  const gchar* picked = gtk_stack_get_visible_child_name(handle->picker_stack);
+  GtkToggleButton *toggle_button = GTK_TOGGLE_BUTTON(button);
+  const gchar* picked = adw_view_stack_get_visible_child_name(handle->picker_stack);
 
-  HdySearchBar *search_bar = NULL;
+  GtkSearchBar *search_bar = NULL;
 
-  if (0 == g_strcmp0(picked, "emoji"))
+  if (0 == g_strcmp0(picked, "emoji_page"))
     search_bar = handle->emoji_search_bar;
 
-  if (search_bar)
-    hdy_search_bar_set_search_mode(
-	    search_bar,
-	    !hdy_search_bar_get_search_mode(search_bar)
-    );
+  if (!search_bar)
+    return;
+
+  gboolean mode = gtk_search_bar_get_search_mode(search_bar);
+
+  gtk_search_bar_set_search_mode(search_bar, !mode);
+  gtk_toggle_button_set_active(toggle_button, !mode);
 }
 
 static void
@@ -263,35 +268,40 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->picker_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "picker_box")
+    ui_builder_get_widget(handle->builder, "picker_box")
   );
 
-  handle->picker_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "picker_stack")
+  handle->picker_stack = ADW_VIEW_STACK(
+    ui_builder_get_widget(handle->builder, "picker_stack")
   );
 
-  handle->emoji_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "emoji_stack")
+  handle->emoji_stack = ADW_VIEW_STACK(
+    ui_builder_get_widget(handle->builder, "emoji_stack")
   );
 
-  handle->recent_emoji_page = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "recent_emoji_page")
+  handle->recent_emoji_page = ADW_VIEW_STACK_PAGE(
+    ui_builder_get_object(handle->builder, "recent_emoji_page")
   );
 
-  handle->picker_switcher_bar = HDY_VIEW_SWITCHER_BAR(
-    gtk_builder_get_object(handle->builder, "picker_switcher_bar")
+  adw_view_stack_set_visible_child_name(
+    handle->emoji_stack,
+    "people_page"
   );
 
-  handle->emoji_switcher_bar = HDY_VIEW_SWITCHER_BAR(
-    gtk_builder_get_object(handle->builder, "emoji_switcher_bar")
+  handle->picker_switcher_bar = ADW_VIEW_SWITCHER_BAR(
+    ui_builder_get_widget(handle->builder, "picker_switcher_bar")
+  );
+
+  handle->emoji_switcher_bar = ADW_VIEW_SWITCHER_BAR(
+    ui_builder_get_widget(handle->builder, "emoji_switcher_bar")
   );
 
   handle->recent_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "recent_flow_box")
+    ui_builder_get_widget(handle->builder, "recent_flow_box")
   );
 
   handle->people_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "people_flow_box")
+    ui_builder_get_widget(handle->builder, "people_flow_box")
   );
 
   _add_emoji_buttons(
@@ -302,7 +312,7 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->nature_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "nature_flow_box")
+    ui_builder_get_widget(handle->builder, "nature_flow_box")
   );
 
   _add_emoji_buttons(
@@ -313,7 +323,7 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->food_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "food_flow_box")
+    ui_builder_get_widget(handle->builder, "food_flow_box")
   );
 
   _add_emoji_buttons(
@@ -324,7 +334,7 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->activities_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "activities_flow_box")
+    ui_builder_get_widget(handle->builder, "activities_flow_box")
   );
 
   _add_emoji_buttons(
@@ -335,7 +345,7 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->travel_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "travel_flow_box")
+    ui_builder_get_widget(handle->builder, "travel_flow_box")
   );
 
   _add_emoji_buttons(
@@ -346,7 +356,7 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->objects_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "objects_flow_box")
+    ui_builder_get_widget(handle->builder, "objects_flow_box")
   );
 
   _add_emoji_buttons(
@@ -357,7 +367,7 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->symbols_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "symbols_flow_box")
+    ui_builder_get_widget(handle->builder, "symbols_flow_box")
   );
 
   _add_emoji_buttons(
@@ -368,7 +378,7 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->flags_flow_box = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "flags_flow_box")
+    ui_builder_get_widget(handle->builder, "flags_flow_box")
   );
 
   _add_emoji_buttons(
@@ -378,12 +388,12 @@ ui_picker_new(MESSENGER_Application *app,
     emoji_flags_characters
   );
 
-  handle->emoji_search_bar = HDY_SEARCH_BAR(
-    gtk_builder_get_object(handle->builder, "emoji_search_bar")
+  handle->emoji_search_bar = GTK_SEARCH_BAR(
+    ui_builder_get_widget(handle->builder, "emoji_search_bar")
   );
 
   handle->emoji_search_entry = GTK_SEARCH_ENTRY(
-    gtk_builder_get_object(handle->builder, "emoji_search_entry")
+    ui_builder_get_widget(handle->builder, "emoji_search_entry")
   );
 
   g_signal_connect(
@@ -394,7 +404,7 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->search_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "search_button")
+    ui_builder_get_widget(handle->builder, "search_button")
   );
 
   g_signal_connect(
@@ -405,7 +415,7 @@ ui_picker_new(MESSENGER_Application *app,
   );
 
   handle->settings_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "settings_button")
+    ui_builder_get_widget(handle->builder, "settings_button")
   );
 
   g_signal_connect(
@@ -423,8 +433,8 @@ ui_picker_delete(UI_PICKER_Handle *handle)
 {
   g_assert(handle);
 
-  hdy_view_switcher_bar_set_stack(handle->picker_switcher_bar, NULL);
-  hdy_view_switcher_bar_set_stack(handle->emoji_switcher_bar, NULL);
+  adw_view_switcher_bar_set_stack(handle->picker_switcher_bar, NULL);
+  adw_view_switcher_bar_set_stack(handle->emoji_switcher_bar, NULL);
 
   g_object_unref(handle->builder);
 

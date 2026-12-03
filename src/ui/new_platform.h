@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -30,15 +30,13 @@
 typedef struct UI_NEW_PLATFORM_Handle
 {
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
-  HdyAvatar *platform_avatar;
-  GtkFileChooserButton *platform_avatar_file;
+  AdwAvatar *platform_avatar;
+  GtkButton *platform_avatar_button;
 
   GtkEntry *platform_entry;
-
-  GtkButton *cancel_button;
-  GtkButton *confirm_button;
+  GtkButton *join_button;
 } UI_NEW_PLATFORM_Handle;
 
 /**
@@ -60,5 +58,12 @@ ui_new_platform_dialog_init(MESSENGER_Application *app,
  */
 void
 ui_new_platform_dialog_cleanup(UI_NEW_PLATFORM_Handle *handle);
+
+void
+ui_new_platform_dialog_open(UI_NEW_PLATFORM_Handle *handle,
+                            GtkWindow *parent);
+
+void
+ui_new_platform_dialog_close(UI_NEW_PLATFORM_Handle *handle);
 
 #endif /* UI_NEW_PLATFORM_H_ */

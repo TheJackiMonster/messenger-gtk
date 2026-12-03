@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2024 GNUnet e.V.
+   Copyright (C) 2022--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -32,11 +32,9 @@ typedef struct UI_ACCOUNTS_Handle
   guint show_queued;
 
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwWindow *window;
 
   GtkListBox *accounts_listbox;
-
-  GtkButton *close_button;
 } UI_ACCOUNTS_Handle;
 
 /**
@@ -71,5 +69,11 @@ ui_accounts_dialog_refresh(MESSENGER_Application *app,
 void
 ui_accounts_dialog_cleanup(UI_ACCOUNTS_Handle *handle,
                            MESSENGER_Application *app);
+
+void
+ui_accounts_dialog_open(UI_ACCOUNTS_Handle *handle);
+
+void
+ui_accounts_dialog_close(UI_ACCOUNTS_Handle *handle);
 
 #endif /* UI_ACCOUNTS_H_ */

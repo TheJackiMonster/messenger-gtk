@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2024 GNUnet e.V.
+   Copyright (C) 2022--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -27,34 +27,24 @@
 
 #include "messenger.h"
 
-#include <cairo/cairo.h>
-#include <gdk/gdkpixbuf.h>
 #include <qrencode.h>
 
 typedef struct UI_NEW_LOBBY_Handle
 {
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
-  GtkInfoBar *warning_info_bar;
+  GtkRevealer *warning_revealer;
+  GtkButton *warning_button;
 
-  GtkStack *stack;
-  GtkWidget *generate_box;
-  GtkWidget *copy_box;
+  GtkStack *lobby_stack;
 
-  GtkComboBox *expiration_combo_box;
+  GtkDropDown *expiration_dropdown;
+  GListStore *expiration_store;
 
-  GtkStack *preview_stack;
-  GtkWidget *fail_box;
+  GtkPicture *id_picture;
+  GtkLabel *id_label;
 
-  GtkSpinner *loading_spinner;
-
-  GtkDrawingArea *id_drawing_area;
-  GtkEntry *id_entry;
-
-  gulong id_draw_signal;
-
-  GtkButton *cancel_button;
   GtkButton *generate_button;
   GtkButton *copy_button;
 
@@ -80,5 +70,12 @@ ui_new_lobby_dialog_init(MESSENGER_Application *app,
  */
 void
 ui_new_lobby_dialog_cleanup(UI_NEW_LOBBY_Handle *handle);
+
+void
+ui_new_lobby_dialog_open(UI_NEW_LOBBY_Handle *handle,
+                         GtkWindow *parent);
+
+void
+ui_new_lobby_dialog_close(UI_NEW_LOBBY_Handle *handle);
 
 #endif /* UI_NEW_LOBBY_H_ */

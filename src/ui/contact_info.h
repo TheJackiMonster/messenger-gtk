@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2025 GNUnet e.V.
+   Copyright (C) 2022--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -27,8 +27,7 @@
 
 #include "messenger.h"
 
-#include <cairo/cairo.h>
-#include <gdk/gdkpixbuf.h>
+#include <glycin-gtk4-2/glycin-gtk4.h>
 #include <gnunet/gnunet_chat_lib.h>
 #include <qrencode.h>
 
@@ -39,19 +38,18 @@ typedef struct UI_CONTACT_INFO_Handle
   struct GNUNET_CHAT_Account *account;
   struct GNUNET_CHAT_Contact *contact;
 
+  gboolean active_chat_thread;
+
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
   GtkStack *contact_info_stack;
 
-  GtkWidget *details_box;
-  HdyAvatar *contact_avatar;
+  AdwAvatar *contact_avatar;
   GtkEntry *contact_name_entry;
-
   GtkButton *contact_edit_button;
-  GtkImage *contact_edit_symbol;
+  GtkButton *contact_avatar_button;
 
-  GtkFileChooserButton *profile_chooser_button;
   GtkButton *reveal_identity_button;
   GtkButton *list_attributes_button;
   GtkButton *share_attributes_button;
@@ -61,31 +59,27 @@ typedef struct UI_CONTACT_INFO_Handle
   GtkButton *unblock_button;
   GtkButton *open_chat_button;
 
-  GtkWidget *identity_box;
   GtkLabel *name_label;
 
-  GtkDrawingArea *id_drawing_area;
-  gulong id_draw_signal;
+  GtkPicture *id_picture;
   GtkEntry *id_entry;
+  GtkButton *copy_id_button;
 
-  GtkWidget *attributes_box;
-  GtkTreeView *attributes_tree;
-  GtkListStore *attributes_list;
-  GtkCellRendererText *value_renderer;
+  GtkColumnView *attributes_view;
+  GListStore *attributes_list;
+
   GtkWidget *new_attribute_box;
   GtkEntry *attribute_name_entry;
   GtkEntry *attribute_value_entry;
   GtkButton *add_attribute_button;
 
-  GtkWidget *sharing_box;
-  GtkTreeView *sharing_tree;
-  GtkListStore *sharing_list;
-  GtkCellRendererToggle *share_renderer;
+  GtkColumnView *sharing_view;
+  GListStore *sharing_list;
 
-  GtkWidget *tags_box;
-  GtkTreeView *tags_tree;
-  GtkTreeSelection *tags_tree_selection;
-  GtkListStore *tags_list;
+  GtkListView *tags_view;
+  GtkSingleSelection *tags_selection;
+  GtkStringList *tags_list;
+
   GtkWidget *new_tag_box;
   GtkEntry *tag_name_entry;
   GtkButton *add_tag_button;
@@ -94,7 +88,6 @@ typedef struct UI_CONTACT_INFO_Handle
   GtkStack *open_chat_stack;
 
   GtkButton *back_button;
-  GtkButton *close_button;
 
   QRcode *qr;
 } UI_CONTACT_INFO_Handle;
@@ -133,5 +126,12 @@ ui_contact_info_dialog_update(UI_CONTACT_INFO_Handle *handle,
  */
 void
 ui_contact_info_dialog_cleanup(UI_CONTACT_INFO_Handle *handle);
+
+void
+ui_contact_info_dialog_open(UI_CONTACT_INFO_Handle *handle,
+                            GtkWindow *parent);
+
+void
+ui_contact_info_dialog_close(UI_CONTACT_INFO_Handle *handle);
 
 #endif /* UI_CONTACT_INFO_H_ */

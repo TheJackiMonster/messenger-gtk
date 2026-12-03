@@ -24,25 +24,57 @@
 
 #include "ui.h"
 
+#include <glib-2.0/glib.h>
 #include <gnunet/gnunet_common.h>
+#include <libadwaita-1/adwaita.h>
 
 GtkBuilder*
 ui_builder_from_resource(const char *resource_path)
 {
+  g_assert(resource_path);
+
   GtkBuilder *builder = gtk_builder_new();
+  GError *error = NULL;
 
   if (!builder)
     return NULL;
 
   gtk_builder_set_translation_domain(builder, MESSENGER_APPLICATION_DOMAIN);
 
-  if (!gtk_builder_add_from_resource(builder, resource_path, NULL))
+  if (!gtk_builder_add_from_resource(builder, resource_path, &error))
   {
     g_object_unref(builder);
+
+    g_assert_no_error(error);
     return NULL;
   }
 
   return builder;
+}
+
+GObject*
+ui_builder_get_object(GtkBuilder *builder, const char *object_id)
+{
+  g_assert((builder) && (object_id));
+
+  GObject *object = gtk_builder_get_object(builder, object_id);
+
+  g_assert(object);
+
+  return object;
+}
+
+GtkWidget*
+ui_builder_get_widget(GtkBuilder *builder, const char *object_id)
+{
+  g_assert((builder) && (object_id));
+
+  GObject *object = ui_builder_get_object(builder, object_id);
+  gboolean is_widget = GTK_IS_WIDGET(object);
+
+  g_assert(is_widget);
+
+  return GTK_WIDGET(object);
 }
 
 void
@@ -137,7 +169,7 @@ ui_label_set_size(GtkLabel *label,
   g_assert(label);
 
   GString* string = g_string_new(NULL);
-  
+
   if (size < 100)
     g_string_printf(string, "%lu B", size);
   else
@@ -187,12 +219,12 @@ ui_entry_set_text(GtkEntry *entry, const char *text)
 
   if (!text)
   {
-    gtk_entry_set_text(entry, "");
+    gtk_editable_set_text(GTK_EDITABLE(entry), "");
     return;
   }
 
   gchar *_text = g_locale_to_utf8(text, -1, NULL, NULL, NULL);
-  gtk_entry_set_text(entry, _text);
+  gtk_editable_set_text(GTK_EDITABLE(entry), _text);
   g_free(_text);
 }
 
@@ -201,7 +233,7 @@ ui_entry_get_text(GtkEntry *entry)
 {
   g_assert(entry);
 
-  const gchar *text = gtk_entry_get_text(entry);
+  const gchar *text = gtk_editable_get_text(GTK_EDITABLE(entry));
 
   if (!text)
     return NULL;
@@ -214,92 +246,267 @@ ui_entry_get_text(GtkEntry *entry)
 }
 
 void
-ui_avatar_set_text(HdyAvatar *avatar, const char *text)
+ui_avatar_set_text(AdwAvatar *avatar, const char *text)
 {
   g_assert(avatar);
 
   if (!text)
   {
-    const gchar *state = hdy_avatar_get_text(avatar);
+    const gchar *state = adw_avatar_get_text(avatar);
 
     if ((!state) || (!g_utf8_strlen(state, 1)))
       return;
 
-    hdy_avatar_set_text(avatar, "");
+    adw_avatar_set_text(avatar, "");
     return;
   }
 
   gchar *_text = g_locale_to_utf8(text, -1, NULL, NULL, NULL);
-  hdy_avatar_set_text(avatar, _text);
+  adw_avatar_set_text(avatar, _text);
   g_free(_text);
 }
 
 void
-ui_avatar_set_icon(HdyAvatar *avatar,
-                   GIcon *icon)
+ui_avatar_set_texture(AdwAvatar *avatar,
+                      GdkTexture *texture)
 {
   g_assert(avatar);
 
-  if (!icon)
-    hdy_avatar_set_loadable_icon(avatar, NULL);
+  if (!texture)
+    adw_avatar_set_custom_image(avatar, NULL);
   else
-    hdy_avatar_set_loadable_icon(avatar, G_LOADABLE_ICON(icon));
-}
-
-gboolean
-ui_find_qdata_in_container(GtkContainer *container,
-                           GQuark quark,
-                           const gpointer data)
-{
-  g_assert((container) && (data));
-
-  GList* children = gtk_container_get_children(container);
-  GList *item = children;
-
-  while (item)
-  {
-    GtkWidget *widget = GTK_WIDGET(item->data);
-
-    if (data == g_object_get_qdata(G_OBJECT(widget), quark))
-      break;
-
-    item = item->next;
-  }
-
-  if (children)
-    g_list_free(children);
-
-  return item? TRUE : FALSE;
+    adw_avatar_set_custom_image(avatar, GDK_PAINTABLE(texture));
 }
 
 void
-ui_clear_container_of_missing_qdata(GtkContainer *container,
-                                    GQuark quark,
-                                    const GList *list)
+ui_picture_set_qr_code(GtkPicture *picture,
+                       const QRcode *qr)
 {
-  g_assert(container);
+  g_assert(picture);
 
-  GList* children = gtk_container_get_children(container);
-  GList *item = children;
-
-  while (item) {
-    GtkWidget *widget = GTK_WIDGET(item->data);
-    const GList *data = list;
-
-    while (data)
-    {
-      if (data->data == g_object_get_qdata(G_OBJECT(widget), quark))
-        break;
-
-      data = data->next;
-    }
-
-    if (!data)
-      gtk_container_remove(container, widget);
-
-    item = item->next;
+  if ((!qr) || (qr->width <= 0))
+  {
+    gtk_picture_set_paintable(picture, NULL);
+    return;
   }
 
-  if (children)
-    g_list_free(children);
+  const guint m = 3;
+  const guint w = qr->width;
+  const guint w2 = w + m * 2;
+
+  guchar *pixels = (guchar*) g_malloc(sizeof(guchar) * w2 * w2 * 3);
+
+  guint x, y, z;
+  for (y = 0; y < w2; y++)
+    for (x = 0; x < w2; x++)
+    {
+      guchar value;
+
+      if ((x >= m) && (y >= m) && (x - m < w) && (y - m < w))
+	      value  = ((qr->data[(y - m) * w + x - m]) & 1);
+      else
+	      value = 0;
+
+      for (z = 0; z < 3; z++)
+	      pixels[(y * w2 + x) * 3 + z] = value? 0x00 : 0xff;
+    }
+
+  GdkPixbuf *image = gdk_pixbuf_new_from_data(
+    pixels,
+    GDK_COLORSPACE_RGB,
+    FALSE,
+    8,
+    w2,
+    w2,
+    w2 * 3,
+    NULL,
+    NULL
+  );
+
+  if (!image)
+    goto free_pixels;
+
+  gchar* buffer = NULL;
+  gsize buffer_size = 0;
+  GError *error = NULL;
+
+  if (!gdk_pixbuf_save_to_buffer(image, &buffer, &buffer_size, "png", &error, NULL))
+  {
+    if (error)
+    {
+      fprintf(stderr, "error: %d %s\n", error->code, error->message);
+      g_error_free(error);
+    }
+
+    goto unref_image;
+  }
+
+  GBytes *bytes = g_bytes_new_take(buffer, buffer_size);
+
+  if (!bytes)
+  {
+    g_free(buffer);
+    goto unref_image;
+  }
+
+  GdkTexture *texture = gdk_texture_new_from_bytes(bytes, NULL);
+
+  if (texture)
+  {
+    int width;
+    int height;
+
+    gtk_widget_get_size_request(GTK_WIDGET(picture), &width, &height);
+
+    if ((width <= 0) || ((height > 0) && (height < width)))
+      width = height;
+    if ((height <= 0) || ((width > 0) && (width < height)))
+      height = width;
+
+    graphene_rect_t rect;
+
+    rect.origin.x = 0;
+    rect.origin.y = 0;
+    rect.size.width = width;
+    rect.size.height = height;
+
+    GtkSnapshot* snapshot = gtk_snapshot_new();
+
+    if (snapshot)
+    {
+      gtk_snapshot_append_scaled_texture(
+        snapshot,
+        texture,
+        GSK_SCALING_FILTER_NEAREST,
+        &rect
+      );
+
+      GdkPaintable *paintable = gtk_snapshot_free_to_paintable(snapshot, NULL);
+      gtk_picture_set_paintable(picture, paintable);
+      g_object_unref(paintable);
+    }
+    else
+      gtk_picture_set_paintable(picture, GDK_PAINTABLE(texture));
+
+    g_object_unref(texture);
+  }
+  else
+    gtk_picture_set_paintable(picture, NULL);
+
+  g_bytes_unref(bytes);
+
+unref_image:
+  g_object_unref(image);
+
+free_pixels:
+  g_free(pixels);
+}
+
+gboolean
+ui_find_qdata_in_children_of_widget(GtkWidget *widget,
+                                    GQuark quark,
+                                    const gpointer data)
+{
+  g_assert((widget) && (data));
+
+  GList list;
+  list.data = data;
+  list.next = NULL;
+
+  return 0 < ui_foreach_children_of_widget_advanced(
+    widget,
+    NULL,
+    NULL,
+    quark,
+    &list,
+    1
+  );
+}
+
+void
+ui_clear_missing_qdata_in_children_of_widget(GtkWidget *widget,
+                                             GFunc clear_func,
+                                             GQuark quark,
+                                             const GList *list)
+{
+  g_assert((widget) && (clear_func));
+
+  ui_foreach_children_of_widget_advanced(
+    widget,
+    clear_func,
+    widget,
+    quark,
+    list,
+    0
+  );
+}
+
+uint32_t
+ui_foreach_children_of_widget_advanced(GtkWidget *widget,
+                                       GFunc func,
+                                       gpointer user_data,
+                                       GQuark quark,
+                                       const GList *filter_list,
+                                       uint32_t max)
+{
+  g_assert(widget);
+
+  const GList *filter_data;
+  GtkWidget *next;
+  gboolean match;
+  uint32_t count;
+
+  widget = gtk_widget_get_first_child(widget);
+  count = 0;
+
+  while (widget)
+  {
+    match = filter_list? false : true;
+    filter_data = filter_list;
+
+    while (filter_data)
+    {
+      if (filter_data->data == g_object_get_qdata(G_OBJECT(widget), quark))
+      {
+        match = true;
+        break;
+      }
+
+      filter_data = filter_data->next;
+    }
+
+    next = gtk_widget_get_next_sibling(widget);
+
+    if (match)
+    {
+      if (func)
+        func(widget, user_data);
+
+      count++;
+    }
+
+    if ((max > 0) && (count >= max))
+      break;
+
+    widget = next;
+  }
+
+  return count;
+}
+
+void
+ui_foreach_children_of_widget(GtkWidget *widget,
+                              GFunc func,
+                              gpointer user_data)
+{
+  g_assert((widget) && (func));
+
+  ui_foreach_children_of_widget_advanced(
+    widget,
+    func,
+    user_data,
+    0,
+    NULL,
+    0
+  );
 }

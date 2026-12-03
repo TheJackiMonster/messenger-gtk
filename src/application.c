@@ -29,25 +29,26 @@
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_configuration_lib.h>
 #include <gstreamer-1.0/gst/gst.h>
-#include <gtk-3.0/gtk/gtk.h>
-#include <libhandy-1/handy.h>
+#include <gtk-4.0/gtk/gtk.h>
+#include <libadwaita-1/adwaita.h>
 #include <libnotify/notify.h>
 #include <pipewire/impl.h>
 
 #ifndef MESSENGER_APPLICATION_NO_PORTAL
-#include <libportal-gtk3/portal-gtk3.h>
+#include <libportal-gtk4/portal-gtk4.h>
 #endif
 
 #include "request.h"
 #include "resources.h"
 #include "secret.h"
+#include "util.h"
 
 static void
 _load_ui_stylesheets(MESSENGER_Application *app)
 {
   g_assert(app);
 
-  GdkScreen* screen = gdk_screen_get_default();
+  GdkDisplay* display = gdk_display_get_default();
   GtkCssProvider* provider = gtk_css_provider_new();
 
   gtk_css_provider_load_from_resource(
@@ -55,8 +56,8 @@ _load_ui_stylesheets(MESSENGER_Application *app)
     application_get_resource_path(app, "css/style.css")
   );
 
-  gtk_style_context_add_provider_for_screen(
-    screen,
+  gtk_style_context_add_provider_for_display(
+    display,
     GTK_STYLE_PROVIDER(provider),
     GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
   );
@@ -88,8 +89,7 @@ _application_accounts(gpointer user_data)
 
   ui_accounts_dialog_init(app, &(app->ui.accounts));
   ui_accounts_dialog_refresh(app, &(app->ui.accounts));
-
-  gtk_widget_show(GTK_WIDGET(app->ui.accounts.dialog));
+  ui_accounts_dialog_open(&(app->ui.accounts));
   return FALSE;
 }
 
@@ -107,7 +107,7 @@ _identity_secret_lookup(MESSENGER_Application *app,
 
   if (error)
   {
-    fprintf(stderr, "ERROR: Looking up secret failed\n");
+    util_print_err("Looking up secret failed");
   }
   else if ((success) && (secret) && (secret_len > 0))
   {
@@ -239,10 +239,11 @@ application_init(MESSENGER_Application *app,
 
   pw_init(&argc, &argv);
   gst_init(&argc, &argv);
-  gtk_init(&argc, &argv);
-  hdy_init();
 
-  app->application = gtk_application_new(
+  gtk_init();
+  adw_init();
+
+  app->application = adw_application_new(
     MESSENGER_APPLICATION_ID,
     G_APPLICATION_HANDLES_OPEN |
     G_APPLICATION_NON_UNIQUE
@@ -338,6 +339,9 @@ application_get_resource_path(MESSENGER_Application *app,
     G_APPLICATION(app->application)
   );
 
+  if (!base_path)
+    return path;
+
   snprintf(resource_path, PATH_MAX, "%s/%s", base_path, path);
   return resource_path;
 }
@@ -417,7 +421,7 @@ application_run(MESSENGER_Application *app)
 
     list = list->next;
   }
-  
+
   // Get rid of open requests
   list = app->requests;
 
@@ -431,7 +435,7 @@ application_run(MESSENGER_Application *app)
 
     list = list->next;
   }
-  
+
   // Get rid of open notifications
   list = app->notifications;
 
@@ -509,7 +513,7 @@ application_get_active_session_remote(MESSENGER_Application *app)
 
   if (XDP_SESSION_ACTIVE != state)
     return -1;
-  
+
   return xdp_session_open_pipewire_remote(app->session);
 }
 #endif
@@ -530,11 +534,11 @@ void
 application_show_window(MESSENGER_Application *app)
 {
   g_assert(app);
-  
+
   if (MESSENGER_STATE_MAIN_WINDOW != app->ui.state)
     return;
 
-  gtk_widget_show(GTK_WIDGET(app->ui.messenger.main_window));
+  gtk_window_present(GTK_WINDOW(app->ui.messenger.main_window));
 
   request_new_background(
     app,
@@ -692,7 +696,7 @@ application_chat_lock(MESSENGER_Application *app)
     g_assert(!(app->chat.schedule.locked));
     return;
   }
-  
+
   schedule_sync_lock(&(app->chat.schedule));
 }
 
@@ -708,6 +712,34 @@ application_chat_unlock(MESSENGER_Application *app)
   }
 
   schedule_sync_unlock(&(app->chat.schedule));
+}
+
+void
+application_ui_lock(MESSENGER_Application *app)
+{
+  g_assert(app);
+
+  if (app->chat.schedule.function)
+  {
+    g_assert(!(app->ui.schedule.locked));
+    return;
+  }
+
+  schedule_sync_lock(&(app->ui.schedule));
+}
+
+void
+application_ui_unlock(MESSENGER_Application *app)
+{
+  g_assert(app);
+
+  if (app->chat.schedule.function)
+  {
+    g_assert(!(app->ui.schedule.locked));
+    return;
+  }
+
+  schedule_sync_unlock(&(app->ui.schedule));
 }
 
 static gboolean
@@ -761,6 +793,9 @@ application_exit(MESSENGER_Application *app,
   app->portal = NULL;
 #endif
 
+  if (app->application)
+    g_application_quit(G_APPLICATION(app->application));
+
   gst_deinit();
   pw_deinit();
 }
@@ -769,7 +804,7 @@ int
 application_status(MESSENGER_Application *app)
 {
   g_assert(app);
-  
+
   if (EXIT_SUCCESS != app->chat.status)
     return app->chat.status;
 

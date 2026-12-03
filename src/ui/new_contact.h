@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -28,7 +28,7 @@
 #include "messenger.h"
 
 #include <cairo/cairo.h>
-#include <gdk/gdkpixbuf.h>
+#include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gstreamer-1.0/gst/gst.h>
 #include <pthread.h>
 
@@ -42,22 +42,18 @@ typedef struct UI_NEW_CONTACT_Handle
   GstElement *sink;
 
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
-  GtkRevealer *camera_combo_box_revealer;
-  GtkComboBox *camera_combo_box;
-  GtkListStore *camera_list_store;
+  GtkRevealer *camera_revealer;
+  GtkDropDown *camera_dropdown;
+  GListStore *camera_list_store;
 
   GtkStack *preview_stack;
-  GtkWidget *loading_box;
-  GtkWidget *fail_box;
-  GtkWidget *no_camera_box;
 
-  GtkWidget *video_box;
-  GtkEntry *id_entry;
+  GtkPicture *camera_picture;
+  GtkLabel *id_label;
 
-  GtkButton *cancel_button;
-  GtkButton *confirm_button;
+  GtkButton *accept_button;
 
   pthread_t video_tid;
 } UI_NEW_CONTACT_Handle;
@@ -81,5 +77,12 @@ ui_new_contact_dialog_init(MESSENGER_Application *app,
  */
 void
 ui_new_contact_dialog_cleanup(UI_NEW_CONTACT_Handle *handle);
+
+void
+ui_new_contact_dialog_open(UI_NEW_CONTACT_Handle *handle,
+                           GtkWindow *parent);
+
+void
+ui_new_contact_dialog_close(UI_NEW_CONTACT_Handle *handle);
 
 #endif /* UI_NEW_CONTACT_H_ */

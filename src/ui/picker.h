@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -32,13 +32,13 @@ typedef struct UI_PICKER_Handle
   GtkBuilder *builder;
   GtkWidget *picker_box;
 
-  GtkStack *picker_stack;
-  GtkStack *emoji_stack;
+  AdwViewStack *picker_stack;
+  AdwViewStack *emoji_stack;
 
-  GtkWidget *recent_emoji_page;
+  AdwViewStackPage *recent_emoji_page;
 
-  HdyViewSwitcherBar *picker_switcher_bar;
-  HdyViewSwitcherBar *emoji_switcher_bar;
+  AdwViewSwitcherBar *picker_switcher_bar;
+  AdwViewSwitcherBar *emoji_switcher_bar;
 
   GtkFlowBox *recent_flow_box;
   GtkFlowBox *people_flow_box;
@@ -50,7 +50,7 @@ typedef struct UI_PICKER_Handle
   GtkFlowBox *symbols_flow_box;
   GtkFlowBox *flags_flow_box;
 
-  HdySearchBar *emoji_search_bar;
+  GtkSearchBar *emoji_search_bar;
   GtkSearchEntry *emoji_search_entry;
 
   GtkButton *search_button;

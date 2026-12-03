@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022 GNUnet e.V.
+   Copyright (C) 2022--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -33,41 +33,35 @@
 
 typedef struct UI_PLAY_MEDIA_Handle
 {
-  gboolean fullscreen;
-
   GstElement *pipeline;
   GstElement *sink;
 
   GtkWindow *parent;
 
   GtkBuilder *builder;
-  HdyWindow *window;
+  AdwWindow *window;
 
   GtkRevealer *header_revealer;
-  HdyHeaderBar *title_bar;
   GtkButton *back_button;
 
-  HdyFlap *controls_flap;
+  GtkStack *media_stack;
+  GtkPicture *media_picture;
 
-  GtkStack *preview_stack;
-  GtkWidget *fail_box;
-  GtkWidget *video_box;
-
+  GtkRevealer *controls_revealer;
   GtkButton *play_pause_button;
-  GtkStack *play_symbol_stack;
 
   GtkVolumeButton *volume_button;
   GtkLabel *timeline_label;
-  GtkProgressBar *timeline_progress_bar;
   GtkScale* timeline_scale;
-
-  GtkButton *settings_button;
 
   GtkButton *fullscreen_button;
   GtkStack *fullscreen_symbol_stack;
 
   guint timeline;
   guint motion_lost;
+
+  gdouble last_x;
+  gdouble last_y;
 
   guint timeline_signal;
 

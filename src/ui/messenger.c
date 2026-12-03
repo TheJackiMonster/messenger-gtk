@@ -24,9 +24,8 @@
 
 #include "messenger.h"
 
-#include <gnunet/gnunet_chat_lib.h>
-#include <gtk-3.0/gdk/gdkkeys.h>
-#include <stdio.h>
+#include <glib-2.0/glib.h>
+#include <gtk-4.0/gdk/gdkkeys.h>
 
 #include "account_entry.h"
 #include "chat_entry.h"
@@ -43,49 +42,7 @@
 #include "../application.h"
 #include "../secret.h"
 #include "../ui.h"
-
-static void
-handle_user_details_folded(GObject* object,
-                           GParamSpec* pspec,
-                           gpointer user_data)
-{
-  g_assert((object) && (pspec) && (user_data));
-
-  HdyFlap* flap = HDY_FLAP(object);
-  UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) user_data;
-
-  const gboolean revealed = hdy_flap_get_reveal_flap(flap);
-
-  gtk_widget_set_sensitive(
-    GTK_WIDGET(handle->chats_search_entry),
-    !revealed
-  );
-
-  gtk_widget_set_sensitive(
-    GTK_WIDGET(handle->chats_search_button),
-    !revealed
-  );
-
-  GValue value = G_VALUE_INIT;
-  g_value_init(&value, G_TYPE_BOOLEAN);
-  g_value_set_boolean(&value, !revealed);
-
-  gtk_container_child_set_property(
-    GTK_CONTAINER(handle->leaflet_title),
-    GTK_WIDGET(handle->main_bar),
-    "navigatable",
-    &value
-  );
-
-  gtk_container_child_set_property(
-    GTK_CONTAINER(handle->leaflet_chat),
-    handle->main_box,
-    "navigatable",
-    &value
-  );
-
-  g_value_unset(&value);
-}
+#include "../util.h"
 
 static void
 handle_profile_button_click(UNUSED GtkButton* button,
@@ -96,27 +53,28 @@ handle_profile_button_click(UNUSED GtkButton* button,
   UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) user_data;
   MESSENGER_Application *app = handle->app;
 
-  hdy_flap_set_reveal_flap(handle->flap_user_details, FALSE);
+  adw_overlay_split_view_set_show_sidebar(handle->user_details_overlay, FALSE);
 
   ui_contact_info_dialog_init(app, &(app->ui.contact_info));
   ui_contact_info_dialog_update(&(app->ui.contact_info), NULL, FALSE);
 
-  gtk_widget_show(GTK_WIDGET(app->ui.contact_info.dialog));
+  ui_contact_info_dialog_open(
+    &(app->ui.contact_info),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static gboolean
-_flap_user_details_reveal_switch(gpointer user_data)
+_user_details_overlay_reveal_switch(gpointer user_data)
 {
   g_assert(user_data);
 
   UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) user_data;
-  HdyFlap* flap = handle->flap_user_details;
+  AdwOverlaySplitView* overlay = handle->user_details_overlay;
 
-  if (TRUE == hdy_flap_get_reveal_flap(flap)) {
-    hdy_flap_set_reveal_flap(flap, FALSE);
-  } else {
-    hdy_flap_set_reveal_flap(flap, TRUE);
-  }
+  adw_overlay_split_view_set_show_sidebar(
+    overlay, !adw_overlay_split_view_get_show_sidebar(overlay)
+  );
 
   gtk_widget_set_sensitive(GTK_WIDGET(handle->chats_search_entry), TRUE);
   gtk_widget_set_sensitive(GTK_WIDGET(handle->chats_listbox), TRUE);
@@ -134,7 +92,7 @@ handle_user_details_via_button_click(UNUSED GtkButton* button,
   gtk_widget_set_sensitive(GTK_WIDGET(handle->chats_search_entry), FALSE);
   gtk_widget_set_sensitive(GTK_WIDGET(handle->chats_listbox), FALSE);
   util_idle_add(
-    G_SOURCE_FUNC(_flap_user_details_reveal_switch),
+    G_SOURCE_FUNC(_user_details_overlay_reveal_switch),
     handle
   );
 }
@@ -147,11 +105,15 @@ handle_lobby_button_click(UNUSED GtkButton* button,
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  hdy_flap_set_reveal_flap(HDY_FLAP(app->ui.messenger.flap_user_details), FALSE);
+  adw_overlay_split_view_set_show_sidebar(
+    ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+  );
 
   ui_new_lobby_dialog_init(app, &(app->ui.new_lobby));
-
-  gtk_widget_show(GTK_WIDGET(app->ui.new_lobby.dialog));
+  ui_new_lobby_dialog_open(
+    &(app->ui.new_lobby),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -161,15 +123,14 @@ _switch_details_revealer_visibility(UI_MESSENGER_Handle *handle,
   g_assert(handle);
 
   GtkRevealer *revealer = handle->account_details_revealer;
-  GtkImage *symbol = handle->account_details_symbol;
 
   gtk_revealer_set_reveal_child(revealer, state);
-  gtk_image_set_from_icon_name(
-    symbol,
+
+  gtk_stack_set_visible_child_name(
+    handle->account_details_stack,
     state?
-    "go-up-symbolic" :
-    "go-down-symbolic",
-    GTK_ICON_SIZE_BUTTON
+    "up_page" :
+    "down_page"
   );
 }
 
@@ -202,12 +163,15 @@ _account_secret_lookup(MESSENGER_Application *app,
 
   if (error)
   {
-    fprintf(stderr, "ERROR: Looking up secret failed\n");
+    util_print_err("Looking up secret failed");
   }
   else if ((success) && (secret) && (secret_len > 0))
   {
     _switch_details_revealer_visibility(&(app->ui.messenger), FALSE);
-    hdy_flap_set_reveal_flap(HDY_FLAP(app->ui.messenger.flap_user_details), FALSE);
+
+    adw_overlay_split_view_set_show_sidebar(
+      ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+    );
 
     application_chat_lock(app);
     GNUNET_CHAT_connect(app->chat.messenger.handle, account, secret, secret_len);
@@ -237,11 +201,17 @@ handle_accounts_listbox_row_activated(UNUSED GtkListBox* listbox,
   if (row == app->ui.messenger.add_account_listbox_row)
   {
     _switch_details_revealer_visibility(&(app->ui.messenger), FALSE);
-    hdy_flap_set_reveal_flap(HDY_FLAP(app->ui.messenger.flap_user_details), FALSE);
+
+    adw_overlay_split_view_set_show_sidebar(
+      ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+    );
 
     ui_new_account_dialog_init(app, &(app->ui.new_account));
+    ui_new_account_dialog_open(
+      &(app->ui.new_account),
+      GTK_WINDOW(app->ui.messenger.main_window)
+    );
 
-    gtk_widget_show(GTK_WIDGET(app->ui.new_account.dialog));
     return;
   }
 
@@ -275,9 +245,15 @@ handle_new_contact_button_click(UNUSED GtkButton* button,
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  hdy_flap_set_reveal_flap(HDY_FLAP(app->ui.messenger.flap_user_details), FALSE);
+  adw_overlay_split_view_set_show_sidebar(
+    ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+  );
+
   ui_new_contact_dialog_init(app, &(app->ui.new_contact));
-  gtk_widget_show(GTK_WIDGET(app->ui.new_contact.dialog));
+  ui_new_contact_dialog_open(
+    &(app->ui.new_contact),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -288,9 +264,15 @@ handle_new_group_button_click(UNUSED GtkButton* button,
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  hdy_flap_set_reveal_flap(HDY_FLAP(app->ui.messenger.flap_user_details), FALSE);
+  adw_overlay_split_view_set_show_sidebar(
+    ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+  );
+
   ui_new_group_dialog_init(app, &(app->ui.new_group));
-  gtk_widget_show(GTK_WIDGET(app->ui.new_group.dialog));
+  ui_new_group_dialog_open(
+    &(app->ui.new_group),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -301,9 +283,15 @@ handle_new_platform_button_click(UNUSED GtkButton* button,
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  hdy_flap_set_reveal_flap(HDY_FLAP(app->ui.messenger.flap_user_details), FALSE);
+  adw_overlay_split_view_set_show_sidebar(
+    ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+  );
+
   ui_new_platform_dialog_init(app, &(app->ui.new_platform));
-  gtk_widget_show(GTK_WIDGET(app->ui.new_platform.dialog));
+  ui_new_platform_dialog_open(
+    &(app->ui.new_platform),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -314,9 +302,15 @@ handle_contacts_button_click(UNUSED GtkButton* button,
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  hdy_flap_set_reveal_flap(HDY_FLAP(app->ui.messenger.flap_user_details), FALSE);
+  adw_overlay_split_view_set_show_sidebar(
+    ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+  );
+
   ui_contacts_dialog_init(app, &(app->ui.contacts));
-  gtk_widget_show(GTK_WIDGET(app->ui.contacts.dialog));
+  ui_contacts_dialog_open(
+    &(app->ui.contacts),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -327,9 +321,15 @@ handle_settings_button_click(UNUSED GtkButton* button,
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  hdy_flap_set_reveal_flap(HDY_FLAP(app->ui.messenger.flap_user_details), FALSE);
+  adw_overlay_split_view_set_show_sidebar(
+    ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+  );
+
   ui_settings_dialog_init(app, &(app->ui.settings));
-  gtk_widget_show(GTK_WIDGET(app->ui.settings.dialog));
+  ui_settings_dialog_open(
+    &(app->ui.settings),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -340,9 +340,15 @@ handle_about_button_click(UNUSED GtkButton* button,
 
   MESSENGER_Application *app = (MESSENGER_Application*) user_data;
 
-  hdy_flap_set_reveal_flap(HDY_FLAP(app->ui.messenger.flap_user_details), FALSE);
+  adw_overlay_split_view_set_show_sidebar(
+    ADW_OVERLAY_SPLIT_VIEW(app->ui.messenger.user_details_overlay), FALSE
+  );
+
   ui_about_dialog_init(app, &(app->ui.about));
-  gtk_widget_show(GTK_WIDGET(app->ui.about.dialog));
+  ui_about_dialog_open(
+    &(app->ui.about),
+    GTK_WINDOW(app->ui.messenger.main_window)
+  );
 }
 
 static void
@@ -365,13 +371,11 @@ handle_chats_listbox_row_activated(UNUSED GtkListBox* listbox,
     return;
 
   UI_MESSENGER_Handle *ui = &(app->ui.messenger);
-  GList *children = gtk_container_get_children(GTK_CONTAINER(ui->leaflet_chat));
 
-  if ((children) && (children->next))
-    hdy_leaflet_set_visible_child(ui->leaflet_chat, GTK_WIDGET(children->next->data));
+  if (gtk_stack_get_visible_child(ui->chats_stack) != entry->chat->chat_box)
+    ui_chat_focus(entry->chat);
 
-  if (children)
-    g_list_free(children);
+  adw_navigation_split_view_set_show_content(ui->split_view, true);
 
   gtk_stack_set_visible_child(ui->chats_stack, entry->chat->chat_box);
   gtk_stack_set_visible_child(ui->chat_title_stack, entry->chat->title->chat_title_box);
@@ -426,8 +430,8 @@ handle_chats_listbox_filter_func(GtkListBoxRow *row,
       (gtk_list_box_row_is_selected(row)))
     return TRUE;
 
-  const gchar *filter = gtk_entry_get_text(
-    GTK_ENTRY(app->ui.messenger.chats_search_entry)
+  const gchar *filter = gtk_editable_get_text(
+    GTK_EDITABLE(app->ui.messenger.chats_search_entry)
   );
 
   if (!filter)
@@ -449,20 +453,32 @@ handle_chats_listbox_filter_func(GtkListBoxRow *row,
 }
 
 static void
-handle_search_button_click(UNUSED GtkButton *button,
+handle_search_button_click(GtkButton *button,
                            gpointer user_data)
 {
   g_assert(user_data);
 
   UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) user_data;
 
-  if (handle->search_box == gtk_stack_get_visible_child(handle->chats_title_stack))
+  GtkToggleButton *toggle_button = GTK_TOGGLE_BUTTON(button);
+  const char *stack_page = gtk_stack_get_visible_child_name(handle->chats_title_stack);
+
+  if (0 == g_strcmp0(stack_page, "search_page"))
   {
-    gtk_stack_set_visible_child(handle->chats_title_stack, handle->title_box);
-    gtk_entry_set_text(GTK_ENTRY(handle->chats_search_entry), "");
+    GtkWidget *default_page = gtk_widget_get_first_child(
+      GTK_WIDGET(handle->chats_title_stack)
+    );
+
+    gtk_stack_set_visible_child(handle->chats_title_stack, default_page);
+    gtk_editable_set_text(GTK_EDITABLE(handle->chats_search_entry), "");
+    gtk_toggle_button_set_active(toggle_button, FALSE);
   }
   else
-    gtk_stack_set_visible_child(handle->chats_title_stack, handle->search_box);
+  {
+    gtk_stack_set_visible_child_name(handle->chats_title_stack, "search_page");
+    gtk_widget_grab_focus(GTK_WIDGET(handle->chats_search_entry));
+    gtk_toggle_button_set_active(toggle_button, TRUE);
+  }
 }
 
 static void
@@ -477,8 +493,8 @@ handle_chats_search_changed(UNUSED GtkSearchEntry *search,
 }
 
 static void
-handle_main_window_destroy(UNUSED GtkWidget *window,
-                           gpointer user_data)
+handle_main_window_close(GtkWindow *window,
+                         gpointer user_data)
 {
   g_assert(user_data);
 
@@ -492,7 +508,10 @@ handle_main_window_destroy(UNUSED GtkWidget *window,
 #endif
 
   ui_messenger_cleanup(&(app->ui.messenger));
-  
+
+  if (window)
+    gtk_window_destroy(window);
+
   account_cleanup_infos();
 
   application_exit(app, MESSENGER_QUIT);
@@ -511,8 +530,8 @@ ui_messenger_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/messenger.ui")
   );
 
-  handle->main_window = GTK_APPLICATION_WINDOW(
-    gtk_builder_get_object(handle->builder, "main_window")
+  handle->main_window = ADW_APPLICATION_WINDOW(
+    ui_builder_get_widget(handle->builder, "main_window")
   );
 
   gtk_window_set_startup_id(
@@ -526,7 +545,7 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   gtk_application_add_window(
-    app->application,
+    GTK_APPLICATION(app->application),
     GTK_WINDOW(handle->main_window)
   );
 
@@ -535,77 +554,34 @@ ui_messenger_init(MESSENGER_Application *app,
     1100, 700
   );
 
-  handle->leaflet_title = HDY_LEAFLET(
-    gtk_builder_get_object(handle->builder, "leaflet_title")
+  handle->split_view = ADW_NAVIGATION_SPLIT_VIEW(
+    ui_builder_get_widget(handle->builder, "split_view")
   );
 
-  handle->leaflet_chat = HDY_LEAFLET(
-    gtk_builder_get_object(handle->builder, "leaflet_chat")
-  );
-
-  g_object_bind_property(
-    handle->leaflet_chat,
-    "visible_child_name",
-    handle->leaflet_title,
-    "visible_child_name",
-    G_BINDING_SYNC_CREATE
-  );
-
-  handle->flap_user_details = HDY_FLAP(
-    gtk_builder_get_object(handle->builder, "flap_user_details")
-  );
-
-  g_signal_connect(
-    handle->flap_user_details,
-    "notify::reveal-flap",
-    G_CALLBACK(handle_user_details_folded),
-    handle
-  );
-
-  handle->nav_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "nav_box")
-  );
-
-  handle->main_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "main_box")
-  );
-
-  handle->nav_bar = HDY_HEADER_BAR(
-    gtk_builder_get_object(handle->builder, "nav_bar")
-  );
-
-  handle->main_bar = HDY_HEADER_BAR(
-    gtk_builder_get_object(handle->builder, "main_bar")
+  handle->user_details_overlay = ADW_OVERLAY_SPLIT_VIEW(
+    ui_builder_get_widget(handle->builder, "user_details_overlay")
   );
 
   GtkLabel* application_name_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "application-name-label")
+    ui_builder_get_widget(handle->builder, "application_name_label")
   );
-  
+
   GtkLabel* application_version_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "application-version-label")
+    ui_builder_get_widget(handle->builder, "application_version_label")
   );
 
   gtk_label_set_text(
     application_name_label,
     MESSENGER_APPLICATION_APPNAME
   );
-  
+
   gtk_label_set_text(
     application_version_label,
     MESSENGER_APPLICATION_VERSION
   );
 
-  g_object_bind_property(
-    handle->leaflet_chat,
-    "folded",
-    handle->main_bar,
-    "show-close-button",
-    G_BINDING_INVERT_BOOLEAN
-  );
-  
   handle->profile_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "profile_button")
+    ui_builder_get_widget(handle->builder, "profile_button")
   );
 
   g_signal_connect(
@@ -615,20 +591,20 @@ ui_messenger_init(MESSENGER_Application *app,
     handle
   );
 
-  handle->profile_avatar = HDY_AVATAR(
-    gtk_builder_get_object(handle->builder, "profile_avatar")
+  handle->profile_avatar = ADW_AVATAR(
+    ui_builder_get_widget(handle->builder, "profile_avatar")
   );
 
   handle->profile_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "profile_label")
+    ui_builder_get_widget(handle->builder, "profile_label")
   );
 
   handle->profile_key_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "profile_key_label")
+    ui_builder_get_widget(handle->builder, "profile_key_label")
   );
 
   handle->hide_user_details_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "hide_user_details_button")
+    ui_builder_get_widget(handle->builder, "hide_user_details_button")
   );
 
   g_signal_connect(
@@ -639,7 +615,7 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->lobby_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "lobby_button")
+    ui_builder_get_widget(handle->builder, "lobby_button")
   );
 
   g_signal_connect(
@@ -650,15 +626,15 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->account_details_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "account_details_button")
+    ui_builder_get_widget(handle->builder, "account_details_button")
   );
 
-  handle->account_details_symbol = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder, "account_details_symbol")
+  handle->account_details_stack = GTK_STACK(
+    ui_builder_get_widget(handle->builder, "account_details_stack")
   );
 
   handle->account_details_revealer = GTK_REVEALER(
-    gtk_builder_get_object(handle->builder, "account_details_revealer")
+    ui_builder_get_widget(handle->builder, "account_details_revealer")
   );
 
   g_signal_connect(
@@ -669,11 +645,11 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->accounts_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "accounts_listbox")
+    ui_builder_get_widget(handle->builder, "accounts_listbox")
   );
 
   handle->add_account_listbox_row = GTK_LIST_BOX_ROW(
-    gtk_builder_get_object(handle->builder, "add_account_listbox_row")
+    gtk_widget_get_parent(ui_builder_get_widget(handle->builder, "add_account_listbox_row"))
   );
 
   g_signal_connect(
@@ -684,15 +660,15 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->new_contact_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "new_contact_button")
+    ui_builder_get_widget(handle->builder, "new_contact_button")
   );
 
   handle->new_group_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "new_group_button")
+    ui_builder_get_widget(handle->builder, "new_group_button")
   );
 
   handle->new_platform_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "new_platform_button")
+    ui_builder_get_widget(handle->builder, "new_platform_button")
   );
 
   g_signal_connect(
@@ -717,11 +693,11 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->contacts_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "contacts_button")
+    ui_builder_get_widget(handle->builder, "contacts_button")
   );
 
   handle->settings_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "settings_button")
+    ui_builder_get_widget(handle->builder, "settings_button")
   );
 
   g_signal_connect(
@@ -739,7 +715,7 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->about_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "about_button")
+    ui_builder_get_widget(handle->builder, "about_button")
   );
 
   g_signal_connect(
@@ -750,27 +726,11 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->chats_title_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "chats_title_stack")
-  );
-
-  handle->title_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "title_box")
-  );
-
-  handle->search_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "search_box")
-  );
-
-  g_object_bind_property(
-    handle->leaflet_chat,
-    "folded",
-    handle->nav_bar,
-    "hexpand",
-    G_BINDING_SYNC_CREATE
+    ui_builder_get_widget(handle->builder, "chats_title_stack")
   );
 
   handle->user_details_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "user_details_button")
+    ui_builder_get_widget(handle->builder, "user_details_button")
   );
 
   g_signal_connect(
@@ -781,7 +741,7 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->chats_search_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "chats_search_button")
+    ui_builder_get_widget(handle->builder, "chats_search_button")
   );
 
   g_signal_connect(
@@ -792,23 +752,11 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->chats_search_entry = GTK_SEARCH_ENTRY(
-    gtk_builder_get_object(handle->builder, "chats_search_entry")
-  );
-
-  handle->search_icon_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "search_icon_stack")
-  );
-
-  g_object_bind_property(
-    handle->chats_title_stack,
-    "visible_child_name",
-    handle->search_icon_stack,
-    "visible_child_name",
-    G_BINDING_SYNC_CREATE
+    ui_builder_get_widget(handle->builder, "chats_search_entry")
   );
 
   handle->chats_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "chats_listbox")
+    ui_builder_get_widget(handle->builder, "chats_listbox")
   );
 
   gtk_list_box_set_sort_func(
@@ -840,21 +788,17 @@ ui_messenger_init(MESSENGER_Application *app,
   );
 
   handle->chats_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "chats_stack")
-  );
-
-  handle->no_chat_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "no_chat_box")
+    ui_builder_get_widget(handle->builder, "chats_stack")
   );
 
   handle->chat_title_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "chat_title_stack")
+    ui_builder_get_widget(handle->builder, "chat_title_stack")
   );
 
   g_signal_connect(
     handle->main_window,
-    "destroy",
-    G_CALLBACK(handle_main_window_destroy),
+    "close-request",
+    G_CALLBACK(handle_main_window_close),
     app
   );
 }
@@ -887,21 +831,16 @@ _messenger_iterate_accounts(void *cls,
 }
 
 static void
-_clear_accounts_listbox(GtkWidget *widget,
-                        gpointer data)
+_clear_accounts_listbox(GtkWidget *widget, GtkListBox *listbox)
 {
-  g_assert((widget) && (data));
+  g_assert((widget) && (listbox));
 
   GtkListBoxRow *row = GTK_LIST_BOX_ROW(widget);
-  GtkListBox *listbox = GTK_LIST_BOX(data);
 
   if (!gtk_list_box_row_get_selectable(row))
     return;
 
-  gtk_container_remove(
-    GTK_CONTAINER(listbox),
-    widget
-  );
+  gtk_list_box_remove(listbox, widget);
 }
 
 static gboolean
@@ -909,7 +848,7 @@ _close_messenger_missing_account(gpointer data)
 {
   g_assert(data);
 
-  UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) data;  
+  UI_MESSENGER_Handle *handle = (UI_MESSENGER_Handle*) data;
 
   gtk_window_close(GTK_WINDOW(handle->main_window));
   return FALSE;
@@ -924,10 +863,11 @@ ui_messenger_refresh(MESSENGER_Application *app,
   if (!(handle->accounts_listbox))
     return;
 
-  gtk_container_foreach(
-    GTK_CONTAINER(handle->accounts_listbox),
-    _clear_accounts_listbox,
-    handle->accounts_listbox
+  ui_clear_missing_qdata_in_children_of_widget(
+    GTK_WIDGET(handle->accounts_listbox),
+    (GFunc) _clear_accounts_listbox,
+    0,
+    NULL
   );
 
   application_chat_lock(app);
@@ -942,8 +882,8 @@ ui_messenger_refresh(MESSENGER_Application *app,
 
   if (gtk_list_box_get_selected_row(handle->accounts_listbox))
     return;
-  
-  gtk_widget_hide(GTK_WIDGET(handle->main_window));
+
+  gtk_widget_set_visible(GTK_WIDGET(handle->main_window), false);
 
   handle->account_refresh = util_idle_add(
     G_SOURCE_FUNC(_close_messenger_missing_account),
@@ -980,7 +920,8 @@ ui_messenger_cleanup(UI_MESSENGER_Handle *handle)
 {
   g_assert(handle);
 
-  g_object_unref(handle->builder);
+  if (handle->builder)
+    g_object_unref(handle->builder);
 
   if (handle->chat_entries)
     g_list_free_full(handle->chat_entries, (GDestroyNotify) ui_chat_entry_delete);
@@ -992,4 +933,23 @@ ui_messenger_cleanup(UI_MESSENGER_Handle *handle)
     util_source_remove(handle->account_refresh);
 
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_messenger_open(UI_MESSENGER_Handle *handle)
+{
+  g_assert(handle);
+
+  gtk_window_present(GTK_WINDOW(handle->main_window));
+}
+
+void
+ui_messenger_close(UI_MESSENGER_Handle *handle)
+{
+  g_assert(handle);
+
+  if (gtk_window_is_active(GTK_WINDOW(handle->main_window)))
+    gtk_window_close(GTK_WINDOW(handle->main_window));
+  else
+    handle_main_window_close(NULL, handle->app);
 }

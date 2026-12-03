@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -25,17 +25,17 @@
 #include "new_account.h"
 
 #include "../application.h"
-#include "../contact.h"
 #include "../file.h"
 #include "../ui.h"
+#include "../util.h"
 
 static void
-_open_new_account(GtkEntry *entry, 
+_open_new_account(GtkEntry *entry,
                   MESSENGER_Application *app)
 {
   g_assert((entry) && (app));
 
-  const gchar *name = gtk_entry_get_text(entry);
+  const gchar *name = gtk_editable_get_text(GTK_EDITABLE(entry));
 
   application_chat_lock(app);
 
@@ -62,12 +62,12 @@ handle_account_entry_changed(GtkEditable *editable,
 
   UI_NEW_ACCOUNT_Handle *handle = (UI_NEW_ACCOUNT_Handle*) user_data;
 
-  const gchar *text = gtk_entry_get_text(GTK_ENTRY(editable));
+  const gchar *text = gtk_editable_get_text(editable);
 
-  hdy_avatar_set_text(handle->account_avatar, text);
+  adw_avatar_set_text(handle->account_avatar, text);
 
   gtk_widget_set_sensitive(
-    GTK_WIDGET(handle->confirm_button),
+    GTK_WIDGET(handle->create_button),
     (text) && (strlen(text) > 0)
   );
 }
@@ -84,71 +84,59 @@ handle_account_entry_activate(UNUSED GtkEntry *entry,
 }
 
 static void
-handle_account_avatar_file_update_preview(GtkFileChooser *file_chooser,
-                                          gpointer user_data)
+handle_account_avatar_dialog_selected(GObject* source,
+                                      GAsyncResult* result,
+                                      gpointer user_data)
 {
-  g_assert((file_chooser) && (user_data));
+  g_assert((source) && (result) && (user_data));
 
-  HdyAvatar *avatar = HDY_AVATAR(user_data);
-
-  gboolean have_preview = false;
-  gchar *filename = gtk_file_chooser_get_preview_filename(file_chooser);
-
-  if ((!filename) || (!g_file_test(filename, G_FILE_TEST_IS_REGULAR)))
-    goto skip_preview;
-
-  GFile *file = g_file_new_for_path(filename);
-
-  if (!file)
-    goto skip_icon;
-
-  GIcon *icon = g_file_icon_new(file);
-
-  if (!icon)
-    goto skip_avatar;
-
-  hdy_avatar_set_loadable_icon(avatar, G_LOADABLE_ICON(icon));
-  g_object_unref(icon);
-  have_preview = true;
-
-skip_avatar:
-  g_object_unref(file);
-
-skip_icon:
-  g_free(filename);
-
-skip_preview:
-  gtk_file_chooser_set_preview_widget_active(file_chooser, have_preview);
-}
-
-static void
-handle_account_avatar_file_set(GtkFileChooserButton *button,
-                               gpointer user_data)
-{
-  g_assert(user_data);
-
-  GtkFileChooser *file_chooser = GTK_FILE_CHOOSER(button);
+  GtkFileDialog *file_dialog = GTK_FILE_DIALOG(source);
   UI_NEW_ACCOUNT_Handle *handle = (UI_NEW_ACCOUNT_Handle*) user_data;
 
-  if (handle->filename)
-    g_free(handle->filename);
+  GFile *file = gtk_file_dialog_open_finish(file_dialog, result, NULL);
 
-  handle->filename = gtk_file_chooser_get_preview_filename(file_chooser);
+  if (!file)
+    return;
+
+  GdkTexture *texture = gdk_texture_new_from_file(file, NULL);
+
+  if (!texture)
+    goto cleanup_file;
+
+  handle->filename = g_file_get_path(file);
+
+  adw_avatar_set_custom_image(handle->account_avatar, GDK_PAINTABLE(texture));
+  g_object_unref(G_OBJECT(texture));
+
+cleanup_file:
+  g_object_unref(file);
 }
 
 static void
-handle_cancel_button_click(UNUSED GtkButton *button,
-                           gpointer user_data)
+handle_account_avatar_button_click(UNUSED GtkButton *button,
+                                   gpointer user_data)
 {
   g_assert(user_data);
 
-  GtkDialog *dialog = GTK_DIALOG(user_data);
-  gtk_window_close(GTK_WINDOW(dialog));
+  UI_NEW_ACCOUNT_Handle *handle = user_data;
+
+  GtkFileDialog *file_dialog = gtk_file_dialog_new();
+
+  if (!file_dialog)
+    return;
+
+  gtk_file_dialog_open(
+    file_dialog,
+    NULL,
+    NULL,
+    handle_account_avatar_dialog_selected,
+    handle
+  );
 }
 
 static void
-handle_confirm_button_click(UNUSED GtkButton *button,
-                            gpointer user_data)
+handle_create_button_click(UNUSED GtkButton *button,
+                           gpointer user_data)
 {
   g_assert(user_data);
 
@@ -158,8 +146,8 @@ handle_confirm_button_click(UNUSED GtkButton *button,
 }
 
 static void
-handle_dialog_destroy(UNUSED GtkWidget *window,
-                      gpointer user_data)
+handle_dialog_close(UNUSED AdwDialog *dialog,
+                    gpointer user_data)
 {
   g_assert(user_data);
 
@@ -170,7 +158,7 @@ handle_dialog_destroy(UNUSED GtkWidget *window,
   if (MESSENGER_STATE_MAIN_WINDOW == app->ui.state)
     return;
 
-  gtk_widget_destroy(GTK_WIDGET(app->ui.messenger.main_window));
+  ui_messenger_close(&(app->ui.messenger));
 }
 
 void
@@ -183,39 +171,27 @@ ui_new_account_dialog_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/new_account.ui")
   );
 
-  handle->dialog = GTK_DIALOG(
-    gtk_builder_get_object(handle->builder, "new_account_dialog")
+  handle->dialog = ADW_DIALOG(
+    ui_builder_get_widget(handle->builder, "new_account_dialog")
   );
 
-  gtk_window_set_transient_for(
-    GTK_WINDOW(handle->dialog),
-    GTK_WINDOW(app->ui.messenger.main_window)
+  handle->account_avatar = ADW_AVATAR(
+    ui_builder_get_widget(handle->builder, "account_avatar")
   );
 
-  handle->account_avatar = HDY_AVATAR(
-    gtk_builder_get_object(handle->builder, "account_avatar")
-  );
-
-  handle->account_avatar_file = GTK_FILE_CHOOSER_BUTTON(
-    gtk_builder_get_object(handle->builder, "account_avatar_file")
+  handle->account_avatar_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "account_avatar_button")
   );
 
   g_signal_connect(
-    handle->account_avatar_file,
-    "update-preview",
-    G_CALLBACK(handle_account_avatar_file_update_preview),
-    handle->account_avatar
-  );
-
-  g_signal_connect(
-    handle->account_avatar_file,
-    "file-set",
-    G_CALLBACK(handle_account_avatar_file_set),
+    handle->account_avatar_button,
+    "clicked",
+    G_CALLBACK(handle_account_avatar_button_click),
     handle
   );
 
   handle->account_entry = GTK_ENTRY(
-    gtk_builder_get_object(handle->builder, "account_entry")
+    ui_builder_get_widget(handle->builder, "account_entry")
   );
 
   g_signal_connect(
@@ -232,32 +208,23 @@ ui_new_account_dialog_init(MESSENGER_Application *app,
     app
   );
 
-  handle->cancel_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "cancel_button")
+  handle->create_button = GTK_BUTTON(
+    ui_builder_get_widget(handle->builder, "create_button")
   );
+
+  gtk_widget_set_sensitive(GTK_WIDGET(handle->create_button), false);
 
   g_signal_connect(
-    handle->cancel_button,
+    handle->create_button,
     "clicked",
-    G_CALLBACK(handle_cancel_button_click),
-    handle->dialog
-  );
-
-  handle->confirm_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "confirm_button")
-  );
-
-  g_signal_connect(
-    handle->confirm_button,
-    "clicked",
-    G_CALLBACK(handle_confirm_button_click),
+    G_CALLBACK(handle_create_button_click),
     app
   );
 
   g_signal_connect(
     handle->dialog,
-    "destroy",
-    G_CALLBACK(handle_dialog_destroy),
+    "closed",
+    G_CALLBACK(handle_dialog_close),
     app
   );
 }
@@ -274,7 +241,8 @@ _cb_file_upload(void *cls,
 
   file_update_upload_info(file, completed, size);
 
-  if (completed < size)
+  if ((GNUNET_YES == GNUNET_CHAT_file_is_uploading(file)) ||
+      (completed < size))
     return;
 
   struct GNUNET_CHAT_Uri *uri = GNUNET_CHAT_file_get_uri(file);
@@ -304,21 +272,24 @@ ui_new_account_dialog_update(MESSENGER_Application *app,
 {
   g_assert((app) && (handle));
 
-  gtk_widget_set_sensitive(GTK_WIDGET(app->ui.new_account.dialog), TRUE);
-  gtk_window_close(GTK_WINDOW(app->ui.new_account.dialog));
-
   if (!(handle->filename))
-    return;
+    goto skip_upload;
 
+  application_chat_lock(app);
   GNUNET_CHAT_upload_file(
     app->chat.messenger.handle,
     handle->filename,
     _cb_file_upload,
     app
   );
-  
+  application_chat_unlock(app);
+
   g_free(handle->filename);
   handle->filename = NULL;
+
+skip_upload:
+  gtk_widget_set_sensitive(GTK_WIDGET(app->ui.new_account.dialog), TRUE);
+  ui_new_account_dialog_close(handle);
 }
 
 void
@@ -332,4 +303,21 @@ ui_new_account_dialog_cleanup(UI_NEW_ACCOUNT_Handle *handle)
     g_free(handle->filename);
 
   memset(handle, 0, sizeof(*handle));
+}
+
+void
+ui_new_account_dialog_open(UI_NEW_ACCOUNT_Handle *handle,
+                           GtkWindow *parent)
+{
+  g_assert(handle);
+
+  adw_dialog_present(handle->dialog, GTK_WIDGET(parent));
+}
+
+void
+ui_new_account_dialog_close(UI_NEW_ACCOUNT_Handle *handle)
+{
+  g_assert(handle);
+
+  adw_dialog_close(handle->dialog);
 }

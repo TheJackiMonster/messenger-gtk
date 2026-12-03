@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2024 GNUnet e.V.
+   Copyright (C) 2022--2024, 2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -23,7 +23,11 @@
  */
 
 #include "file.h"
+
+#include <glib-2.0/glib-object.h>
 #include <gnunet/gnunet_chat_lib.h>
+
+#include "util.h"
 
 void
 file_create_info(struct GNUNET_CHAT_File *file)
@@ -38,11 +42,12 @@ file_create_info(struct GNUNET_CHAT_File *file)
   info->update_task = 0;
   info->file_messages = NULL;
 
+  info->preview_loader = NULL;
   info->preview_image = NULL;
-  info->preview_animation = NULL;
-  info->preview_animation_iter = NULL;
+  info->preview_frame = NULL;
+  info->preview_paintable = NULL;
 
-  info->redraw_animation_task = 0;
+  info->animation_task = 0;
   info->preview_widgets = NULL;
 
   GNUNET_CHAT_file_set_user_pointer(file, info);
@@ -101,10 +106,11 @@ file_add_widget_to_preview(const struct GNUNET_CHAT_File *file,
 
   info->preview_widgets = g_list_append(info->preview_widgets, widget);
 
-  if ((info->preview_image) ||
-      (info->preview_animation) ||
-      (info->preview_animation_iter))
-    gtk_widget_queue_draw(widget);
+  if (GTK_IS_PICTURE(widget))
+  {
+    GtkPicture *picture = GTK_PICTURE(widget);
+    gtk_picture_set_paintable(picture, info->preview_paintable);
+  }
 }
 
 void
@@ -218,11 +224,59 @@ file_draw_preview(MESSENGER_FileInfo* info)
       goto skip_data;
 
     GtkWidget *widget = GTK_WIDGET(list->data);
-    gtk_widget_queue_draw(widget);
+
+    if (GTK_IS_PICTURE(widget))
+    {
+      GtkPicture *picture = GTK_PICTURE(widget);
+      gtk_picture_set_paintable(picture, info->preview_paintable);
+    }
 
   skip_data:
     list = list->next;
   }
+}
+
+static gboolean
+handle_file_animation(gpointer user_data)
+{
+  g_assert(user_data);
+
+  MESSENGER_FileInfo* info = (MESSENGER_FileInfo*) user_data;
+
+  info->animation_task = 0;
+
+  if (info->preview_image)
+  {
+    if (info->preview_frame)
+      g_object_unref(info->preview_frame);
+
+    info->preview_frame = gly_image_next_frame(info->preview_image, NULL);
+  }
+
+  if (info->preview_frame)
+  {
+    if (info->preview_paintable)
+      g_object_unref(info->preview_paintable);
+
+    info->preview_paintable = GDK_PAINTABLE(
+      gly_gtk_frame_get_texture(info->preview_frame));
+  }
+
+  file_draw_preview(info);
+
+  if (!info->preview_frame)
+    return FALSE;
+
+  int64_t delay = gly_frame_get_delay(info->preview_frame);
+
+  if (delay > 0)
+    info->animation_task = util_timeout_add(
+      delay / 1000,
+      handle_file_animation,
+      info
+    );
+
+  return FALSE;
 }
 
 void
@@ -240,13 +294,40 @@ file_load_preview_image(struct GNUNET_CHAT_File *file)
 
   file_unload_preview_image(file);
 
-  info->preview_animation = gdk_pixbuf_animation_new_from_file(
-    preview, NULL
-  );
+  GFile *file_object = g_file_new_for_path(preview);
+  if (!file_object)
+    goto close_preview;
 
-  if (!(info->preview_animation))
-    info->preview_image = gdk_pixbuf_new_from_file(preview, NULL);
+  info->preview_loader = gly_loader_new(file_object);
+  if (!info->preview_loader)
+    goto close_preview;
 
+  info->preview_image = gly_loader_load(info->preview_loader, NULL);
+  if (!info->preview_image)
+    goto close_preview;
+
+  info->preview_frame = gly_image_next_frame(info->preview_image, NULL);
+  if (!info->preview_frame)
+    goto close_preview;
+
+  int64_t delay = gly_frame_get_delay(info->preview_frame);
+
+  if (info->animation_task)
+    util_source_remove(info->animation_task);
+
+  if (delay > 0)
+    info->animation_task = util_timeout_add(
+      delay / 1000,
+      handle_file_animation,
+      info
+    );
+  else
+    info->animation_task = 0;
+
+  info->preview_paintable = GDK_PAINTABLE(
+    gly_gtk_frame_get_texture(info->preview_frame));
+
+close_preview:
   GNUNET_CHAT_file_close_preview(file);
 
   if (info->preview_widgets)
@@ -261,77 +342,44 @@ file_unload_preview_image(const struct GNUNET_CHAT_File *file)
   if (!info)
     return;
 
+  if (info->preview_paintable)
+  {
+    g_object_unref(info->preview_paintable);
+    info->preview_paintable = NULL;
+  }
+
+  if (info->animation_task)
+  {
+    util_source_remove(info->animation_task);
+    info->animation_task = 0;
+  }
+
+  if (info->preview_frame)
+  {
+    g_object_unref(info->preview_frame);
+    info->preview_frame = NULL;
+  }
+
   if (info->preview_image)
   {
     g_object_unref(info->preview_image);
     info->preview_image = NULL;
   }
 
-  if (info->redraw_animation_task)
+  if (info->preview_loader)
   {
-    util_source_remove(info->redraw_animation_task);
-    info->redraw_animation_task = 0;
-  }
-
-  if (info->preview_animation_iter)
-  {
-    g_object_unref(info->preview_animation_iter);
-    info->preview_animation_iter = NULL;
-  }
-
-  if (info->preview_animation)
-  {
-    g_object_unref(info->preview_animation);
-    info->preview_animation = NULL;
+    g_object_unref(info->preview_loader);
+    info->preview_loader = NULL;
   }
 }
 
-static gboolean
-file_redraw_animation(gpointer user_data)
-{
-  g_assert(user_data);
-
-  MESSENGER_FileInfo* info = (MESSENGER_FileInfo*) user_data;
-
-  info->redraw_animation_task = 0;
-
-  file_draw_preview(info);
-
-  return FALSE;
-}
-
-GdkPixbuf*
-file_get_current_preview_image(const struct GNUNET_CHAT_File *file)
+GdkPaintable*
+file_get_current_preview_paintable(const struct GNUNET_CHAT_File *file)
 {
   MESSENGER_FileInfo* info = GNUNET_CHAT_file_get_user_pointer(file);
 
   if (!info)
     return NULL;
 
-  GdkPixbuf *image = info->preview_image;
-
-  if (!(info->preview_animation))
-    return image;
-
-  if (info->preview_animation_iter)
-    gdk_pixbuf_animation_iter_advance(info->preview_animation_iter, NULL);
-  else
-    info->preview_animation_iter = gdk_pixbuf_animation_get_iter(
-	    info->preview_animation, NULL
-    );
-
-  image = gdk_pixbuf_animation_iter_get_pixbuf(info->preview_animation_iter);
-
-  if (!(info->redraw_animation_task))
-  {
-    const int delay = gdk_pixbuf_animation_iter_get_delay_time(
-      info->preview_animation_iter
-    );
-
-    info->redraw_animation_task = util_timeout_add(
-      delay, file_redraw_animation, info
-    );
-  }
-
-  return image;
+  return info->preview_paintable;
 }

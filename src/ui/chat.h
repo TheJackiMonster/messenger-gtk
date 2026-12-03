@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -26,10 +26,9 @@
 #define UI_CHAT_H_
 
 #include <gstreamer-1.0/gst/gst.h>
-#include <gtk-3.0/gtk/gtk.h>
-#include <libhandy-1/handy.h>
+#include <gtk-4.0/gtk/gtk.h>
+#include <libadwaita-1/adwaita.h>
 #include <libnotify/notify.h>
-#include <stdio.h>
 
 #include <gnunet/gnunet_chat_lib.h>
 
@@ -42,8 +41,7 @@ typedef struct UI_CHAT_TITLE_Handle UI_CHAT_TITLE_Handle;
 
 typedef struct UI_CHAT_Handle
 {
-  gint64 send_pressed_time;
-
+  gboolean recording;
   gboolean recorded;
   gboolean playing;
 
@@ -67,14 +65,17 @@ typedef struct UI_CHAT_Handle
   struct GNUNET_CHAT_Context *context;
 
   UI_CHAT_TITLE_Handle *title;
-  gdouble edge_value;
+  gboolean auto_scrolling;
+  double edge_value;
+  guint scroll_signal;
+  guint scroll_timer;
 
   GtkBuilder *builder;
   GtkWidget *chat_box;
 
-  HdyFlap *flap_chat_details;
+  AdwOverlaySplitView *chat_details_overlay;
 
-  HdySearchBar *chat_search_bar;
+  GtkSearchBar *chat_search_bar;
   GtkSearchEntry *chat_search_entry;
 
   GtkLabel *chat_details_label;
@@ -83,7 +84,7 @@ typedef struct UI_CHAT_Handle
   GtkBox *chat_details_files_box;
   GtkBox *chat_details_media_box;
 
-  HdyAvatar *chat_details_avatar;
+  AdwAvatar *chat_details_avatar;
 
   GtkButton *reveal_identity_button;
   GtkButton *discourse_button;
@@ -108,8 +109,7 @@ typedef struct UI_CHAT_Handle
   GtkButton *attach_file_button;
   GtkTextView *send_text_view;
   GtkButton *emoji_button;
-  GtkButton *send_record_button;
-  GtkImage *send_record_symbol;
+  GtkMenuButton *send_record_button;
 
   GtkPopover *send_popover;
   GtkButton *send_later_button;
@@ -117,8 +117,6 @@ typedef struct UI_CHAT_Handle
 
   GtkButton *recording_close_button;
   GtkButton *recording_play_button;
-  GtkImage *play_pause_symbol;
-  GtkLabel *recording_label;
   GtkProgressBar *recording_progress_bar;
 
   GtkRevealer *picker_revealer;
@@ -187,5 +185,44 @@ void
 ui_chat_remove_message(UI_CHAT_Handle *handle,
                        MESSENGER_Application *app,
                        UI_MESSAGE_Handle *message);
+
+/**
+ * Switches the details overlay to be revealed
+ * or not depending on its current state.
+ *
+ * @param handle Chat handle
+ */
+void
+ui_chat_switch_overlay(UI_CHAT_Handle *handle);
+
+/**
+ * Switches the details overlay to be revealed
+ * or not depending on specified value.
+ *
+ * @param handle Chat handle
+ * @param revealed Revealed
+ */
+void
+ui_chat_set_overlay_revealed(UI_CHAT_Handle *handle,
+                             gboolean revealed);
+
+/**
+ * Returns the current state of its detaily overlay
+ * to be revealed or not.
+ *
+ * @param handle Chat handle
+ * @return Revealed state
+ */
+gboolean
+ui_chat_is_overlay_revealed(UI_CHAT_Handle *handle);
+
+/**
+ * Focuses on the given chat handle causing it
+ * to scroll to its bottom of the messages list box.
+ *
+ * @param handle Chat handle
+ */
+void
+ui_chat_focus(UI_CHAT_Handle *handle);
 
 #endif /* UI_CHAT_H_ */

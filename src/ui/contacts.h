@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -30,13 +30,11 @@
 typedef struct UI_CONTACTS_Handle
 {
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
   GtkSearchEntry *contact_search_entry;
 
   GtkListBox *contacts_listbox;
-
-  GtkButton *close_button;
 } UI_CONTACTS_Handle;
 
 /**
@@ -58,5 +56,12 @@ ui_contacts_dialog_init(MESSENGER_Application *app,
  */
 void
 ui_contacts_dialog_cleanup(UI_CONTACTS_Handle *handle);
+
+void
+ui_contacts_dialog_open(UI_CONTACTS_Handle *handle,
+                        GtkWindow *parent);
+
+void
+ui_contacts_dialog_close(UI_CONTACTS_Handle *handle);
 
 #endif /* UI_CONTACTS_H_ */

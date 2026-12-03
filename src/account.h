@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -31,8 +31,8 @@ typedef struct MESSENGER_AccountInfo
 {
   struct GNUNET_CHAT_Account *account;
 
-  GFile *icon_file;
-  GIcon *icon;
+  GFile *texture_file;
+  GdkTexture *texture;
   guint task;
 
   GList *name_avatars;
@@ -67,7 +67,7 @@ void
 account_cleanup_infos();
 
 /**
- * Adds a HdyAvatar to the list of avatars
+ * Adds a AdwAvatar to the list of avatars
  * which get updated by state changes.
  *
  * @param account Chat account
@@ -75,10 +75,10 @@ account_cleanup_infos();
  */
 void
 account_add_name_avatar_to_info(const struct GNUNET_CHAT_Account *account,
-			                          HdyAvatar *avatar);
+			                          AdwAvatar *avatar);
 
 /**
- * Switches a HdyAvatar to the list of avatars
+ * Switches a AdwAvatar to the list of avatars
  * in case it's in another list. Otherwise it
  * gets added as usual.
  *
@@ -87,10 +87,10 @@ account_add_name_avatar_to_info(const struct GNUNET_CHAT_Account *account,
  */
 void
 account_switch_name_avatar_to_info(const struct GNUNET_CHAT_Account *account,
-			                             HdyAvatar *avatar);
+			                             AdwAvatar *avatar);
 
 /**
- * Removes a HdyAvatar from the list of avatars
+ * Removes a AdwAvatar from the list of avatars
  * which get updated by state changes.
  *
  * @param account Chat account
@@ -98,7 +98,7 @@ account_switch_name_avatar_to_info(const struct GNUNET_CHAT_Account *account,
  */
 void
 account_remove_name_avatar_from_info(const struct GNUNET_CHAT_Account *account,
-			                               HdyAvatar *avatar);
+			                               AdwAvatar *avatar);
 
 /**
  * Updates the connected UI elements for a given

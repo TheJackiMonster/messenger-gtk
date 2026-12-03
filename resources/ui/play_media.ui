@@ -1,9 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated with glade 3.40.0
-
-Copyright (C) 2022‑‑2025 GNUnet e.V.
-
-GNUnet is free software: you can redistribute it and/or modify it
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Cambalache 1.0.3 -->
+<!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
 or (at your option) any later version.
@@ -16,300 +13,160 @@ Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-SPDX-License-Identifier: AGPL3.0-or-later
-Author: Tobias Frisch
-
--->
+SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
-  <requires lib="gtk+" version="3.24"/>
-  <requires lib="libhandy" version="1.2"/>
-  <object class="GtkAdjustment" id="timeline_adjustment">
-    <property name="upper">100</property>
-    <property name="step-increment">1</property>
-    <property name="page-increment">10</property>
-  </object>
-  <object class="HdyWindow" id="play_media_window">
-    <property name="width-request">250</property>
-    <property name="height-request">250</property>
-    <property name="can-focus">False</property>
-    <property name="modal">True</property>
-    <property name="window-position">center-on-parent</property>
-    <property name="type-hint">dialog</property>
-    <child>
+  <!-- interface-name play_media.ui -->
+  <!-- interface-copyright Copyright (C) 2022‑‑2025 GNUnet e.V. -->
+  <!-- interface-authors Tobias Frisch -->
+  <requires lib="gtk" version="4.18"/>
+  <requires lib="libadwaita" version="1.7"/>
+  <object class="AdwWindow" id="play_media_window">
+    <property name="content">
       <object class="GtkBox">
-        <property name="visible">1</property>
         <property name="orientation">vertical</property>
         <child>
           <object class="GtkRevealer" id="header_revealer">
-            <property name="visible">1</property>
-            <property name="reveal-child">1</property>
-            <child>
-              <object class="HdyWindowHandle">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <child>
-                  <object class="HdyHeaderBar" id="title_bar">
-                    <property name="visible">True</property>
-                    <property name="can-focus">False</property>
-                    <property name="title" translatable="yes">Play Media</property>
-                    <property name="show-close-button">True</property>
-                    <child>
+            <property name="child">
+              <object class="GtkWindowHandle">
+                <property name="child">
+                  <object class="AdwHeaderBar">
+                    <child type="start">
                       <object class="GtkButton" id="back_button">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
-                        <property name="relief">none</property>
-                        <child>
-                          <object class="GtkImage">
-                            <property name="visible">1</property>
-                            <property name="icon-name">go-previous-symbolic</property>
-                          </object>
-                        </child>
+                        <property name="icon-name">go-previous-symbolic</property>
                       </object>
                     </child>
                   </object>
-                </child>
+                </property>
               </object>
-            </child>
+            </property>
+            <property name="reveal-child">True</property>
           </object>
         </child>
         <child>
-          <object class="HdyFlap" id="controls_flap">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="orientation">vertical</property>
-            <property name="flap-position">end</property>
-            <property name="modal">False</property>
-            <child type="content">
-              <object class="GtkStack" id="preview_stack">
-                <property name="visible">1</property>
+          <object class="GtkOverlay">
+            <property name="child">
+              <object class="GtkStack" id="media_stack">
                 <child>
-                  <object class="GtkBox" id="video_box">
-                    <property name="visible">1</property>
-                    <property name="orientation">vertical</property>
-                  </object>
-                  <packing>
-                    <property name="name">page_video</property>
-                  </packing>
-                </child>
-                <child>
-                  <object class="GtkBox" id="fail_box">
-                    <property name="visible">1</property>
-                    <property name="halign">center</property>
-                    <property name="valign">center</property>
-                    <property name="orientation">vertical</property>
-                    <property name="spacing">8</property>
-                    <child>
-                      <object class="GtkImage">
-                        <property name="visible">1</property>
-                        <property name="pixel-size">64</property>
-                        <property name="icon-name">action-unavailable-symbolic</property>
-                        <property name="icon-size">3</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Video source invalid!</property>
-                      </object>
-                      <packing>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                  </object>
-                  <packing>
-                    <property name="name">page_fail</property>
-                    <property name="position">1</property>
-                  </packing>
-                </child>
-              </object>
-            </child>
-            <child type="separator">
-              <object class="GtkSeparator">
-                <property name="visible">1</property>
-              </object>
-            </child>
-            <child type="flap">
-              <object class="GtkBox">
-                <property name="visible">1</property>
-                <property name="orientation">vertical</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <property name="border-width">4</property>
-                    <property name="spacing">8</property>
-                    <child>
-                      <object class="GtkButton" id="play_pause_button">
-                        <property name="visible">1</property>
-                        <property name="sensitive">0</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
-                        <property name="relief">none</property>
-                        <child>
-                          <object class="GtkStack" id="play_symbol_stack">
-                            <property name="visible">1</property>
-                            <child>
-                              <object class="GtkImage">
-                                <property name="visible">1</property>
-                                <property name="sensitive">0</property>
-                                <property name="icon-name">media-playback-start-symbolic</property>
-                              </object>
-                              <packing>
-                                <property name="name">play_page</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkImage">
-                                <property name="visible">1</property>
-                                <property name="icon-name">media-playback-pause-symbolic</property>
-                              </object>
-                              <packing>
-                                <property name="name">pause_page</property>
-                                <property name="position">1</property>
-                              </packing>
-                            </child>
-                          </object>
-                        </child>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkVolumeButton" id="volume_button">
-                        <property name="visible">1</property>
-                        <property name="sensitive">0</property>
-                        <property name="can-focus">1</property>
-                        <property name="focus-on-click">0</property>
-                        <property name="receives-default">1</property>
-                        <property name="relief">none</property>
+                  <object class="GtkStackPage">
+                    <property name="child">
+                      <object class="GtkBox">
+                        <property name="halign">center</property>
                         <property name="orientation">vertical</property>
-                        <property name="icons">audio-volume-muted-symbolic
-audio-volume-high-symbolic
-audio-volume-low-symbolic
-audio-volume-medium-symbolic</property>
-                        <child internal-child="plus_button">
-                          <object class="GtkButton">
+                        <property name="spacing">4</property>
+                        <property name="valign">center</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="icon-name">dialog-warning-symbolic</property>
+                            <property name="icon-size">large</property>
+                            <property name="pixel-size">48</property>
                           </object>
                         </child>
-                        <child internal-child="minus_button">
-                          <object class="GtkButton">
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="justify">center</property>
+                            <property name="label">Something went wrong!</property>
                           </object>
                         </child>
                       </object>
-                      <packing>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
+                    </property>
+                    <property name="name">fail_page</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="child">
+                      <object class="GtkPicture" id="media_picture">
+                        <property name="alternative-text">Media Stream</property>
+                      </object>
+                    </property>
+                    <property name="name">media_page</property>
+                  </object>
+                </child>
+              </object>
+            </property>
+            <property name="vexpand">True</property>
+            <child type="overlay">
+              <object class="GtkRevealer" id="controls_revealer">
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
                     <child>
-                      <object class="HdyLeaflet">
-                        <property name="visible">True</property>
-                        <property name="can-focus">False</property>
-                        <property name="visible-child">timeline_scale</property>
-                        <property name="transition-type">slide</property>
+                      <object class="GtkBox">
+                        <property name="margin-bottom">4</property>
+                        <property name="margin-end">4</property>
+                        <property name="margin-start">4</property>
+                        <property name="margin-top">4</property>
+                        <property name="spacing">4</property>
                         <child>
-                          <object class="GtkLabel" id="timeline_label">
-                            <property name="width-request">80</property>
-                            <property name="visible">1</property>
-                            <property name="margin-end">4</property>
-                            <property name="label">0:00 / 0:00</property>
+                          <object class="GtkButton" id="play_pause_button">
+                            <property name="has-frame">False</property>
+                            <property name="icon-name">media-playback-start-symbolic</property>
+                            <property name="valign">center</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkVolumeButton" id="volume_button">
+                            <property name="valign">center</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkRevealer" id="timeline_revealer">
+                            <property name="child">
+                              <object class="GtkLabel" id="timeline_label">
+                                <property name="label">0:00 / 0:00</property>
+                              </object>
+                            </property>
+                            <property name="reveal-child">True</property>
+                            <property name="transition-type">slide-right</property>
+                            <property name="valign">center</property>
                           </object>
                         </child>
                         <child>
                           <object class="GtkScale" id="timeline_scale">
-                            <property name="width-request">100</property>
-                            <property name="visible">1</property>
-                            <property name="sensitive">0</property>
-                            <property name="can-focus">1</property>
-                            <property name="margin-start">4</property>
-                            <property name="hexpand">1</property>
-                            <property name="adjustment">timeline_adjustment</property>
-                            <property name="draw-value">0</property>
-                          </object>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="expand">1</property>
-                        <property name="position">3</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="fullscreen_button">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
-                        <property name="relief">none</property>
-                        <child>
-                          <object class="GtkStack" id="fullscreen_symbol_stack">
-                            <property name="visible">1</property>
-                            <child>
-                              <object class="GtkImage">
-                                <property name="visible">1</property>
-                                <property name="icon-name">view-fullscreen-symbolic</property>
+                            <property name="adjustment">
+                              <object class="GtkAdjustment">
+                                <property name="page-increment">10.0</property>
+                                <property name="step-increment">1.0</property>
+                                <property name="upper">100.0</property>
                               </object>
-                              <packing>
-                                <property name="name">scale_up_page</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkImage">
-                                <property name="visible">1</property>
-                                <property name="icon-name">view-restore-symbolic</property>
-                              </object>
-                              <packing>
-                                <property name="name">scale_down_page</property>
-                                <property name="position">1</property>
-                              </packing>
-                            </child>
+                            </property>
+                            <property name="digits">0</property>
+                            <property name="hexpand">True</property>
+                            <property name="valign">center</property>
+                            <property name="value-pos">left</property>
                           </object>
                         </child>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">3</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="settings_button">
-                        <property name="visible">1</property>
-                        <property name="sensitive">0</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
-                        <property name="relief">none</property>
                         <child>
-                          <object class="GtkImage">
-                            <property name="visible">1</property>
-                            <property name="icon-name">preferences-other-symbolic</property>
+                          <object class="GtkButton" id="fullscreen_button">
+                            <property name="has-frame">False</property>
+                            <property name="icon-name">view-fullscreen-symbolic</property>
+                            <property name="valign">center</property>
                           </object>
                         </child>
                       </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">4</property>
-                      </packing>
                     </child>
                   </object>
-                  <packing>
-                    <property name="pack-type">end</property>
-                    <property name="position">1</property>
-                  </packing>
-                </child>
-                <child>
-                  <object class="GtkProgressBar" id="timeline_progress_bar">
-                    <property name="visible">1</property>
-                    <property name="margin-start">4</property>
-                    <property name="margin-end">4</property>
-                  </object>
-                  <packing>
-                    <property name="position">2</property>
-                  </packing>
-                </child>
+                </property>
+                <property name="hexpand">True</property>
+                <property name="reveal-child">True</property>
+                <property name="transition-type">slide-up</property>
+                <property name="valign">end</property>
+                <layout>
+                  <property name="measure">True</property>
+                </layout>
               </object>
             </child>
           </object>
-          <packing>
-            <property name="expand">1</property>
-            <property name="pack-type">end</property>
-            <property name="position">2</property>
-          </packing>
         </child>
+      </object>
+    </property>
+    <property name="modal">True</property>
+    <property name="title">Play Media</property>
+    <child>
+      <object class="AdwBreakpoint">
+        <!-- Custom object fragments -->
+        <condition>max-width: 400px</condition>
+        <setter object="timeline_revealer" property="reveal-child">False</setter>
       </object>
     </child>
   </object>

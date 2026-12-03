@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2024, 2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,6 +24,9 @@
 
 #include "chat_entry.h"
 
+#include <glib-2.0/glib.h>
+#include <gnunet/gnunet_chat_lib.h>
+
 #include "chat_title.h"
 #include "message.h"
 
@@ -31,9 +34,7 @@
 #include "../contact.h"
 #include "../discourse.h"
 #include "../ui.h"
-
-#include <glib-2.0/glib.h>
-#include <gnunet/gnunet_chat_lib.h>
+#include "../util.h"
 
 UI_CHAT_ENTRY_Handle*
 ui_chat_entry_new(MESSENGER_Application *app,
@@ -54,27 +55,27 @@ ui_chat_entry_new(MESSENGER_Application *app,
   );
 
   handle->entry_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "entry_box")
+    ui_builder_get_widget(handle->builder, "entry_box")
   );
 
-  handle->entry_avatar = HDY_AVATAR(
-    gtk_builder_get_object(handle->builder, "entry_avatar")
+  handle->entry_avatar = ADW_AVATAR(
+    ui_builder_get_widget(handle->builder, "entry_avatar")
   );
 
   handle->title_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "title_label")
+    ui_builder_get_widget(handle->builder, "title_label")
   );
 
   handle->timestamp_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "timestamp_label")
+    ui_builder_get_widget(handle->builder, "timestamp_label")
   );
 
   handle->text_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "text_label")
+    ui_builder_get_widget(handle->builder, "text_label")
   );
 
   handle->read_receipt_image = GTK_IMAGE(
-    gtk_builder_get_object(handle->builder, "read_receipt_image")
+    ui_builder_get_widget(handle->builder, "read_receipt_image")
   );
 
   GNUNET_CHAT_context_set_user_pointer(
@@ -102,7 +103,7 @@ _chat_entry_update_contact(UI_CHAT_ENTRY_Handle *handle,
     contact_remove_name_label_from_info(contact, handle->title_label);
     contact_remove_name_avatar_from_info(contact, handle->entry_avatar);
   }
-  
+
   if (contact)
   {
     contact_add_name_label_to_info(contact, handle->title_label);
@@ -133,7 +134,12 @@ ui_chat_entry_update(UI_CHAT_ENTRY_Handle *handle,
   _chat_entry_update_contact(handle, app, contact);
 
   if (contact)
-    icon = "avatar-default-symbolic";
+  {
+    if (GNUNET_YES == GNUNET_CHAT_contact_is_owned(contact))
+      icon = "accessories-text-editor-symbolic";
+    else
+      icon = "avatar-default-symbolic";
+  }
   else if (group)
   {
     const char *title = GNUNET_CHAT_group_get_name(group);
@@ -147,34 +153,23 @@ ui_chat_entry_update(UI_CHAT_ENTRY_Handle *handle,
     ui_avatar_set_text(handle->entry_avatar, title);
   }
 
-  hdy_avatar_set_icon_name(handle->entry_avatar, icon);
+  adw_avatar_set_icon_name(handle->entry_avatar, icon);
 
   if (!(handle->chat))
     return;
 
   ui_chat_update(handle->chat, app);
 
-  GList *rows = gtk_container_get_children(
-    GTK_CONTAINER(handle->chat->messages_listbox)
+  GtkWidget *last_row = gtk_widget_get_last_child(
+    GTK_WIDGET(handle->chat->messages_listbox)
   );
 
-  if (!rows)
+  if (!last_row)
     return;
 
-  UI_MESSAGE_Handle *last_message = NULL;
-  for (GList *row = rows; row; row = row->next)
-  {
-    UI_MESSAGE_Handle *message = (UI_MESSAGE_Handle*) g_object_get_qdata(
-      G_OBJECT(row->data), app->quarks.ui
-    );
-
-    if (!message)
-      continue;
-
-    last_message = message;
-  }
-
-  g_list_free(rows);
+  UI_MESSAGE_Handle *last_message = (UI_MESSAGE_Handle*) g_object_get_qdata(
+    G_OBJECT(last_row), app->quarks.ui
+  );
 
   if (!last_message)
     return;
@@ -286,20 +281,20 @@ ui_chat_entry_dispose(UI_CHAT_ENTRY_Handle *handle,
 
   ui->chat_entries = g_list_remove(ui->chat_entries, handle);
 
-  gtk_container_remove(
-    GTK_CONTAINER(ui->chats_listbox),
+  gtk_list_box_remove(
+    ui->chats_listbox,
     gtk_widget_get_parent(handle->entry_box)
   );
 
   _chat_entry_update_contact(handle, app, NULL);
 
-  gtk_container_remove(
-    GTK_CONTAINER(ui->chat_title_stack),
+  gtk_stack_remove(
+    ui->chat_title_stack,
     handle->chat->title->chat_title_box
   );
 
-  gtk_container_remove(
-    GTK_CONTAINER(ui->chats_stack),
+  gtk_stack_remove(
+    ui->chats_stack,
     handle->chat->chat_box
   );
 

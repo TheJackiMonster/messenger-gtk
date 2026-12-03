@@ -44,15 +44,15 @@ ui_account_entry_new(MESSENGER_Application *app)
   );
 
   handle->entry_box = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "entry_box")
+    ui_builder_get_widget(handle->builder, "entry_box")
   );
 
-  handle->entry_avatar = HDY_AVATAR(
-    gtk_builder_get_object(handle->builder, "entry_avatar")
+  handle->entry_avatar = ADW_AVATAR(
+    ui_builder_get_widget(handle->builder, "entry_avatar")
   );
 
   handle->entry_label = GTK_LABEL(
-    gtk_builder_get_object(handle->builder, "entry_label")
+    ui_builder_get_widget(handle->builder, "entry_label")
   );
 
   return handle;

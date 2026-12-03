@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -26,6 +26,8 @@
 
 #include <glib-2.0/glib.h>
 #include <gnunet/gnunet_chat_lib.h>
+#include <libadwaita-1/adwaita.h>
+#include <string.h>
 
 #include "account_entry.h"
 #include "discourse_panel.h"
@@ -35,8 +37,6 @@
 #include "../request.h"
 #include "../ui.h"
 #include "../util.h"
-
-#include <string.h>
 
 static void
 handle_back_button_click(UNUSED GtkButton *button,
@@ -54,26 +54,10 @@ handle_details_button_click(UNUSED GtkButton *button,
 {
   g_assert(user_data);
 
-  HdyFlap *flap = HDY_FLAP(user_data);
+  AdwOverlaySplitView *overlay = ADW_OVERLAY_SPLIT_VIEW(user_data);
 
-  hdy_flap_set_reveal_flap(flap, !hdy_flap_get_reveal_flap(flap));
-}
-
-static void
-handle_details_folded(GObject* object,
-                      GParamSpec* pspec,
-                      gpointer user_data)
-{
-  g_assert((object) && (pspec) && (user_data));
-
-  HdyFlap* flap = HDY_FLAP(object);
-  UI_DISCOURSE_Handle *handle = (UI_DISCOURSE_Handle*) user_data;
-
-  const gboolean revealed = hdy_flap_get_reveal_flap(flap);
-
-  gtk_widget_set_sensitive(
-    GTK_WIDGET(handle->back_button),
-    !revealed
+  adw_overlay_split_view_set_show_sidebar(
+    overlay, !adw_overlay_split_view_get_show_sidebar(overlay)
   );
 }
 
@@ -82,10 +66,12 @@ _update_microphone_icon(UI_DISCOURSE_Handle *handle)
 {
   g_assert(handle);
 
-  if (handle->muted)
-    gtk_stack_set_visible_child(handle->microphone_stack, handle->microphone_off_icon);
-  else
-    gtk_stack_set_visible_child(handle->microphone_stack, handle->microphone_on_icon);
+  gtk_button_set_icon_name(
+    handle->microphone_button,
+    handle->muted?
+      "microphone-sensitivity-muted-symbolic" :
+      "microphone-sensitivity-high-symbolic"
+  );
 }
 
 static void
@@ -271,7 +257,7 @@ _update_call_button(UI_DISCOURSE_Handle *handle)
 {
   g_assert(handle);
 
-  if (((handle->voice_discourse) && 
+  if (((handle->voice_discourse) &&
       (GNUNET_YES == GNUNET_CHAT_discourse_is_open(handle->voice_discourse))) ||
       ((handle->video_discourse) &&
       (GNUNET_YES == GNUNET_CHAT_discourse_is_open(handle->video_discourse))))
@@ -317,7 +303,7 @@ handle_call_stop_button_click(UNUSED GtkButton *button,
     return;
 
   application_chat_lock(handle->app);
-  
+
   if (handle->voice_discourse)
   {
     GNUNET_CHAT_discourse_close(handle->voice_discourse);
@@ -367,13 +353,8 @@ ui_discourse_window_init(MESSENGER_Application *app,
     application_get_resource_path(app, "ui/discourse.ui")
   );
 
-  handle->window = HDY_WINDOW(
-    gtk_builder_get_object(handle->builder, "discourse_window")
-  );
-
-  gtk_window_set_position(
-    GTK_WINDOW(handle->window),
-    GTK_WIN_POS_CENTER_ON_PARENT
+  handle->window = ADW_WINDOW(
+    ui_builder_get_widget(handle->builder, "discourse_window")
   );
 
   gtk_window_set_transient_for(
@@ -381,12 +362,8 @@ ui_discourse_window_init(MESSENGER_Application *app,
     handle->parent
   );
 
-  handle->title_bar = HDY_HEADER_BAR(
-    gtk_builder_get_object(handle->builder, "title_bar")
-  );
-
   handle->back_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "back_button")
+    ui_builder_get_widget(handle->builder, "back_button")
   );
 
   g_signal_connect(
@@ -397,45 +374,30 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->details_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "details_button")
+    ui_builder_get_widget(handle->builder, "details_button")
   );
 
-  handle->details_flap = HDY_FLAP(
-    gtk_builder_get_object(handle->builder, "details_flap")
+  handle->details_overlay = ADW_OVERLAY_SPLIT_VIEW(
+    ui_builder_get_widget(handle->builder, "details_overlay")
   );
 
   g_signal_connect(
     handle->details_button,
     "clicked",
     G_CALLBACK(handle_details_button_click),
-    handle->details_flap
-  );
-
-  g_signal_connect(
-    handle->details_flap,
-    "notify::reveal-flap",
-    G_CALLBACK(handle_details_folded),
-    handle
+    handle->details_overlay
   );
 
   handle->discourse_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "discourse_stack")
-  );
-
-  handle->offline_page = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "offline_page")
-  );
-
-  handle->members_page = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "members_page")
+    ui_builder_get_widget(handle->builder, "discourse_stack")
   );
 
   handle->members_flowbox = GTK_FLOW_BOX(
-    gtk_builder_get_object(handle->builder, "members_flowbox")
+    ui_builder_get_widget(handle->builder, "members_flowbox")
   );
 
   handle->microphone_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "microphone_button")
+    ui_builder_get_widget(handle->builder, "microphone_button")
   );
 
   g_signal_connect(
@@ -446,15 +408,15 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->camera_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "camera_button")
+    ui_builder_get_widget(handle->builder, "camera_button")
   );
 
   handle->screen_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "screen_button")
+    ui_builder_get_widget(handle->builder, "screen_button")
   );
 
   handle->speakers_button = GTK_VOLUME_BUTTON(
-    gtk_builder_get_object(handle->builder, "speakers_button")
+    ui_builder_get_widget(handle->builder, "speakers_button")
   );
 
   g_signal_connect(
@@ -478,24 +440,12 @@ ui_discourse_window_init(MESSENGER_Application *app,
     handle
   );
 
-  handle->microphone_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "microphone_stack")
-  );
-
-  handle->microphone_on_icon = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "microphone_on_icon")
-  );
-
-  handle->microphone_off_icon = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "microphone_off_icon")
-  );
-
   handle->call_stack = GTK_STACK(
-    gtk_builder_get_object(handle->builder, "call_stack")
+    ui_builder_get_widget(handle->builder, "call_stack")
   );
 
   handle->call_start_button = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "call_start_button")
+    ui_builder_get_widget(handle->builder, "call_start_button")
   );
 
   g_signal_connect(
@@ -506,7 +456,7 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->call_stop_button = GTK_WIDGET(
-    gtk_builder_get_object(handle->builder, "call_stop_button")
+    ui_builder_get_widget(handle->builder, "call_stop_button")
   );
 
   g_signal_connect(
@@ -517,18 +467,18 @@ ui_discourse_window_init(MESSENGER_Application *app,
   );
 
   handle->close_details_button = GTK_BUTTON(
-    gtk_builder_get_object(handle->builder, "close_details_button")
+    ui_builder_get_widget(handle->builder, "close_details_button")
   );
 
   g_signal_connect(
     handle->close_details_button,
     "clicked",
     G_CALLBACK(handle_details_button_click),
-    handle->details_flap
+    handle->details_overlay
   );
 
   handle->contacts_listbox = GTK_LIST_BOX(
-    gtk_builder_get_object(handle->builder, "contacts_listbox")
+    ui_builder_get_widget(handle->builder, "contacts_listbox")
   );
 
   g_signal_connect(
@@ -538,7 +488,7 @@ ui_discourse_window_init(MESSENGER_Application *app,
     handle
   );
 
-  gtk_widget_show_all(GTK_WIDGET(handle->window));
+  gtk_widget_set_visible(GTK_WIDGET(handle->window), true);
 }
 
 static enum GNUNET_GenericReturnValue
@@ -584,7 +534,7 @@ append_group_contacts(void *cls,
 struct IterateDiscourseClosure {
   MESSENGER_Application *app;
   UI_DISCOURSE_Handle *handle;
-  GtkContainer *container;
+  GtkWidget *widget;
 };
 
 static enum GNUNET_GenericReturnValue
@@ -596,27 +546,35 @@ iterate_ui_discourse_update_discourse_members(void *cls,
     (struct IterateDiscourseClosure*) cls
   );
 
-  if (ui_find_qdata_in_container(closure->container, closure->app->quarks.data, contact))
+  if (ui_find_qdata_in_children_of_widget(closure->widget, closure->app->quarks.data, contact))
     return GNUNET_YES;
 
-  GtkFlowBox *flowbox = GTK_FLOW_BOX(closure->container);
+  GtkFlowBox *flowbox = GTK_FLOW_BOX(closure->widget);
 
   UI_DISCOURSE_PANEL_Handle* panel = ui_discourse_panel_new(closure->app);
   ui_discourse_panel_set_contact(panel, contact);
 
-  GtkWidget *parent = gtk_widget_get_parent(panel->panel_box);
-  if (parent)
-    gtk_container_remove(GTK_CONTAINER(parent), panel->panel_box);
-
-  gtk_flow_box_insert(flowbox, panel->panel_box, -1);
-
-  GtkFlowBoxChild *child = GTK_FLOW_BOX_CHILD(
-    gtk_widget_get_parent(panel->panel_box)
+  GtkFlowBoxChild *flow_box_child = GTK_FLOW_BOX_CHILD(
+    gtk_widget_get_parent(GTK_WIDGET(panel->panel_box))
   );
 
-  g_object_set_qdata(G_OBJECT(child), closure->app->quarks.data, contact);
+  if (flow_box_child)
+    gtk_flow_box_child_set_child(flow_box_child, NULL);
+
+  gtk_flow_box_append(flowbox, GTK_WIDGET(panel->panel_box));
+
+  flow_box_child = GTK_FLOW_BOX_CHILD(
+    gtk_widget_get_parent(GTK_WIDGET(panel->panel_box))
+  );
+
+  g_object_set_qdata(
+    G_OBJECT(flow_box_child),
+    closure->app->quarks.data,
+    contact
+  );
+
   g_object_set_qdata_full(
-    G_OBJECT(child),
+    G_OBJECT(flow_box_child),
     closure->app->quarks.ui,
     panel,
     (GDestroyNotify) ui_discourse_panel_delete
@@ -644,7 +602,7 @@ iterate_ui_discourse_update_context_discourses(void *cls,
 struct IterateDiscourseVideoClosure {
   MESSENGER_Application *app;
   UI_DISCOURSE_Handle *handle;
-  GList *children;
+  GtkWidget *first_child;
 };
 
 static enum GNUNET_GenericReturnValue
@@ -658,11 +616,9 @@ iterate_ui_discourse_update_discourse_video(void *cls,
     (struct IterateDiscourseVideoClosure*) cls
   );
 
-  GList *list = closure->children;
-  while (list)
+  GtkWidget *child = closure->first_child;
+  while (child)
   {
-    GtkFlowBoxChild *child = GTK_FLOW_BOX_CHILD(list->data);
-
     UI_DISCOURSE_PANEL_Handle* panel = (UI_DISCOURSE_PANEL_Handle*) (
       g_object_get_qdata(
         G_OBJECT(child),
@@ -673,26 +629,33 @@ iterate_ui_discourse_update_discourse_video(void *cls,
     if (contact != panel->contact)
       goto skip_child;
 
-    GtkContainer *parent = NULL;
+    GtkPicture *picture = NULL;
     if (closure->handle->context)
-      parent = GTK_CONTAINER(panel->video_box);
+      picture = panel->video_picture;
 
     const gboolean linked = discourse_link_widget(
       discourse,
       contact,
-      parent
+      picture
     );
 
-    if ((linked) && (discourse_is_active(discourse, contact)))
-      gtk_stack_set_visible_child(panel->panel_stack, panel->video_box);
-    else
-      gtk_stack_set_visible_child(panel->panel_stack, panel->avatar_box);
+    gtk_stack_set_visible_child_name(
+      panel->panel_stack,
+      (linked) && (discourse_is_active(discourse, contact))?
+      "video_page" : "avatar_page"
+    );
 
   skip_child:
-    list = g_list_next(list);
+    child = gtk_widget_get_next_sibling(child);
   }
 
   return GNUNET_YES;
+}
+
+static void
+_clear_from_flowbox(GtkWidget *widget, GtkFlowBox *flowbox)
+{
+  gtk_flow_box_remove(flowbox, widget);
 }
 
 static void
@@ -706,20 +669,21 @@ _discourse_update_members(UI_DISCOURSE_Handle *handle)
     append_discourses_members,
     &list
   );
-  
-  ui_clear_container_of_missing_qdata(
-    GTK_CONTAINER(handle->members_flowbox),
+
+  ui_clear_missing_qdata_in_children_of_widget(
+    GTK_WIDGET(handle->members_flowbox),
+    (GFunc) _clear_from_flowbox,
     handle->app->quarks.data,
     list
   );
 
+  gtk_stack_set_visible_child_name(
+    handle->discourse_stack,
+    list? "members_page" : "offline_page"
+  );
+
   if (list)
-  {
-    gtk_stack_set_visible_child(handle->discourse_stack, handle->members_page);
     g_list_free(list);
-  }
-  else
-    gtk_stack_set_visible_child(handle->discourse_stack, handle->offline_page);
 
   if (!(handle->context))
     return;
@@ -727,7 +691,7 @@ _discourse_update_members(UI_DISCOURSE_Handle *handle)
   struct IterateDiscourseClosure closure;
   closure.app = handle->app;
   closure.handle = handle;
-  closure.container = GTK_CONTAINER(handle->members_flowbox);
+  closure.widget = GTK_WIDGET(handle->members_flowbox);
 
   GNUNET_CHAT_context_iterate_discourses(
     handle->context,
@@ -735,22 +699,23 @@ _discourse_update_members(UI_DISCOURSE_Handle *handle)
     &closure
   );
 
-  list = gtk_container_get_children(GTK_CONTAINER(handle->members_flowbox));
-  if (list)
-  {
-    struct IterateDiscourseVideoClosure closure_video;
-    closure_video.app = handle->app;
-    closure_video.handle = handle;
-    closure_video.children = list;
+  GtkWidget *first = gtk_widget_get_first_child(
+    GTK_WIDGET(handle->members_flowbox)
+  );
 
-    GNUNET_CHAT_discourse_iterate_contacts(
-      handle->video_discourse,
-      iterate_ui_discourse_update_discourse_video,
-      &closure_video
-    );
+  if (!first)
+    return;
 
-    g_list_free(list);
-  }
+  struct IterateDiscourseVideoClosure closure_video;
+  closure_video.app = handle->app;
+  closure_video.handle = handle;
+  closure_video.first_child = first;
+
+  GNUNET_CHAT_discourse_iterate_contacts(
+    handle->video_discourse,
+    iterate_ui_discourse_update_discourse_video,
+    &closure_video
+  );
 }
 
 static enum GNUNET_GenericReturnValue
@@ -762,10 +727,10 @@ iterate_ui_discourse_update_group_contacts(void *cls,
     (struct IterateDiscourseClosure*) cls
   );
 
-  if (ui_find_qdata_in_container(closure->container, closure->app->quarks.data, contact))
+  if (ui_find_qdata_in_children_of_widget(closure->widget, closure->app->quarks.data, contact))
     return GNUNET_YES;
 
-  GtkListBox *listbox = GTK_LIST_BOX(closure->container);
+  GtkListBox *listbox = GTK_LIST_BOX(closure->widget);
   UI_ACCOUNT_ENTRY_Handle* entry = ui_account_entry_new(closure->app);
 
   ui_account_entry_set_contact(entry, contact);
@@ -788,6 +753,12 @@ iterate_ui_discourse_update_group_contacts(void *cls,
 }
 
 static void
+_clear_from_listbox(GtkWidget *widget, GtkListBox *listbox)
+{
+  gtk_list_box_remove(listbox, widget);
+}
+
+static void
 _discourse_update_contacts(UI_DISCOURSE_Handle *handle,
                            struct GNUNET_CHAT_Group* group)
 {
@@ -800,9 +771,10 @@ _discourse_update_contacts(UI_DISCOURSE_Handle *handle,
       append_group_contacts,
       &list
     );
-  
-  ui_clear_container_of_missing_qdata(
-    GTK_CONTAINER(handle->contacts_listbox),
+
+  ui_clear_missing_qdata_in_children_of_widget(
+    GTK_WIDGET(handle->contacts_listbox),
+    (GFunc) _clear_from_listbox,
     handle->app->quarks.data,
     list
   );
@@ -814,7 +786,8 @@ _discourse_update_contacts(UI_DISCOURSE_Handle *handle,
   {
     struct IterateDiscourseClosure closure;
     closure.app = handle->app;
-    closure.container = GTK_CONTAINER(handle->contacts_listbox);
+    closure.handle = handle;
+    closure.widget = GTK_WIDGET(handle->contacts_listbox);
 
     GNUNET_CHAT_group_iterate_contacts(
 	    group,

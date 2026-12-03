@@ -1,9 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated with glade 3.40.0
-
-Copyright (C) 2024‑‑2025 GNUnet e.V.
-
-GNUnet is free software: you can redistribute it and/or modify it
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Cambalache 1.0.3 -->
+<!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
 or (at your option) any later version.
@@ -16,66 +13,49 @@ Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-SPDX-License-Identifier: AGPL3.0-or-later
-Author: Tobias Frisch
-
--->
+SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
-  <requires lib="gtk+" version="3.24"/>
-  <object class="GtkBox" id="entry_box">
-    <property name="visible">1</property>
-    <property name="border-width">4</property>
-    <child>
-      <object class="GtkBox">
-        <property name="visible">1</property>
-        <property name="border-width">8</property>
-        <property name="orientation">vertical</property>
-        <child>
-          <object class="GtkImage" id="file_image">
-            <property name="visible">1</property>
-            <property name="icon-name">folder-documents-symbolic</property>
-            <property name="icon-size">3</property>
-          </object>
-          <packing>
-            <property name="expand">1</property>
-          </packing>
-        </child>
+  <!-- interface-name file_entry.ui -->
+  <!-- interface-copyright Copyright (C) 2024‑‑2025 GNUnet e.V. -->
+  <!-- interface-authors Tobias Frisch -->
+  <requires lib="gtk" version="4.18"/>
+  <object class="GtkCenterBox" id="entry_box">
+    <property name="center-widget">
+      <object class="GtkLabel" id="name_label">
+        <property name="ellipsize">end</property>
+        <property name="hexpand">True</property>
+        <property name="single-line-mode">True</property>
+        <property name="xalign">0.0</property>
       </object>
-    </child>
-    <child>
-      <object class="GtkBox">
-        <property name="visible">1</property>
-        <child>
-          <object class="GtkLabel" id="name_label">
-            <property name="visible">1</property>
-            <property name="ellipsize">end</property>
-            <property name="single-line-mode">1</property>
-            <property name="xalign">0</property>
-          </object>
-          <packing>
-            <property name="expand">1</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkLabel" id="size_label">
-            <property name="visible">1</property>
-            <property name="margin-end">4</property>
-            <property name="xalign">0</property>
-            <property name="yalign">1</property>
-            <attributes>
-              <attribute name="variant" value="all-small-caps"/>
-            </attributes>
-          </object>
-          <packing>
-            <property name="pack-type">end</property>
-            <property name="position">1</property>
-          </packing>
-        </child>
+    </property>
+    <property name="end-widget">
+      <object class="GtkLabel" id="size_label">
+        <property name="height-request">24</property>
+        <property name="margin-bottom">8</property>
+        <property name="margin-end">8</property>
+        <property name="margin-start">8</property>
+        <property name="margin-top">8</property>
+        <property name="single-line-mode">True</property>
+        <property name="valign">center</property>
+        <property name="xalign">0.0</property>
+        <property name="yalign">1.0</property>
+        <attributes>
+          <attribute name="variant" value="all-small-caps"/>
+        </attributes>
       </object>
-      <packing>
-        <property name="expand">1</property>
-        <property name="position">1</property>
-      </packing>
-    </child>
+    </property>
+    <property name="start-widget">
+      <object class="GtkImage" id="file_image">
+        <property name="halign">end</property>
+        <property name="icon-name">folder-documents-symbolic</property>
+        <property name="icon-size">large</property>
+        <property name="margin-bottom">8</property>
+        <property name="margin-end">8</property>
+        <property name="margin-start">8</property>
+        <property name="margin-top">8</property>
+        <property name="pixel-size">24</property>
+        <property name="valign">center</property>
+      </object>
+    </property>
   </object>
 </interface>

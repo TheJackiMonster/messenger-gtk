@@ -1,9 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated with glade 3.40.0
-
-Copyright (C) 2021‑‑2025 GNUnet e.V.
-
-GNUnet is free software: you can redistribute it and/or modify it
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Cambalache 1.0.3 -->
+<!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
 or (at your option) any later version.
@@ -16,134 +13,48 @@ Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-SPDX-License-Identifier: AGPL3.0-or-later
-Author: Tobias Frisch
-
--->
+SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
-  <requires lib="gtk+" version="3.24"/>
-  <requires lib="libhandy" version="1.2"/>
-  <object class="GtkListStore" id="delay_store">
-    <columns>
-      <!-- column-name name -->
-      <column type="gchararray"/>
-      <!-- column-name value -->
-      <column type="gulong"/>
-    </columns>
-    <data>
-      <row>
-        <col id="0" translatable="yes">Off</col>
-        <col id="1">0</col>
-      </row>
-      <row>
-        <col id="0" translatable="yes">4 weeks</col>
-        <col id="1">2419200</col>
-      </row>
-      <row>
-        <col id="0" translatable="yes">1 week</col>
-        <col id="1">604800</col>
-      </row>
-      <row>
-        <col id="0" translatable="yes">1 day</col>
-        <col id="1">86400</col>
-      </row>
-      <row>
-        <col id="0" translatable="yes">8 hours</col>
-        <col id="1">28800</col>
-      </row>
-      <row>
-        <col id="0" translatable="yes">1 hour</col>
-        <col id="1">3600</col>
-      </row>
-      <row>
-        <col id="0" translatable="yes">5 minutes</col>
-        <col id="1">300</col>
-      </row>
-      <row>
-        <col id="0" translatable="yes">30 seconds</col>
-        <col id="1">30</col>
-      </row>
-    </data>
-  </object>
-  <object class="HdyPreferencesWindow" id="settings_dialog">
-    <property name="can-focus">False</property>
-    <property name="title" translatable="yes">Settings</property>
-    <property name="modal">True</property>
-    <property name="window-position">center-on-parent</property>
-    <property name="type-hint">dialog</property>
+  <!-- interface-name settings.ui -->
+  <!-- interface-copyright Copyright (C) 2021‑‑2025 GNUnet e.V. -->
+  <!-- interface-authors Tobias Frisch -->
+  <requires lib="gio" version="2.44"/>
+  <requires lib="gtk" version="4.18"/>
+  <requires lib="libadwaita" version="1.7"/>
+  <object class="AdwPreferencesDialog" id="settings_dialog">
+    <property name="content-height">450</property>
+    <property name="title">Settings</property>
     <child>
-      <object class="HdyPreferencesPage">
-        <property name="visible">True</property>
-        <property name="can-focus">False</property>
+      <object class="AdwPreferencesPage">
         <property name="icon-name">preferences-system-symbolic</property>
-        <property name="title" translatable="yes">General</property>
+        <property name="name">general_page</property>
+        <property name="title">General</property>
         <child>
-          <object class="HdyPreferencesGroup">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="title" translatable="yes">System</property>
+          <object class="AdwPreferencesGroup">
+            <property name="title">System</property>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Start on login</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Start on login</property>
-                        <property name="ellipsize">end</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSwitch" id="start_on_login_switch">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
+              <object class="AdwSwitchRow" id="start_on_login_switch">
+                <property name="title">Start on login</property>
               </object>
             </child>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Run in background</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Run in background</property>
-                        <property name="ellipsize">end</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSwitch" id="run_in_background_switch">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
+              <object class="AdwSwitchRow" id="run_in_background_switch">
+                <property name="title">Run in background</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Notifications</property>
+            <child>
+              <object class="AdwSwitchRow" id="enable_notifications_switch">
+                <property name="title">Enable notifications</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="notification_sounds_switch">
+                <property name="title">Play notification sounds</property>
               </object>
             </child>
           </object>
@@ -151,308 +62,102 @@ Author: Tobias Frisch
       </object>
     </child>
     <child>
-      <object class="HdyPreferencesPage">
-        <property name="visible">True</property>
-        <property name="can-focus">False</property>
-        <property name="icon-name">preferences-system-notifications-symbolic</property>
-        <property name="title" translatable="yes">Notifications</property>
-        <child>
-          <object class="HdyPreferencesGroup">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="title" translatable="yes">Notifications</property>
-            <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="title" translatable="yes">Enable notifications</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Enable notifications</property>
-                        <property name="ellipsize">end</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSwitch" id="enable_notifications_switch">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Play notification sounds</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Play notification sounds</property>
-                        <property name="ellipsize">end</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSwitch" id="notification_sounds_switch">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
-              </object>
-            </child>
-          </object>
-        </child>
-      </object>
-    </child>
-    <child>
-      <object class="HdyPreferencesPage">
-        <property name="visible">True</property>
-        <property name="can-focus">False</property>
+      <object class="AdwPreferencesPage">
         <property name="icon-name">preferences-system-privacy-symbolic</property>
-        <property name="title" translatable="yes">Privacy</property>
+        <property name="name">privacy_page</property>
+        <property name="title">Privacy</property>
         <child>
-          <object class="HdyPreferencesGroup">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="title" translatable="yes">Blocked</property>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Blocking</property>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <child>
+              <object class="AdwPreferencesRow">
+                <property name="child">
                   <object class="GtkBox">
-                    <property name="visible">1</property>
                     <property name="orientation">vertical</property>
                     <property name="spacing">2</property>
                     <child>
                       <object class="GtkLabel" id="blocked_label">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">%u blocked contacts</property>
-                        <style>
-                          <class name="settings-entry"/>
-                        </style>
+                        <property name="css-classes">settings-entry</property>
+                        <property name="label">%u blocked contacts</property>
                       </object>
                     </child>
                     <child>
                       <object class="GtkScrolledWindow" id="blocked_scrolled_window">
-                        <property name="name">0</property>
-                        <property name="can-focus">1</property>
-                        <property name="propagate-natural-height">1</property>
-                        <child>
+                        <property name="child">
                           <object class="GtkViewport">
-                            <property name="visible">1</property>
-                            <child>
+                            <property name="child">
                               <object class="GtkListBox" id="blocked_listbox">
-                                <property name="visible">1</property>
                                 <property name="selection-mode">none</property>
-                                <property name="activate-on-single-click">0</property>
                               </object>
-                            </child>
+                            </property>
                           </object>
-                        </child>
+                        </property>
+                        <property name="margin-bottom">4</property>
+                        <property name="margin-end">4</property>
+                        <property name="margin-start">4</property>
                       </object>
-                      <packing>
-                        <property name="expand">1</property>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
                     </child>
                   </object>
-                </child>
+                </property>
+                <property name="title">Blocked contacts</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesRow">
+                <property name="child">
+                  <object class="GtkButton" id="unblock_all_button">
+                    <property name="css-classes">settings-entry
+constructive-action</property>
+                    <property name="halign">end</property>
+                    <property name="label">Unblock all contacts</property>
+                  </object>
+                </property>
+                <property name="title">Unblock all contacts</property>
               </object>
             </child>
           </object>
         </child>
         <child>
-          <object class="HdyPreferencesGroup">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="title" translatable="yes">Messaging</property>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Messaging</property>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Send read receipts</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Send read receipts</property>
-                        <property name="ellipsize">end</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSwitch" id="read_receipts_switch">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
+              <object class="AdwSwitchRow" id="read_receipts_switch">
+                <property name="title">Send read receipts</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="auto_delete_combo_box">
+                <property name="model">
+                  <object class="GListStore" id="delay_list_store"/>
+                </property>
+                <property name="subtitle">Configure a delay after which sent messages get deleted.</property>
+                <property name="title">Delete messages automatically</property>
               </object>
             </child>
           </object>
         </child>
         <child>
-          <object class="HdyPreferencesGroup">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="title" translatable="yes">Disappearing messages</property>
+          <object class="AdwPreferencesGroup">
+            <property name="title">History</property>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Delete messages automatically</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Delete messages automatically</property>
-                        <property name="ellipsize">end</property>
-                        <property name="xalign">0</property>
-                      </object>
-                      <packing>
-                        <property name="expand">1</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkComboBox" id="auto_delete_combo_box">
-                        <property name="visible">1</property>
-                        <property name="model">delay_store</property>
-                        <property name="active">0</property>
-                        <child>
-                          <object class="GtkCellRendererText"/>
-                          <attributes>
-                            <attribute name="text">0</attribute>
-                          </attributes>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
-              </object>
-            </child>
-          </object>
-        </child>
-        <child>
-          <object class="HdyPreferencesGroup">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="title" translatable="yes">History</property>
-            <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Clear history automatically</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Clear history automatically</property>
-                        <property name="ellipsize">end</property>
-                        <property name="xalign">0</property>
-                      </object>
-                      <packing>
-                        <property name="expand">1</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkComboBox">
-                        <property name="visible">1</property>
-                        <property name="sensitive">0</property>
-                        <property name="model">delay_store</property>
-                        <property name="active">0</property>
-                        <child>
-                          <object class="GtkCellRendererText"/>
-                          <attributes>
-                            <attribute name="text">0</attribute>
-                          </attributes>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
+              <object class="AdwComboRow" id="auto_clear_history_combo_box">
+                <property name="model">delay_list_store</property>
+                <property name="subtitle">Configure a delay after which all messages get deleted.</property>
+                <property name="title">Clear history automatically</property>
               </object>
             </child>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Clear all history</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkButton">
-                        <property name="label" translatable="yes">Clear all history</property>
-                        <property name="visible">1</property>
-                        <property name="sensitive">0</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
-                        <style>
-                          <class name="delete-button"/>
-                        </style>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
+              <object class="AdwPreferencesRow">
+                <property name="child">
+                  <object class="GtkButton" id="clear_history_button">
+                    <property name="css-classes">settings-entry
+delete-button
+destructive-action</property>
+                    <property name="halign">end</property>
+                    <property name="label">Clear all history</property>
                   </object>
-                </child>
+                </property>
+                <property name="title">Clear all history</property>
               </object>
             </child>
           </object>
@@ -460,359 +165,100 @@ Author: Tobias Frisch
       </object>
     </child>
     <child>
-      <object class="HdyPreferencesPage">
-        <property name="visible">True</property>
-        <property name="can-focus">False</property>
+      <object class="AdwPreferencesPage">
         <property name="icon-name">preferences-system-network-symbolic</property>
-        <property name="title" translatable="yes">Network</property>
+        <property name="name">network_page</property>
+        <property name="title">Network</property>
         <child>
-          <object class="HdyPreferencesGroup">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="title" translatable="yes">Invitations</property>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Invitations</property>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Accept invitations automatically</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Accept invitations automatically</property>
-                        <property name="ellipsize">end</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSwitch" id="auto_accept_invitations_switch">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
+              <object class="AdwSwitchRow" id="auto_accept_invitations_switch">
+                <property name="title">Accept invitations automatically</property>
               </object>
             </child>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Delete invitations automatically</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Delete invitations automatically</property>
-                        <property name="ellipsize">end</property>
-                        <property name="xalign">0</property>
-                      </object>
-                      <packing>
-                        <property name="expand">1</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkComboBox" id="delete_invitations_combo_box">
-                        <property name="visible">1</property>
-                        <property name="model">delay_store</property>
-                        <property name="active">0</property>
-                        <child>
-                          <object class="GtkCellRendererText"/>
-                          <attributes>
-                            <attribute name="text">0</attribute>
-                          </attributes>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
+              <object class="AdwComboRow" id="delete_invitations_combo_box">
+                <property name="model">delay_list_store</property>
+                <property name="title">Delete invitations automatically</property>
               </object>
             </child>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Delete all invitations</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkButton" id="delete_invitations_button">
-                        <property name="label" translatable="yes">Delete all invitations</property>
-                        <property name="visible">1</property>
-                        <property name="sensitive">0</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
-                        <style>
-                          <class name="delete-button"/>
-                        </style>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
+              <object class="AdwPreferencesRow">
+                <property name="child">
+                  <object class="GtkButton" id="delete_invitations_button">
+                    <property name="css-classes">settings-entry
+delete-button
+destructive-action</property>
+                    <property name="halign">end</property>
+                    <property name="label">Delete all invitations</property>
                   </object>
-                </child>
+                </property>
+                <property name="title">Delete all invitations</property>
               </object>
             </child>
           </object>
         </child>
         <child>
-          <object class="HdyPreferencesGroup">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="title" translatable="yes">Files</property>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Files</property>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Accept files automatically</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Accept files automatically</property>
-                        <property name="ellipsize">end</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSwitch" id="auto_accept_files_switch">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
+              <object class="AdwSwitchRow" id="auto_accept_files_switch">
+                <property name="title">Accept files automatically</property>
               </object>
             </child>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Download folder</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Download folder</property>
-                        <property name="ellipsize">end</property>
-                        <property name="xalign">0</property>
-                      </object>
-                      <packing>
-                        <property name="expand">1</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkFileChooserButton" id="download_folder_button">
-                        <property name="visible">1</property>
-                        <property name="sensitive">0</property>
-                        <property name="title" translatable="yes">Select download folder</property>
-                      </object>
-                      <packing>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
+              <object class="AdwComboRow" id="delete_files_combo_box">
+                <property name="model">delay_list_store</property>
+                <property name="title">Delete files automatically</property>
               </object>
             </child>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Delete files automatically</property>
-                <child>
+              <object class="AdwPreferencesRow">
+                <property name="child">
                   <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Delete files automatically</property>
-                        <property name="ellipsize">end</property>
-                        <property name="xalign">0</property>
-                      </object>
-                      <packing>
-                        <property name="expand">1</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkComboBox" id="delete_files_combo_box">
-                        <property name="visible">1</property>
-                        <property name="model">delay_store</property>
-                        <property name="active">0</property>
-                        <child>
-                          <object class="GtkCellRendererText"/>
-                          <attributes>
-                            <attribute name="text">0</attribute>
-                          </attributes>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Delete all files</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <property name="spacing">2</property>
-                    <child>
-                      <object class="GtkButton" id="delete_files_button">
-                        <property name="label" translatable="yes">Delete all files</property>
-                        <property name="visible">1</property>
-                        <property name="sensitive">0</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
-                        <style>
-                          <class name="delete-button"/>
-                        </style>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                      </packing>
-                    </child>
+                    <property name="css-classes">settings-entry</property>
+                    <property name="halign">end</property>
+                    <property name="spacing">6</property>
                     <child>
                       <object class="GtkButton" id="show_files_button">
-                        <property name="label" translatable="yes">Show all files</property>
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
+                        <property name="label">Show all files</property>
                       </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
                     </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
+                    <child>
+                      <object class="GtkButton" id="delete_files_button">
+                        <property name="css-classes">delete-button
+destructive-action</property>
+                        <property name="label">Delete all files</property>
+                      </object>
+                    </child>
                   </object>
-                </child>
+                </property>
               </object>
             </child>
           </object>
         </child>
         <child>
-          <object class="HdyPreferencesGroup">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="title" translatable="yes">Chats</property>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Chats</property>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Leave chats automatically</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkLabel">
-                        <property name="visible">1</property>
-                        <property name="label" translatable="yes">Leave chats automatically</property>
-                        <property name="ellipsize">end</property>
-                        <property name="xalign">0</property>
-                      </object>
-                      <packing>
-                        <property name="expand">1</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkComboBox" id="leave_chats_combo_box">
-                        <property name="visible">1</property>
-                        <property name="model">delay_store</property>
-                        <property name="active">0</property>
-                        <child>
-                          <object class="GtkCellRendererText"/>
-                          <attributes>
-                            <attribute name="text">0</attribute>
-                          </attributes>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
-                  </object>
-                </child>
+              <object class="AdwComboRow" id="leave_chats_combo_box">
+                <property name="model">delay_list_store</property>
+                <property name="title">Leave chats automatically</property>
               </object>
             </child>
             <child>
-              <object class="HdyPreferencesRow">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="title" translatable="yes">Leave all chats</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <child>
-                      <object class="GtkButton" id="leave_chats_button">
-                        <property name="label" translatable="yes">Leave all chats</property>
-                        <property name="visible">1</property>
-                        <property name="sensitive">0</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
-                        <style>
-                          <class name="delete-button"/>
-                        </style>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                    <style>
-                      <class name="settings-entry"/>
-                    </style>
+              <object class="AdwPreferencesRow">
+                <property name="child">
+                  <object class="GtkButton" id="leave_chats_button">
+                    <property name="css-classes">settings-entry
+delete-button
+destructive-action</property>
+                    <property name="halign">end</property>
+                    <property name="label">Leave all chats</property>
                   </object>
-                </child>
+                </property>
+                <property name="title">Leave all chats</property>
               </object>
             </child>
           </object>

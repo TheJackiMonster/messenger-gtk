@@ -1,9 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated with glade 3.40.0 
-
-Copyright (C) 2021‑‑2025 GNUnet e.V.
-
-GNUnet is free software: you can redistribute it and/or modify it
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Cambalache 1.0.3 -->
+<!--GNUnet is free software: you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published
 by the Free Software Foundation, either version 3 of the License,
 or (at your option) any later version.
@@ -16,229 +13,157 @@ Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-SPDX-License-Identifier: AGPL3.0-or-later
-Author: Tobias Frisch
-
--->
+SPDX-License-Identifier: AGPL3.0-or-later-->
 <interface>
-  <requires lib="gtk+" version="3.24"/>
+  <!-- interface-name message_content.ui -->
+  <!-- interface-copyright Copyright (C) 2021‑‑2025 GNUnet e.V. -->
+  <!-- interface-authors Tobias Frisch -->
+  <requires lib="gtk" version="4.18"/>
   <object class="GtkBox" id="message_content_box">
-    <property name="visible">1</property>
+    <property name="css-classes">message-content</property>
     <property name="orientation">vertical</property>
     <property name="spacing">4</property>
     <child>
+      <object class="GtkStack" id="content_stack">
+        <property name="vexpand">True</property>
+        <child>
+          <object class="GtkStackPage">
+            <property name="child">
+              <object class="GtkLabel" id="text_label">
+                <property name="max-width-chars">20</property>
+                <property name="wrap">True</property>
+                <property name="wrap-mode">word-char</property>
+                <property name="xalign">0.0</property>
+                <property name="yalign">1.0</property>
+              </object>
+            </property>
+            <property name="name">text_page</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="child">
+              <object class="GtkRevealer" id="file_revealer">
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="spacing">4</property>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="hexpand">True</property>
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">4</property>
+                        <property name="valign">end</property>
+                        <child>
+                          <object class="GtkLabel" id="filename_label">
+                            <property name="ellipsize">end</property>
+                            <property name="xalign">0.0</property>
+                            <property name="yalign">1.0</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkProgressBar" id="file_progress_bar"/>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="file_button">
+                        <property name="icon-name">folder-download-symbolic</property>
+                        <property name="valign">end</property>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+                <property name="transition-type">none</property>
+              </object>
+            </property>
+            <property name="name">file_page</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="child">
+              <object class="GtkPicture" id="preview_picture"/>
+            </property>
+            <property name="name">preview_page</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="child">
+              <object class="GtkRevealer" id="media_revealer">
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">4</property>
+                    <child>
+                      <object class="GtkImage" id="media_type_image">
+                        <property name="icon-name">video-x-generic-symbolic</property>
+                        <property name="icon-size">large</property>
+                        <property name="margin-bottom">24</property>
+                        <property name="margin-end">24</property>
+                        <property name="margin-start">24</property>
+                        <property name="margin-top">24</property>
+                        <property name="pixel-size">32</property>
+                        <property name="vexpand">True</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="spacing">4</property>
+                        <child>
+                          <object class="GtkBox">
+                            <property name="hexpand">True</property>
+                            <property name="orientation">vertical</property>
+                            <property name="spacing">4</property>
+                            <property name="width-request">200</property>
+                            <child>
+                              <object class="GtkLabel" id="media_label">
+                                <property name="ellipsize">end</property>
+                                <property name="xalign">0.0</property>
+                                <property name="yalign">1.0</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkProgressBar" id="media_progress_bar"/>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="media_button">
+                            <property name="has-frame">False</property>
+                            <property name="icon-name">media-playback-start-symbolic</property>
+                            <property name="valign">end</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+            <property name="name">media_page</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
       <object class="GtkBox">
-        <property name="visible">1</property>
+        <property name="halign">end</property>
         <property name="spacing">4</property>
+        <child>
+          <object class="GtkLabel" id="timestamp_label">
+            <property name="css-classes">timestamp-label</property>
+            <attributes>
+              <attribute name="weight" value="ultralight"/>
+            </attributes>
+          </object>
+        </child>
         <child>
           <object class="GtkImage" id="read_receipt_image">
             <property name="icon-name">mail-mark-notjunk-symbolic</property>
           </object>
-          <packing>
-            <property name="pack-type">end</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkLabel" id="timestamp_label">
-            <property name="visible">1</property>
-            <attributes>
-              <attribute name="weight" value="ultralight"/>
-            </attributes>
-            <style>
-              <class name="timestamp-label"/>
-            </style>
-          </object>
-          <packing>
-            <property name="pack-type">end</property>
-            <property name="position">1</property>
-          </packing>
         </child>
       </object>
-      <packing>
-        <property name="pack-type">end</property>
-      </packing>
     </child>
-    <child>
-      <object class="GtkStack" id="content_stack">
-        <property name="visible">1</property>
-        <child>
-          <object class="GtkLabel" id="text_label">
-            <property name="visible">1</property>
-            <property name="wrap">1</property>
-            <property name="max-width-chars">64</property>
-            <property name="xalign">0</property>
-            <property name="yalign">1</property>
-          </object>
-          <packing>
-            <property name="name">text_page</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkRevealer" id="file_revealer">
-            <property name="visible">1</property>
-            <property name="transition-type">none</property>
-            <child>
-              <object class="GtkBox">
-                <property name="visible">1</property>
-                <property name="spacing">4</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <property name="orientation">vertical</property>
-                    <property name="spacing">4</property>
-                    <child>
-                      <object class="GtkLabel" id="filename_label">
-                        <property name="visible">1</property>
-                        <property name="xalign">0</property>
-                        <property name="yalign">1</property>
-                      </object>
-                      <packing>
-                        <property name="expand">1</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkProgressBar" id="file_progress_bar">
-                        <property name="visible">1</property>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                  </object>
-                  <packing>
-                    <property name="expand">1</property>
-                  </packing>
-                </child>
-                <child>
-                  <object class="GtkButton" id="file_button">
-                    <property name="visible">1</property>
-                    <property name="can-focus">1</property>
-                    <property name="receives-default">1</property>
-                    <property name="valign">end</property>
-                    <property name="relief">none</property>
-                    <child>
-                      <object class="GtkImage" id="file_status_image">
-                        <property name="visible">1</property>
-                        <property name="icon-name">folder-download-symbolic</property>
-                      </object>
-                    </child>
-                  </object>
-                  <packing>
-                    <property name="pack-type">end</property>
-                    <property name="position">1</property>
-                  </packing>
-                </child>
-              </object>
-            </child>
-          </object>
-          <packing>
-            <property name="name">file_page</property>
-            <property name="position">1</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkDrawingArea" id="preview_drawing_area">
-            <property name="visible">1</property>
-          </object>
-          <packing>
-            <property name="name">preview_page</property>
-            <property name="position">2</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkRevealer" id="media_revealer">
-            <property name="visible">1</property>
-            <property name="transition-type">none</property>
-            <child>
-              <object class="GtkBox">
-                <property name="visible">1</property>
-                <property name="orientation">vertical</property>
-                <property name="spacing">4</property>
-                <child>
-                  <object class="GtkImage" id="media_type_image">
-                    <property name="visible">1</property>
-                    <property name="xpad">24</property>
-                    <property name="ypad">24</property>
-                    <property name="icon-name">video-x-generic-symbolic</property>
-                    <property name="icon-size">5</property>
-                  </object>
-                  <packing>
-                    <property name="expand">1</property>
-                  </packing>
-                </child>
-                <child>
-                  <object class="GtkBox">
-                    <property name="visible">1</property>
-                    <property name="spacing">4</property>
-                    <child>
-                      <object class="GtkBox">
-                        <property name="visible">1</property>
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">4</property>
-                        <child>
-                          <object class="GtkLabel" id="media_label">
-                            <property name="visible">1</property>
-                            <property name="xalign">0</property>
-                            <property name="yalign">1</property>
-                          </object>
-                          <packing>
-                            <property name="expand">1</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkProgressBar" id="media_progress_bar">
-                            <property name="visible">1</property>
-                          </object>
-                          <packing>
-                            <property name="pack-type">end</property>
-                            <property name="position">1</property>
-                          </packing>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="expand">1</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="media_button">
-                        <property name="visible">1</property>
-                        <property name="can-focus">1</property>
-                        <property name="receives-default">1</property>
-                        <property name="relief">none</property>
-                        <child>
-                          <object class="GtkImage">
-                            <property name="visible">1</property>
-                            <property name="icon-name">media-playback-start-symbolic</property>
-                          </object>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="pack-type">end</property>
-                        <property name="position">1</property>
-                      </packing>
-                    </child>
-                  </object>
-                  <packing>
-                    <property name="position">1</property>
-                  </packing>
-                </child>
-              </object>
-            </child>
-          </object>
-          <packing>
-            <property name="name">media_page</property>
-            <property name="position">3</property>
-          </packing>
-        </child>
-      </object>
-      <packing>
-        <property name="expand">1</property>
-        <property name="position">1</property>
-      </packing>
-    </child>
-    <style>
-      <class name="message-content"/>
-    </style>
   </object>
 </interface>

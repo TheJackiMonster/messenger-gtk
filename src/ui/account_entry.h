@@ -38,7 +38,7 @@ typedef struct UI_ACCOUNT_ENTRY_Handle
 
   GtkWidget *entry_box;
 
-  HdyAvatar *entry_avatar;
+  AdwAvatar *entry_avatar;
   GtkLabel *entry_label;
 } UI_ACCOUNT_ENTRY_Handle;
 

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024, 2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -28,6 +28,7 @@
 #include <pipewire/impl.h>
 
 #include "application.h"
+#include "util.h"
 
 static void
 on_core_done(void *data,
@@ -142,7 +143,7 @@ media_pw_init(MESSENGER_MediaInfo *media,
   else
     media->pw.core = NULL;
 
-  media->pw.registry = media->pw.core? 
+  media->pw.registry = media->pw.core?
     pw_core_get_registry(media->pw.core, PW_VERSION_REGISTRY, 0) : NULL;
 
   pw_map_init(&(media->pw.globals), 64, 16);
@@ -175,7 +176,7 @@ media_init_camera_capturing(MESSENGER_MediaInfo *media,
   if ((app->portal) && (xdp_portal_is_camera_present(app->portal)))
     fd = xdp_portal_open_pipewire_remote_for_camera(app->portal);
 #endif
-  
+
   media_pw_init(media, app, fd);
 }
 
@@ -293,7 +294,7 @@ iterate_global(void *obj,
     media_class,
     media_role
   );
-  
+
 	return 0;
 }
 

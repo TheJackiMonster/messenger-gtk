@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2022--2024 GNUnet e.V.
+   Copyright (C) 2022--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -41,15 +41,12 @@ typedef struct UI_DELETE_MESSAGES_Handle
   UI_DELETE_MESSAGES_Callback callback;
 
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwAlertDialog *dialog;
 
-  GtkListStore *delay_store;
+  GListStore *delay_store;
 
-  GtkComboBox *delay_combobox;
+  GtkDropDown *delay_dropdown;
   GtkCheckButton *hide_checkbox;
-
-  GtkButton *cancel_button;
-  GtkButton *confirm_button;
 } UI_DELETE_MESSAGES_Handle;
 
 /**
@@ -85,5 +82,12 @@ ui_delete_messages_dialog_link(UI_DELETE_MESSAGES_Handle *handle,
  */
 void
 ui_delete_messages_dialog_cleanup(UI_DELETE_MESSAGES_Handle *handle);
+
+void
+ui_delete_messages_dialog_open(UI_DELETE_MESSAGES_Handle *handle,
+                               GtkWindow *parent);
+
+void
+ui_delete_messages_dialog_close(UI_DELETE_MESSAGES_Handle *handle);
 
 #endif /* UI_DELETE_MESSAGES_H_ */

@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -27,26 +27,25 @@
 
 #include "messenger.h"
 
+#include <glycin-gtk4-2/glycin-gtk4.h>
+
 typedef struct UI_SEND_FILE_Handle
 {
-  GList *contact_entries;
+  GString *filename;
 
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
-  GtkDrawingArea *file_drawing_area;
-  GtkFileChooserButton *file_chooser_button;
-
-  gulong file_draw_signal;
-
-  GtkButton *cancel_button;
+  GtkPicture *file_picture;
+  GtkButton *file_button;
   GtkButton *send_button;
 
-  GdkPixbuf *image;
-  GdkPixbufAnimation *animation;
-  GdkPixbufAnimationIter *animation_iter;
+  GlyLoader *loader;
+  GlyImage *image;
+  GlyFrame *frame;
+  GdkPaintable *paintable;
 
-  guint redraw_animation;
+  guint animation_task;
 } UI_SEND_FILE_Handle;
 
 /**
@@ -80,5 +79,12 @@ ui_send_file_dialog_update(UI_SEND_FILE_Handle *handle,
  */
 void
 ui_send_file_dialog_cleanup(UI_SEND_FILE_Handle *handle);
+
+void
+ui_send_file_dialog_open(UI_SEND_FILE_Handle *handle,
+                         GtkWindow *parent);
+
+void
+ui_send_file_dialog_close(UI_SEND_FILE_Handle *handle);
 
 #endif /* UI_SEND_FILE_H_ */

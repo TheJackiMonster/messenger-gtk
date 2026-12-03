@@ -48,6 +48,7 @@
 }
 
 .chat-entry {
+	margin-right: 8px;
 	padding: 4px;
 }
 
@@ -62,6 +63,19 @@
 	color: mix(black, @theme_selected_fg_color, 0.8);
 }
 
+.constructive-action {
+	background-color: mix(@success_color, @theme_bg_color, 0.85);
+	color: @success_color;
+}
+
+.constructive-action:hover {
+	background-color: mix(@success_color, @theme_bg_color, 0.8);
+}
+
+.constructive-action:active {
+	background-color: mix(@success_color, @theme_bg_color, 0.7);
+}
+
 .success-action {
 	background-color: @success_color;
 }
@@ -72,6 +86,20 @@
 
 .chat-view {
 	border-bottom: 1px solid mix(black, @theme_bg_color, 0.6);
+}
+
+.info-box {
+	background-color: mix(@theme_bg_color, @theme_selected_bg_color, 0.4);
+	color: mix(@theme_fg_color, @info_fg_color, 0.2);
+}
+
+.warning-box {
+	background-color: mix(@theme_bg_color, @warning_bg_color, 0.2);
+	color: mix(@theme_fg_color, @warning_fg_color, 0.2);
+}
+
+.message-row-box {
+	margin-right: 16px;
 }
 
 .message-avatar {
@@ -118,11 +146,21 @@
 	font-size: 12px;
 }
 
+.send-button > button {
+	background-color: mix(@theme_bg_color, @theme_selected_bg_color, 0.8);
+	color: @theme_selected_fg_color;
+}
+
+.send-button:hover > button, .send-button > button:hover {
+	background-color: @theme_selected_bg_color;
+}
+
 .picker-switcher-bar {
-	border-bottom: 1px solid mix(black, @theme_bg_color, 0.6);
+	border-top: none;
 }
 
 .picker-switcher-box {
+	border-top: 1px solid mix(black, @theme_bg_color, 0.7);
 	padding: 0px 8px;
 }
 
@@ -143,4 +181,3 @@
 	margin-right: 8px;
 	margin-bottom: 4px;
 }
-

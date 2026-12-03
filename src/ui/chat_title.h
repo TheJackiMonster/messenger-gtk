@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -25,8 +25,8 @@
 #ifndef UI_CHAT_TITLE_H_
 #define UI_CHAT_TITLE_H_
 
-#include <gtk-3.0/gtk/gtk.h>
-#include <libhandy-1/handy.h>
+#include <gtk-4.0/gtk/gtk.h>
+#include <libadwaita-1/adwaita.h>
 
 #include <gnunet/gnunet_chat_lib.h>
 
@@ -50,11 +50,11 @@ typedef struct UI_CHAT_TITLE_Handle
   GtkWidget *title_box;
   GtkWidget *selection_box;
 
-  HdyAvatar *chat_avatar;
+  AdwAvatar *chat_avatar;
   GtkLabel *chat_title;
   GtkLabel *chat_subtitle;
 
-  GtkButton *chat_load_button;
+  GtkMenuButton *chat_load_button;
   GtkPopover *chat_load_popover;
   GtkListBox *chat_load_listbox;
 

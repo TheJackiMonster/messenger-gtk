@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -30,11 +30,9 @@
 typedef struct UI_FILES_Handle
 {
   GtkBuilder *builder;
-  GtkDialog *dialog;
+  AdwDialog *dialog;
 
-  GtkStack *dialog_stack;
-  GtkWidget *list_box;
-  GtkWidget *info_box;
+  GtkStack *files_stack;
 
   GtkSearchEntry *file_search_entry;
   GtkListBox *files_listbox;
@@ -44,12 +42,7 @@ typedef struct UI_FILES_Handle
   GtkButton *delete_file_button;
   GtkButton *play_pause_button;
 
-  GtkStack *play_icon_stack;
-  GtkWidget *play_icon_image;
-  GtkWidget *pause_icon_image;
-
   GtkButton *back_button;
-  GtkButton *close_button;
 } UI_FILES_Handle;
 
 /**
@@ -71,5 +64,12 @@ ui_files_dialog_init(MESSENGER_Application *app,
  */
 void
 ui_files_dialog_cleanup(UI_FILES_Handle *handle);
+
+void
+ui_files_dialog_open(UI_FILES_Handle *handle,
+                     GtkWindow *parent);
+
+void
+ui_files_dialog_close(UI_FILES_Handle *handle);
 
 #endif /* UI_FILES_H_ */

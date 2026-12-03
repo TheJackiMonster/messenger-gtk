@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2021--2024 GNUnet e.V.
+   Copyright (C) 2021--2025 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -41,7 +41,7 @@ typedef struct UI_CHAT_ENTRY_Handle
 
   GtkWidget *entry_box;
 
-  HdyAvatar *entry_avatar;
+  AdwAvatar *entry_avatar;
 
   GtkLabel *title_label;
   GtkLabel *timestamp_label;

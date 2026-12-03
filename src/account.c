@@ -1,6 +1,6 @@
 /*
    This file is part of GNUnet.
-   Copyright (C) 2024 GNUnet e.V.
+   Copyright (C) 2024--2026 GNUnet e.V.
 
    GNUnet is free software: you can redistribute it and/or modify it
    under the terms of the GNU Affero General Public License as published
@@ -24,12 +24,12 @@
 
 #include "account.h"
 
-#include "contact.h"
-#include "ui.h"
-
 #include <gnunet/gnunet_chat_lib.h>
 #include <gnunet/gnunet_common.h>
 #include <string.h>
+
+#include "ui.h"
+#include "util.h"
 
 static GList *infos = NULL;
 
@@ -43,8 +43,8 @@ account_create_info(struct GNUNET_CHAT_Account *account)
 
   info->account = account;
 
-  info->icon_file = NULL;
-  info->icon = NULL;
+  info->texture_file = NULL;
+  info->texture = NULL;
   info->task = 0;
 
   info->name_avatars = NULL;
@@ -68,11 +68,11 @@ _destroy_account_info(gpointer data)
   if (info->task)
     util_source_remove(info->task);
 
-  if (info->icon)
-    g_object_unref(info->icon);
+  if (info->texture)
+    g_object_unref(info->texture);
 
-  if (info->icon_file)
-    g_object_unref(info->icon_file);
+  if (info->texture_file)
+    g_object_unref(info->texture_file);
 
   GNUNET_CHAT_account_set_user_pointer(info->account, NULL);
 
@@ -108,7 +108,7 @@ account_cleanup_infos()
 
 void
 account_add_name_avatar_to_info(const struct GNUNET_CHAT_Account *account,
-                                HdyAvatar *avatar)
+                                AdwAvatar *avatar)
 {
   g_assert(avatar);
 
@@ -120,14 +120,14 @@ account_add_name_avatar_to_info(const struct GNUNET_CHAT_Account *account,
   const char *name = GNUNET_CHAT_account_get_name(account);
 
   ui_avatar_set_text(avatar, name);
-  ui_avatar_set_icon(avatar, info->icon);
+  ui_avatar_set_texture(avatar, info->texture);
 
-  info->name_avatars = g_list_append(info->name_avatars, avatar);  
+  info->name_avatars = g_list_append(info->name_avatars, avatar);
 }
 
 void
 account_switch_name_avatar_to_info(const struct GNUNET_CHAT_Account *account,
-                                   HdyAvatar *avatar)
+                                   AdwAvatar *avatar)
 {
   g_assert(avatar);
 
@@ -158,7 +158,7 @@ account_switch_name_avatar_to_info(const struct GNUNET_CHAT_Account *account,
 
 void
 account_remove_name_avatar_from_info(const struct GNUNET_CHAT_Account *account,
-                                     HdyAvatar *avatar)
+                                     AdwAvatar *avatar)
 {
   g_assert(avatar);
 
@@ -182,7 +182,7 @@ _task_update_avatars(gpointer data)
 
   GList* list;
   for (list = info->name_avatars; list; list = list->next)
-    ui_avatar_set_icon(HDY_AVATAR(list->data), info->icon);
+    ui_avatar_set_texture(ADW_AVATAR(list->data), info->texture);
 
   return FALSE;
 }
@@ -199,7 +199,8 @@ _info_profile_downloaded(void *cls,
 
   MESSENGER_AccountInfo *info = GNUNET_CHAT_account_get_user_pointer(account);
 
-  if ((!info) || (completed < size))
+  if ((!info) || (GNUNET_YES == GNUNET_CHAT_file_is_downloading(file)) ||
+      (completed < size))
     return;
 
   const char *preview = GNUNET_CHAT_file_open_preview(file);
@@ -212,24 +213,24 @@ _info_profile_downloaded(void *cls,
   if (!file_object)
     return;
 
-  if (!(info->icon_file))
+  if (!(info->texture_file))
     goto skip_comparison;
 
-  if (g_file_equal(info->icon_file, file_object))
+  if (g_file_equal(info->texture_file, file_object))
   {
     g_object_unref(file_object);
     return;
   }
 
-  g_object_unref(info->icon_file);
+  g_object_unref(info->texture_file);
 
 skip_comparison:
-  info->icon_file = file_object;
+  info->texture_file = file_object;
 
-  if (info->icon)
-    g_object_unref(info->icon);
+  if (info->texture)
+    g_object_unref(info->texture);
 
-  info->icon = g_file_icon_new(file_object);
+  info->texture = gdk_texture_new_from_file(file_object, NULL);
 
   if (!(info->task))
     info->task = util_idle_add(G_SOURCE_FUNC(_task_update_avatars), info);

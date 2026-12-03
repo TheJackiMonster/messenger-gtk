@@ -3,6 +3,7 @@
 A GTK based GUI for the Messenger service of GNUnet.
 
 [![messenger-gtk](https://snapcraft.io/messenger-gtk/badge.svg)](https://snapcraft.io/messenger-gtk)
+[![Building](https://github.com/TheJackiMonster/messenger-gtk/actions/workflows/building.yml/badge.svg?branch=master)](https://github.com/TheJackiMonster/messenger-gtk/actions/workflows/building.yml)
 
 ![Overview of the application](screenshots/messenger.png "Overview of the application")
 
@@ -35,8 +36,8 @@ The following dependencies are required and need to be installed to build the ap
 
  - [gnunet](https://git.gnunet.org/gnunet.git/): For using general GNUnet datatypes
  - [libgnunetchat](https://git.gnunet.org/libgnunetchat.git/): For chatting via GNUnet messenger
- - [gtk3](https://gitlab.gnome.org/GNOME/gtk): For the general UI design
- - [libhandy](https://gitlab.gnome.org/GNOME/libhandy): For responsive UI widgets
+ - [gtk4](https://gitlab.gnome.org/GNOME/gtk): For the general UI design
+ - [libadwaita](https://gitlab.gnome.org/GNOME/libadwaita): For responsive UI widgets
  - [libnotify](https://gitlab.gnome.org/GNOME/libnotify): For notifications
  - [qrencode](https://github.com/fukuchi/libqrencode): For generating QR codes to share credentials
  - [gstreamer](https://gitlab.freedesktop.org/gstreamer): For recording and playing voice messages
